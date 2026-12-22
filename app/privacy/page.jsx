@@ -16,6 +16,8 @@
  * this page for UU PDP cross-border transfer disclosure.
  */
 
+import Link from "next/link";
+
 const CONTACT_EMAIL = "amrlkurniawn19@gmail.com";
 
 const META = {
@@ -72,9 +74,9 @@ function Email() {
 function PolicyEn() {
   return (
     <>
-      <a href="/" className="font-mono text-xs text-text-muted hover:text-accent transition-colors">
+      <Link href="/" className="font-mono text-xs text-text-muted hover:text-accent transition-colors">
         ← Back to portfolio
-      </a>
+      </Link>
 
       <h1 className="font-display text-3xl text-text-primary mt-8">Privacy Policy</h1>
       <p className="font-mono text-xs text-text-muted mt-2">Effective from 2 October 2026</p>
@@ -166,9 +168,9 @@ function PolicyEn() {
 function PolicyId() {
   return (
     <>
-      <a href="/" className="font-mono text-xs text-text-muted hover:text-accent transition-colors">
+      <Link href="/" className="font-mono text-xs text-text-muted hover:text-accent transition-colors">
         ← Kembali ke portfolio
-      </a>
+      </Link>
 
       <h1 className="font-display text-3xl text-text-primary mt-8">Kebijakan Privasi</h1>
       <p className="font-mono text-xs text-text-muted mt-2">Berlaku sejak 2 Oktober 2026</p>

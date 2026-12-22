@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -110,7 +111,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-xs text-text-muted mt-8">
-          <a href="/" className="hover:text-accent transition-colors">← Back to portfolio</a>
+          <Link href="/" className="hover:text-accent transition-colors">← Back to portfolio</Link>
         </p>
       </div>
     </div>

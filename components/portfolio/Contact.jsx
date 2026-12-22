@@ -21,7 +21,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left — heading & subtext */}
           <div>
-            <span className="font-mono text-[10px] text-accent/70 tracking-widest">Let's work together</span>
+            <span className="font-mono text-[10px] text-accent/70 tracking-widest">Let&apos;s work together</span>
             <h2 className="font-display text-4xl lg:text-5xl font-medium text-text-primary mt-4 leading-tight">
               {headingFirst}
               {headingRest ? (

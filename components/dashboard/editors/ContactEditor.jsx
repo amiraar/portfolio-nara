@@ -22,7 +22,7 @@ export default function ContactEditor({ data, onChange }) {
       <GroupTitle title="Contact Section" />
 
       <p className="text-xs text-text-muted leading-relaxed">
-        These fields control the "Let's work together" section at the bottom of your portfolio.
+        These fields control the &quot;Let&apos;s work together&quot; section at the bottom of your portfolio.
       </p>
 
       <Field label="Section Heading">
