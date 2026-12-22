@@ -86,43 +86,11 @@ export default function Skills() {
 }
 
 function LanguageCircle({ name, level, pct }) {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    setProgress(0);
-    const frame = requestAnimationFrame(() => { setProgress(pct); });
-    return () => cancelAnimationFrame(frame);
-  }, [pct]);
-
-  const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
-
   return (
     <div className="flex flex-col items-center gap-2.5">
       <div className="relative w-[64px] h-[64px]">
-        <svg width="64" height="64" viewBox="0 0 64 64" className="rotate-[-90deg]">
-          <circle
-            cx="32" cy="32" r="25"
-            stroke="rgb(var(--color-border))"
-            strokeWidth="3"
-            fill="none"
-          />
-          <circle
-            cx="32" cy="32" r="25"
-            stroke="url(#lang-gradient)"
-            strokeWidth="3"
-            fill="none"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 1.2s ease-out" }}
-          />
-          <defs>
-            <linearGradient id="lang-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgb(var(--color-accent))" />
-              <stop offset="100%" stopColor="rgb(var(--color-accent-2))" />
-            </linearGradient>
-          </defs>
-        </svg>
+        {/* key: a new pct remounts the ring, so it fills again from empty. */}
+        <ProgressRing key={pct} pct={pct} />
         <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-text-primary">
           {pct}%
         </span>
@@ -130,5 +98,43 @@ function LanguageCircle({ name, level, pct }) {
       <div className="text-[13px] text-text-primary text-center font-medium">{name}</div>
       <div className="font-mono text-[9px] text-text-muted text-center">{level}</div>
     </div>
+  );
+}
+
+function ProgressRing({ pct }) {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setProgress(pct));
+    return () => cancelAnimationFrame(frame);
+  }, [pct]);
+
+  const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
+
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" className="rotate-[-90deg]">
+      <circle
+        cx="32" cy="32" r="25"
+        stroke="rgb(var(--color-border))"
+        strokeWidth="3"
+        fill="none"
+      />
+      <circle
+        cx="32" cy="32" r="25"
+        stroke="url(#lang-gradient)"
+        strokeWidth="3"
+        fill="none"
+        strokeDasharray={CIRCUMFERENCE}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        style={{ transition: "stroke-dashoffset 1.2s ease-out" }}
+      />
+      <defs>
+        <linearGradient id="lang-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="rgb(var(--color-accent))" />
+          <stop offset="100%" stopColor="rgb(var(--color-accent-2))" />
+        </linearGradient>
+      </defs>
+    </svg>
   );
 }

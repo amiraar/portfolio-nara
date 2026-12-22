@@ -144,20 +144,20 @@ export default function DashboardPage() {
 
   // ── Conversation data fetching ───────────────────────────────────────────
 
-  const fetchConversations = useCallback(async (q = "") => {
-    try {
-      const params = new URLSearchParams();
-      if (q) params.set("q", q);
-      const res = await fetch(`/api/conversations${params.size ? `?${params}` : ""}`);
-      const data = await res.json();
-      if (data.conversations) {
+  // The fetchers below set state only in promise callbacks, so effects can
+  // call them without rendering synchronously.
+  const fetchConversations = useCallback((q = "") => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    return fetch(`/api/conversations${params.size ? `?${params}` : ""}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.conversations) return;
         setConversations(data.conversations);
         setNextCursor(data.nextCursor ?? null);
         setLastFetch(new Date());
-      }
-    } catch (err) {
-      console.error("Fetch conversations error:", err);
-    }
+      })
+      .catch((err) => console.error("Fetch conversations error:", err));
   }, []);
 
   const fetchMoreConversations = useCallback(async () => {
@@ -182,32 +182,13 @@ export default function DashboardPage() {
     }
   }, [nextCursor, loadingMore, searchQuery]);
 
-  const fetchAnalytics = useCallback(async () => {
-    try {
-      const res = await fetch("/api/analytics");
-      const data = await res.json();
-      if (!data.error) setAnalytics(data);
-    } catch (err) {
-      console.error("Fetch analytics error:", err);
-    }
-  }, []);
-
-  const loadConversation = useCallback(async (convId) => {
-    setLoadingMessages(true);
-    try {
-      const res = await fetch(`/api/conversations/${convId}`);
-      const data = await res.json();
-      if (data.conversation) {
-        setMessages(data.conversation.messages || []);
-        setConversations((prev) =>
-          prev.map((c) => (c.id === convId ? { ...c, ...data.conversation } : c))
-        );
-      }
-    } catch (err) {
-      console.error("Load conversation error:", err);
-    } finally {
-      setLoadingMessages(false);
-    }
+  const fetchAnalytics = useCallback(() => {
+    return fetch("/api/analytics")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.error) setAnalytics(data);
+      })
+      .catch((err) => console.error("Fetch analytics error:", err));
   }, []);
 
   useEffect(() => {
@@ -222,9 +203,29 @@ export default function DashboardPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, fetchAnalytics]);
 
+  // Load the selected conversation. handleSelect sets loadingMessages; a
+  // response for a conversation that is no longer selected is ignored, so a
+  // slow earlier request cannot overwrite the current one.
   useEffect(() => {
-    if (selectedId) loadConversation(selectedId);
-  }, [selectedId, loadConversation]);
+    if (!selectedId) return;
+    let ignore = false;
+    fetch(`/api/conversations/${selectedId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (ignore || !data.conversation) return;
+        setMessages(data.conversation.messages || []);
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selectedId ? { ...c, ...data.conversation } : c))
+        );
+      })
+      .catch((err) => console.error("Load conversation error:", err))
+      .finally(() => {
+        if (!ignore) setLoadingMessages(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [selectedId]);
 
   // Pusher realtime
   useEffect(() => {
