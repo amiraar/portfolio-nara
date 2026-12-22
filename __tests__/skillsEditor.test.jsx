@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { vi, describe, it, expect } from "vitest";
 import SkillsEditor from "@/components/dashboard/editors/SkillsEditor";
 
-let latest;
-function Harness({ initial }) {
+function Harness({ initial, onChange }) {
   const [data, setData] = useState(initial);
-  latest = data;
-  return <SkillsEditor data={data} onChange={setData} />;
+  return <SkillsEditor data={data} onChange={(next) => { setData(next); onChange(next); }} />;
+}
+
+function renderEditor() {
+  const onChange = vi.fn();
+  render(<Harness initial={initial} onChange={onChange} />);
+  return { savedKeys: () => Object.keys(onChange.mock.lastCall[0].skills), onChange };
 }
 
 const initial = {
@@ -20,26 +24,26 @@ const categoryInputs = () => screen.getAllByPlaceholderText("Category name");
 
 describe("SkillsEditor category names", () => {
   it("renames a category on blur", () => {
-    render(<Harness initial={initial} />);
+    const { savedKeys } = renderEditor();
     const [frontend] = categoryInputs();
     fireEvent.change(frontend, { target: { value: "UI" } });
     fireEvent.blur(frontend);
 
-    expect(Object.keys(latest.skills)).toEqual(["UI", "Backend"]);
+    expect(savedKeys()).toEqual(["UI", "Backend"]);
     expect(categoryInputs().map((i) => i.value)).toEqual(["UI", "Backend"]);
   });
 
   it("keeps the key when renaming to an existing category", () => {
-    render(<Harness initial={initial} />);
+    const { onChange } = renderEditor();
     const [frontend] = categoryInputs();
     fireEvent.change(frontend, { target: { value: "Backend" } });
     fireEvent.blur(frontend);
 
-    expect(Object.keys(latest.skills)).toEqual(["Frontend", "Backend"]);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it("shows a re-added category under its own name after deleting it", () => {
-    render(<Harness initial={initial} />);
+    const { savedKeys } = renderEditor();
     const [frontend] = categoryInputs();
     fireEvent.change(frontend, { target: { value: "half-typed" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Hapus" })[0]);
@@ -48,7 +52,7 @@ describe("SkillsEditor category names", () => {
     fireEvent.change(screen.getByPlaceholderText("Nama kategori baru..."), { target: { value: "Frontend" } });
     fireEvent.click(screen.getByRole("button", { name: "+ Kategori" }));
 
-    expect(Object.keys(latest.skills)).toEqual(["Backend", "Frontend"]);
+    expect(savedKeys()).toEqual(["Backend", "Frontend"]);
     expect(categoryInputs().map((i) => i.value)).toEqual(["Backend", "Frontend"]);
   });
 });
