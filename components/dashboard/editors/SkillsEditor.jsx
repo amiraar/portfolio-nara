@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Field, inputCls, TagInput, BtnDanger, BtnSecondary, Divider } from "./primitives";
 
 const LANGUAGE_LEVELS = [
@@ -20,9 +20,9 @@ const LANGUAGE_LEVELS = [
 
 export default function SkillsEditor({ data, onChange }) {
   const [newCat, setNewCat] = useState("");
+  // Only categories whose name input is mid-edit; the rest render their key.
   const [categoryDrafts, setCategoryDrafts] = useState({});
   const skills = data.skills ?? {};
-  const skillKeysSignature = Object.keys(skills).sort().join("||");
   const languages = data.languages ?? [];
   const stats = data.stats ?? [];
 
@@ -55,15 +55,6 @@ export default function SkillsEditor({ data, onChange }) {
     setSkills(Object.fromEntries(entries));
     setCategoryDrafts((prev) => { const next = { ...prev }; delete next[oldKey]; return next; });
   }
-
-  useEffect(() => {
-    setCategoryDrafts((prev) => {
-      const next = { ...prev };
-      for (const k of Object.keys(skills)) { if (next[k] === undefined) next[k] = k; }
-      for (const k of Object.keys(next)) { if (!(k in skills)) delete next[k]; }
-      return next;
-    });
-  }, [skillKeysSignature]);
 
   return (
     <div className="space-y-8">
