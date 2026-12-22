@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { motion, stagger } from "motion/react";
 import Image from "next/image";
+import { useSplitTextIntro } from "@/components/portfolio/useSplitTextIntro";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import portrait from "@/public/profile/portrait.webp";
@@ -26,6 +28,9 @@ export default function Hero({ onChatOpen }) {
   const firstName = nameParts[0] ?? "";
   const secondName = nameParts[1] ?? "";
   const remainingName = nameParts.slice(2).join(" ");
+
+  const nameRef = useRef(null);
+  useSplitTextIntro(nameRef, [data.name]);
 
   return (
     <section
@@ -71,7 +76,11 @@ export default function Hero({ onChatOpen }) {
             </motion.div>
 
             {/* Name */}
+            {/* key: a new name remounts the heading, so React never patches
+                text nodes that splitText has replaced */}
             <motion.h1
+              key={data.name}
+              ref={nameRef}
               data-hero-item
               variants={HERO_ITEM}
               className="mt-7 font-display leading-[0.92] tracking-tight text-text-primary"

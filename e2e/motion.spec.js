@@ -39,3 +39,54 @@ test("hero entrance finishes visible", async ({ page }) => {
     await expect.poll(() => items.nth(i).evaluate((el) => getComputedStyle(el).opacity), { message: `item ${i}` }).toBe("1");
   }
 });
+
+// The name is split across <h1>, <em> and a block <span>, so allow any whitespace
+// between the words; anchors reject a doubled or letter-by-letter name.
+const nameRegex = (name) => new RegExp(`^${name.split(" ").join("\\s*")}$`);
+
+test("hero name is read as one name", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#hero [data-char]").first()).toBeAttached();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    nameRegex("Mohammad Amirul Kurniawan Putranto")
+  );
+});
+
+test("hero name survives CMS content arriving late", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  // Registered after beforeEach, so this route wins (Playwright runs routes in reverse order).
+  await page.route("**/api/portfolio", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.fulfill({ json: { content: { hero: { name: "Ada King Lovelace", tagline: "Test tagline" } } } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(nameRegex("Ada King Lovelace"));
+  await expect(page.locator("#hero [data-char]").first()).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion: hero name is not split", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible();
+  // Give the effect time to run before asserting nothing was split.
+  await page.waitForTimeout(1000);
+  await expect(page.locator("#hero [data-char]")).toHaveCount(0);
+});
+
+test("gradient second name still paints after the split", async ({ page }) => {
+  await page.goto("/");
+  const chars = page.locator("#hero h1 em [data-char]");
+  await expect(chars.first()).toBeAttached();
+  const styles = await chars.evaluateAll((els) =>
+    els.map((el) => {
+      const s = getComputedStyle(el);
+      return { clip: s.webkitBackgroundClip || s.backgroundClip, image: s.backgroundImage };
+    })
+  );
+  for (const s of styles) {
+    expect(s.clip).toBe("text");
+    expect(s.image).toContain("linear-gradient");
+  }
+});
