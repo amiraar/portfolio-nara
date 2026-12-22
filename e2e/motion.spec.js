@@ -90,3 +90,25 @@ test("gradient second name still paints after the split", async ({ page }) => {
     expect(s.image).toContain("linear-gradient");
   }
 });
+
+test("project modal animates out before it is removed", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator("#projects article").first();
+  await card.scrollIntoViewIfNeeded();
+  await card.click({ position: { x: 24, y: 24 } });
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // Read the DOM in the same task as the key press, before any exit could finish.
+  const stillThere = await page.evaluate(() => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return new Promise((resolve) =>
+      requestAnimationFrame(() => {
+        const el = document.querySelector('[role="dialog"]');
+        resolve({ attached: !!el, inert: !!el?.closest("[inert]") });
+      })
+    );
+  });
+  // AnimatePresence keeps the exiting element and marks it inert while it animates out.
+  expect(stillThere).toEqual({ attached: true, inert: true });
+  await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+});

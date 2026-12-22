@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { clsx } from "clsx";
+import { AnimatePresence, motion } from "motion/react";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import Reveal from "@/components/shared/Reveal";
@@ -44,9 +45,12 @@ export default function Projects() {
         </div>
       </Reveal>
 
-      {activeProject ? (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      ) : null}
+      {/* The conditional sits inside AnimatePresence so the modal can animate out */}
+      <AnimatePresence>
+        {activeProject ? (
+          <ProjectModal key="project-modal" project={activeProject} onClose={() => setActiveProject(null)} />
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
@@ -177,11 +181,17 @@ function ProjectModal({ project, onClose }) {
   const { caseStudy, screenshots = [] } = project;
 
   return (
-    <div
+    // Fades the whole dialog (backdrop included); the panel also rises and scales.
+    // AnimatePresence in Projects keeps it mounted until these exits finish.
+    <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`${project.name} ${caseStudy ? "case study" : "details"}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
     >
       <div
         className="fixed inset-0 bg-background/80 backdrop-blur-sm"
@@ -189,7 +199,13 @@ function ProjectModal({ project, onClose }) {
         aria-hidden="true"
       />
 
-      <div className="warm-card relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col">
+      <motion.div
+        className="warm-card relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col"
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.98 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      >
         {/* Header — stays fixed while the body below scrolls */}
         <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-border/60 flex-shrink-0">
           <div className="min-w-0">
@@ -302,7 +318,7 @@ function ProjectModal({ project, onClose }) {
             </div>
           ) : null}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
