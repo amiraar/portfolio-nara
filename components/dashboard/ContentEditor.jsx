@@ -26,7 +26,7 @@ const DEFAULTS = PORTFOLIO_DEFAULTS;
  */
 export default function ContentEditor({ section, apiSection, onDirtyChange }) {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null); // "saved" | "error"
@@ -34,22 +34,19 @@ export default function ContentEditor({ section, apiSection, onDirtyChange }) {
   const [showDefaultsConfirm, setShowDefaultsConfirm] = useState(false);
   const timerRef = useRef(null);
 
-  const loadSection = useCallback(async () => {
-    setLoading(true);
-    setData(null);
-    setSaveStatus(null);
-    setDirty(false);
-    onDirtyChange?.(false);
-    try {
-      const res = await fetch(`/api/portfolio?section=${apiSection}`);
-      const { content } = await res.json();
-      setData(content ?? DEFAULTS[apiSection]);
-    } catch {
-      setData(DEFAULTS[apiSection]);
-    } finally {
-      setLoading(false);
-    }
-  }, [apiSection, onDirtyChange]);
+  // State is only set once the request settles. The editor remounts per
+  // section (keyed by the dashboard), so the first load starts from the
+  // initial state and handleReset clears it before reloading.
+  const loadSection = useCallback(() => {
+    return fetch(`/api/portfolio?section=${apiSection}`)
+      .then((res) => res.json())
+      .then(({ content }) => content ?? DEFAULTS[apiSection])
+      .catch(() => DEFAULTS[apiSection])
+      .then((content) => {
+        setData(content);
+        setLoading(false);
+      });
+  }, [apiSection]);
 
   useEffect(() => {
     loadSection();
@@ -172,8 +169,13 @@ export default function ContentEditor({ section, apiSection, onDirtyChange }) {
   }
 
   function handleReset() {
-    loadSection();
+    setLoading(true);
+    setData(null);
+    setSaveStatus(null);
+    setDirty(false);
+    onDirtyChange?.(false);
     setValidationErrors([]);
+    loadSection();
   }
 
   function handleLoadCodeDefaults() {

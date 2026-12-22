@@ -6,27 +6,37 @@
 
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 const ThemeContext = createContext({ theme: "dark", toggle: () => {} });
 
+// The theme lives in localStorage, so it is read as an external store rather
+// than copied into state on mount.
+const STORAGE_KEY = "nara-theme";
+const listeners = new Set();
+
+function readTheme() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved === "light" || saved === "dark") return saved;
+  // Respect OS preference on first visit
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function storeTheme(theme) {
+  localStorage.setItem(STORAGE_KEY, theme);
+  listeners.forEach((listener) => listener());
+}
+
 export function ThemeProvider({ children }) {
-  // null until the saved theme is read on mount. The inline script in app/layout.jsx
+  // null on the server and while hydrating. The inline script in app/layout.jsx
   // has already set the <html> class, so nothing is applied before then; starting
   // at "dark" flashed the dark theme for light-theme visitors on every load.
-  const [theme, setTheme] = useState(null);
-
-  // Read persisted theme on mount
-  useEffect(() => {
-    const saved = localStorage.getItem("nara-theme");
-    if (saved === "light" || saved === "dark") {
-      setTheme(saved);
-    } else {
-      // Respect OS preference on first visit
-      const preferLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-      setTheme(preferLight ? "light" : "dark");
-    }
-  }, []);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => null);
 
   // Apply class to <html> whenever theme changes
   useEffect(() => {
@@ -34,7 +44,7 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
-    localStorage.setItem("nara-theme", theme);
+    localStorage.setItem(STORAGE_KEY, theme);
     // Update meta theme-color
     document.querySelector("meta[name='theme-color']")?.setAttribute(
       "content",
@@ -43,10 +53,7 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   function toggle() {
-    setTheme((t) => {
-      const current = t ?? (document.documentElement.classList.contains("light") ? "light" : "dark");
-      return current === "dark" ? "light" : "dark";
-    });
+    storeTheme(readTheme() === "dark" ? "light" : "dark");
   }
 
   return (
