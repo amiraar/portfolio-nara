@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 
 const COL_SPANS = [
   "md:col-span-4",
@@ -17,14 +17,12 @@ const COL_SPANS = [
 ];
 
 export default function Projects() {
-  const sectionRef = useRef(null);
   const { data: projects } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
   const [activeProject, setActiveProject] = useState(null);
-  useRevealOnScroll(sectionRef, 0.06);
 
   return (
     <section id="projects" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.06}>
         {/* Section header */}
         <div className="flex items-center gap-4 mb-12">
           <span className="font-mono text-[10px] text-accent/70 tracking-widest">03</span>
@@ -44,7 +42,7 @@ export default function Projects() {
             />
           ))}
         </div>
-      </div>
+      </Reveal>
 
       {activeProject ? (
         <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />

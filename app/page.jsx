@@ -5,6 +5,7 @@
 
 "use client";
 
+import { MotionConfig } from "motion/react";
 import Nav from "@/components/portfolio/Nav";
 import Hero from "@/components/portfolio/Hero";
 import About from "@/components/portfolio/About";
@@ -28,7 +29,8 @@ export default function HomePage() {
   }
 
   return (
-    <>
+    // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
+    <MotionConfig reducedMotion="user">
       <Nav />
       <main>
         <Hero onChatOpen={handleChatOpen} />
@@ -42,6 +44,6 @@ export default function HomePage() {
       </main>
       <Footer />
       <ChatWidget />
-    </>
+    </MotionConfig>
   );
 }

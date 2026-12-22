@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+
+const REVEAL_SECTIONS = ["about", "experience", "projects", "skills", "education", "certificates", "contact"];
+
+test.beforeEach(async ({ page }) => {
+  // No database in e2e: an empty response makes every section use the code defaults.
+  await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content: {} } }));
+});
+
+/** Computed opacity of the first element matching `selector`. */
+function opacityOf(page, selector) {
+  return page.locator(selector).first().evaluate((el) => getComputedStyle(el).opacity);
+}
+
+test("sections end fully visible after jumping to the bottom", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const selector = "#contact [data-reveal-section]";
+  await expect(page.locator(selector)).toHaveCount(1);
+  await expect.poll(() => opacityOf(page, selector)).toBe("1");
+});
+
+test("reduced motion: every section is visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const id of REVEAL_SECTIONS) {
+    const selector = `#${id} [data-reveal-section]`;
+    await expect(page.locator(selector), id).toHaveCount(1);
+    await page.locator(selector).scrollIntoViewIfNeeded();
+    await expect.poll(() => opacityOf(page, selector), { message: id }).toBe("1");
+  }
+});
