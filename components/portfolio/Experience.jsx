@@ -1,23 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 import { certificatesForExperience } from "@/lib/certificates";
 import CertificateViewer from "@/components/portfolio/CertificateViewer";
 
 export default function Experience() {
-  const sectionRef = useRef(null);
   const { data: items } = usePortfolioContent("experience", PORTFOLIO_DEFAULTS.experience);
   const [openCertificate, setOpenCertificate] = useState(null);
-  useRevealOnScroll(sectionRef, 0.08);
 
   return (
     <section id="experience" className="py-28 overflow-hidden" style={{ background: "rgb(var(--color-surface)/0.35)" }}>
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div ref={sectionRef} className="section-reveal">
+        <Reveal amount={0.08}>
           {/* Section header */}
           <div className="flex items-center gap-4 mb-12">
             <span className="font-mono text-[10px] text-accent/70 tracking-widest">02</span>
@@ -45,7 +43,7 @@ export default function Experience() {
               ))}
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       {openCertificate ? (

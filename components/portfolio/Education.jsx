@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 import PhotoViewer from "@/components/portfolio/PhotoViewer";
 import cutout from "@/public/graduation/cutout-cum-laude.webp";
 import screens from "@/public/graduation/campus-screens.webp";
@@ -26,14 +26,12 @@ const PHOTOS = [
 ];
 
 export default function Education() {
-  const sectionRef = useRef(null);
   const [openPhoto, setOpenPhoto] = useState(null);
   const { data } = usePortfolioContent("education", PORTFOLIO_DEFAULTS.education);
-  useRevealOnScroll(sectionRef, 0.1);
 
   return (
     <section id="education" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.1}>
         {/* Section header */}
         <div className="flex items-center gap-4 mb-12">
           <span className="font-mono text-[10px] text-accent/70 tracking-widest">05</span>
@@ -139,7 +137,7 @@ export default function Education() {
             ))}
           </ul>
         </div>
-      </div>
+      </Reveal>
 
       {openPhoto !== null ? (
         <PhotoViewer

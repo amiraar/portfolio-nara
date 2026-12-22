@@ -1,19 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { CERTIFICATES, CERTIFICATE_GROUPS } from "@/lib/certificates";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 import CertificateViewer from "@/components/portfolio/CertificateViewer";
 
 export default function Certificates() {
-  const sectionRef = useRef(null);
   const [open, setOpen] = useState(null);
-  useRevealOnScroll(sectionRef, 0.08);
 
   return (
     <section id="certificates" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.08}>
         {/* Section header */}
         <div className="flex items-center gap-4 mb-12">
           <span className="font-mono text-[10px] text-accent/70 tracking-widest">06</span>
@@ -40,7 +38,7 @@ export default function Certificates() {
             );
           })}
         </div>
-      </div>
+      </Reveal>
 
       {open ? (
         <CertificateViewer key={open.id} certificate={open} onClose={() => setOpen(null)} />

@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 
 const CIRCUMFERENCE = 157;
 
 export default function Skills() {
-  const sectionRef = useRef(null);
   const { data } = usePortfolioContent("skills", PORTFOLIO_DEFAULTS.skills);
-  useRevealOnScroll(sectionRef, 0.1);
 
   const stats = data.stats ?? [];
 
   return (
     <section id="skills" className="py-28" style={{ background: "rgb(var(--color-surface)/0.35)" }}>
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div ref={sectionRef} className="section-reveal">
+        <Reveal amount={0.1}>
           {/* Section header */}
           <div className="flex items-center gap-4 mb-12">
             <span className="font-mono text-[10px] text-accent/70 tracking-widest">04</span>
@@ -81,7 +79,7 @@ export default function Skills() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
