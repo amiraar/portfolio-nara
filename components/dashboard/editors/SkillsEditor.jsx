@@ -23,6 +23,17 @@ export default function SkillsEditor({ data, onChange }) {
   // Only categories whose name input is mid-edit; the rest render their key.
   const [categoryDrafts, setCategoryDrafts] = useState({});
   const skills = data.skills ?? {};
+
+  // Prune drafts of categories that left from outside (e.g. "Load code
+  // defaults"), during render rather than in an effect.
+  const skillKeysSignature = Object.keys(skills).sort().join("||");
+  const [draftsSignature, setDraftsSignature] = useState(skillKeysSignature);
+  if (draftsSignature !== skillKeysSignature) {
+    setDraftsSignature(skillKeysSignature);
+    setCategoryDrafts((prev) =>
+      Object.fromEntries(Object.entries(prev).filter(([k]) => k in skills))
+    );
+  }
   const languages = data.languages ?? [];
   const stats = data.stats ?? [];
 

@@ -55,4 +55,19 @@ describe("SkillsEditor category names", () => {
     expect(savedKeys()).toEqual(["Backend", "Frontend"]);
     expect(categoryInputs().map((i) => i.value)).toEqual(["Backend", "Frontend"]);
   });
+
+  it("drops a stale draft when its category leaves and returns from outside", () => {
+    const withBoth = { ...initial, skills: { Frontend: [], Backend: [] } };
+    const onChange = vi.fn();
+    const { rerender } = render(<SkillsEditor data={withBoth} onChange={onChange} />);
+    const [frontend] = categoryInputs();
+    fireEvent.change(frontend, { target: { value: "Backend" } });
+    fireEvent.blur(frontend); // rejected: the draft keeps "Backend"
+
+    // e.g. "Load code defaults" replaces the data without remounting
+    rerender(<SkillsEditor data={{ ...initial, skills: { Backend: [] } }} onChange={onChange} />);
+    rerender(<SkillsEditor data={withBoth} onChange={onChange} />);
+
+    expect(categoryInputs().map((i) => i.value)).toEqual(["Frontend", "Backend"]);
+  });
 });
