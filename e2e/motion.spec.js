@@ -30,3 +30,12 @@ test("reduced motion: every section is visible", async ({ page }) => {
     await expect.poll(() => opacityOf(page, selector), { message: id }).toBe("1");
   }
 });
+
+test("hero entrance finishes visible", async ({ page }) => {
+  await page.goto("/");
+  const items = page.locator("#hero [data-hero-item]");
+  await expect(items).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
+    await expect.poll(() => items.nth(i).evaluate((el) => getComputedStyle(el).opacity), { message: `item ${i}` }).toBe("1");
+  }
+});
