@@ -307,7 +307,9 @@ export default function DashboardPage() {
     setSelectedId(conv.id);
     setNewCount(0);
     setMobileConvView("detail");
-    setLoadingMessages(true);
+    // Re-selecting the current conversation triggers no new load (the effect
+    // depends on selectedId), so nothing would turn the flag off again.
+    if (conv.id !== selectedId) setLoadingMessages(true);
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches) {
       window.history.pushState({ dashboardView: "detail", conversationId: conv.id }, "");
     }

@@ -102,4 +102,21 @@ describe("DashboardPage conversations", () => {
     // Message text also appears as the list preview once merged, hence *AllBy*.
     expect(screen.queryAllByText("Message from Alice")).toHaveLength(0);
   });
+
+  it("does not leave the skeleton on when the selected conversation is clicked again", async () => {
+    detailResponses.a = deferred();
+    render(<DashboardPage />);
+    const aliceRow = () => screen.getByRole("button", { name: /Alice/ });
+
+    fireEvent.click(await screen.findByText("Alice"));
+    expect(screen.getByRole("status", { name: "Loading messages" })).toBeInTheDocument();
+    await act(async () => {
+      detailResponses.a.resolve(json({ conversation: { ...conversation("a", "Alice"), messages: [] } }));
+    });
+    expect(screen.queryByRole("status", { name: "Loading messages" })).not.toBeInTheDocument();
+
+    fireEvent.click(aliceRow());
+    await act(async () => {});
+    expect(screen.queryByRole("status", { name: "Loading messages" })).not.toBeInTheDocument();
+  });
 });
