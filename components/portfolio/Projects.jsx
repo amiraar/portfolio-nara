@@ -181,22 +181,26 @@ function ProjectModal({ project, onClose }) {
   const { caseStudy, screenshots = [] } = project;
 
   return (
-    // Fades the whole dialog (backdrop included); the panel also rises and scales.
-    // AnimatePresence in Projects keeps it mounted until these exits finish.
+    // The backdrop fades and the panel rises and scales. The root itself stays
+    // opaque: in Chromium an ancestor with opacity < 1 stops backdrop-filter from
+    // blurring the page. AnimatePresence in Projects keeps the dialog mounted
+    // until these exits finish. The root's own `exit` (staying at opacity 1)
+    // registers it with AnimatePresence, which marks it inert while it exits.
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`${project.name} ${caseStudy ? "case study" : "details"}`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      exit={{ opacity: 1 }}
     >
-      <div
+      <motion.div
         className="fixed inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       />
 
       <motion.div

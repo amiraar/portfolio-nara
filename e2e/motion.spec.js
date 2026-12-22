@@ -112,3 +112,83 @@ test("project modal animates out before it is removed", async ({ page }) => {
   expect(stillThere).toEqual({ attached: true, inert: true });
   await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 });
+
+// ── Fixes from the final review ─────────────────────────────────────────────
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("hero and sections are visible", async ({ page }) => {
+    await page.goto("/");
+    const items = page.locator("[data-hero-item], [data-reveal-section]");
+    expect(await items.count()).toBeGreaterThan(0);
+    const opacities = await items.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+    expect(opacities.every((o) => o === "1"), JSON.stringify(opacities)).toBe(true);
+  });
+});
+
+test("reduced motion: hero items are visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const items = page.locator("#hero [data-hero-item]");
+  await expect(items).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
+    await expect.poll(() => items.nth(i).evaluate((el) => getComputedStyle(el).opacity), { message: `item ${i}` }).toBe("1");
+  }
+});
+
+test("late CMS name ends fully visible", async ({ page }) => {
+  await page.route("**/api/portfolio", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.fulfill({ json: { content: { hero: { name: "Ada King Lovelace", tagline: "Test tagline" } } } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(nameRegex("Ada King Lovelace"));
+  await expect.poll(() => page.locator("h1").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+});
+
+test("CMS name with stray whitespace does not replay the heading", async ({ page }) => {
+  let release;
+  const released = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/portfolio", async (route) => {
+    await released;
+    await route.fulfill({ json: { content: { hero: { name: "  Mohammad Amirul Kurniawan Putranto ", tagline: "t" } } } });
+  });
+  await page.goto("/");
+  await expect(page.locator("#hero [data-char]").first()).toBeAttached();
+  // Mark the current letters; a remount or re-split would replace them.
+  await page.locator("#hero [data-char]").first().evaluate((el) => (el.dataset.marker = "1"));
+  release();
+  await expect(page.locator("#hero p").first()).toHaveText("t"); // CMS response applied
+  await page.waitForTimeout(1000);
+  await expect(page.locator('#hero [data-char][data-marker="1"]')).toHaveCount(1);
+});
+
+test("gradient stays continuous after the viewport is resized", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#hero h1 em [data-char]").first()).toBeAttached();
+  await page.waitForTimeout(1500);
+  await page.setViewportSize({ width: 600, height: 900 }); // font-size is clamp(3rem, 10vw, 5.5rem)
+  await expect
+    .poll(() =>
+      page.locator("#hero h1 em:has([data-char])").evaluate((em) => {
+        const width = em.getBoundingClientRect().width;
+        return [...em.querySelectorAll("[data-char]")].every((c) => {
+          const s = getComputedStyle(c);
+          return Math.abs(parseFloat(s.backgroundSize) - width) < 1 && s.backgroundRepeat === "no-repeat";
+        });
+      })
+    )
+    .toBe(true);
+});
+
+test("modal backdrop stays blurred while the dialog fades in", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator("#projects article").first();
+  await card.scrollIntoViewIfNeeded();
+  await card.click({ position: { x: 24, y: 24 } });
+  // An ancestor with opacity < 1 stops backdrop-filter from blurring the page in
+  // Chromium, so the dialog root must stay opaque; the fade belongs on the backdrop.
+  const early = await page.locator('[role="dialog"]').evaluate((el) => getComputedStyle(el).opacity);
+  expect(early).toBe("1");
+});

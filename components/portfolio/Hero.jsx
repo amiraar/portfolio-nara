@@ -30,7 +30,9 @@ export default function Hero({ onChatOpen }) {
   const remainingName = nameParts.slice(2).join(" ");
 
   const nameRef = useRef(null);
-  useSplitTextIntro(nameRef, [data.name]);
+  // Trimmed so stray whitespace from the CMS does not remount or re-split the name.
+  const nameKey = nameParts.join(" ");
+  useSplitTextIntro(nameRef, [nameKey]);
 
   return (
     <section
@@ -79,7 +81,7 @@ export default function Hero({ onChatOpen }) {
             {/* key: a new name remounts the heading, so React never patches
                 text nodes that splitText has replaced */}
             <motion.h1
-              key={data.name}
+              key={nameKey}
               ref={nameRef}
               data-hero-item
               variants={HERO_ITEM}
