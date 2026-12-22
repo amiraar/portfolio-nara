@@ -74,7 +74,7 @@ export default function OwnerReply({ conversationId, disabled = false, onSent })
     return (
       <div className="p-4 border-t border-border bg-surface/40">
         <p className="text-xs text-text-muted text-center italic">
-          Kaia is handling this conversation. Click "Takeover" to reply manually.
+          Kaia is handling this conversation. Click &quot;Takeover&quot; to reply manually.
         </p>
       </div>
     );

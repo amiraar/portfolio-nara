@@ -78,7 +78,7 @@ export default function VisitorForm({ onSubmit }) {
     <div className="p-5 flex flex-col gap-4">
       <div>
         <p className="font-display text-base text-text-primary leading-snug">
-          Hi! I'm Kaia 👋
+          Hi! I&apos;m Kaia 👋
         </p>
         <p className="text-sm text-text-muted mt-1">
           Tell me a little about yourself first.
