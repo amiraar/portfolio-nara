@@ -214,7 +214,7 @@ function InlineSpinner({ label }) {
 function MessageSkeleton() {
   const bubbles = [0, 1, 2, 3];
   return (
-    <div className="flex flex-col gap-4">
+    <div role="status" aria-label="Loading messages" className="flex flex-col gap-4">
       {bubbles.map((i) => (
         <div
           key={i}

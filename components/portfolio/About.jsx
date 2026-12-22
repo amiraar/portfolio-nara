@@ -1,16 +1,13 @@
 "use client";
 
-import { useRef } from "react";
 import Image from "next/image";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 import outdoorPhoto from "@/public/profile/outdoor.webp";
 
 export default function About() {
-  const sectionRef = useRef(null);
   const { data } = usePortfolioContent("about", PORTFOLIO_DEFAULTS.about);
-  useRevealOnScroll(sectionRef, 0.12);
 
   const defaultInfo = PORTFOLIO_DEFAULTS.about.info;
   const locationRow = defaultInfo.find((row) => row.label === "Location");
@@ -22,7 +19,7 @@ export default function About() {
 
   return (
     <section id="about" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.12}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
 
           {/* Sidebar */}
@@ -119,7 +116,7 @@ export default function About() {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

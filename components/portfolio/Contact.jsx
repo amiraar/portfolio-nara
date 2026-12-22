@@ -1,14 +1,11 @@
 "use client";
 
-import { useRef } from "react";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 
 export default function Contact() {
-  const sectionRef = useRef(null);
   const { data } = usePortfolioContent("education", PORTFOLIO_DEFAULTS.education);
-  useRevealOnScroll(sectionRef, 0.1);
 
   const headingParts = (data.contactHeading ?? "").trim().split(/\s+/).filter(Boolean);
   const headingFirst = headingParts[0] ?? "";
@@ -16,7 +13,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="pb-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.1}>
 
         {/* Thin top divider */}
         <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-16" aria-hidden="true" />
@@ -24,7 +21,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left — heading & subtext */}
           <div>
-            <span className="font-mono text-[10px] text-accent/70 tracking-widest">Let's work together</span>
+            <span className="font-mono text-[10px] text-accent/70 tracking-widest">Let&apos;s work together</span>
             <h2 className="font-display text-4xl lg:text-5xl font-medium text-text-primary mt-4 leading-tight">
               {headingFirst}
               {headingRest ? (
@@ -74,7 +71,7 @@ export default function Contact() {
             </a>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -10,28 +10,31 @@ import { format } from "date-fns";
 
 export default function LogViewer() {
   const [logs, setLogs] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
 
-  const loadLogs = useCallback(async () => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const res = await fetch("/api/logs");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const { logs: rows } = await res.json();
-      setLogs(rows ?? []);
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
+  // State is only set once the request settles; callers set loading first.
+  const loadLogs = useCallback(() => {
+    return fetch("/api/logs")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(({ logs: rows }) => setLogs(rows ?? []))
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     loadLogs();
   }, [loadLogs]);
+
+  function handleRefresh() {
+    setLoading(true);
+    setFailed(false);
+    loadLogs();
+  }
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -41,7 +44,7 @@ export default function LogViewer() {
           {failed ? <span className="text-danger">✗ Gagal memuat log</span> : `${logs.length} error terbaru · disimpan 90 hari`}
         </span>
         <button
-          onClick={loadLogs}
+          onClick={handleRefresh}
           disabled={loading}
           className="font-mono text-[11px] text-text-muted border border-border px-3 py-1.5 rounded-lg hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-40"
         >

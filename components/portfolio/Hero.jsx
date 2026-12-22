@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { motion, stagger } from "motion/react";
 import Image from "next/image";
+import { useSplitTextIntro } from "@/components/portfolio/useSplitTextIntro";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import portrait from "@/public/profile/portrait.webp";
 
+// Entrance: items rise in one after another, 100ms apart, starting after 150ms.
+const HERO_CONTAINER = {
+  hidden: {},
+  visible: { transition: { delayChildren: stagger(0.1, { startDelay: 0.15 }) } },
+};
+const HERO_ITEM = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+};
+
 /** @param {{ onChatOpen: () => void }} props */
 export default function Hero({ onChatOpen }) {
-  const containerRef = useRef(null);
   const { data } = usePortfolioContent("hero", PORTFOLIO_DEFAULTS.hero);
   const { data: skillsData } = usePortfolioContent("skills", PORTFOLIO_DEFAULTS.skills);
   const stats = (skillsData?.stats ?? PORTFOLIO_DEFAULTS.skills.stats).slice(0, 3);
@@ -18,16 +29,10 @@ export default function Hero({ onChatOpen }) {
   const secondName = nameParts[1] ?? "";
   const remainingName = nameParts.slice(2).join(" ");
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    el.querySelectorAll("[data-reveal]").forEach((child, i) => {
-      setTimeout(() => {
-        child.style.opacity = "1";
-        child.style.transform = "translateY(0)";
-      }, 150 + i * 100);
-    });
-  }, []);
+  const nameRef = useRef(null);
+  // Trimmed so stray whitespace from the CMS does not remount or re-split the name.
+  const nameKey = nameParts.join(" ");
+  useSplitTextIntro(nameRef, [nameKey]);
 
   return (
     <section
@@ -53,33 +58,35 @@ export default function Hero({ onChatOpen }) {
         />
       </div>
 
-      <div
-        ref={containerRef}
+      <motion.div
         className="max-w-6xl mx-auto px-6 lg:px-8 pt-24 pb-16 lg:py-28 w-full"
+        variants={HERO_CONTAINER}
+        initial="hidden"
+        animate="visible"
       >
         <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
           {/* Left — text content */}
           <div className="w-full lg:w-[55%]">
             {/* Status badge */}
-            <div
-              data-reveal
+            <motion.div
+              data-hero-item
+              variants={HERO_ITEM}
               className="inline-flex items-center gap-2 font-mono text-[10px] tracking-widest text-accent border border-accent/20 bg-accent/5 px-3.5 py-1.5 rounded-full"
-              style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.6s cubic-bezier(0.16,1,0.3,1)" }}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
               Open to opportunities
-            </div>
+            </motion.div>
 
             {/* Name */}
-            <h1
-              data-reveal
+            {/* key: a new name remounts the heading, so React never patches
+                text nodes that splitText has replaced */}
+            <motion.h1
+              key={nameKey}
+              ref={nameRef}
+              data-hero-item
+              variants={HERO_ITEM}
               className="mt-7 font-display leading-[0.92] tracking-tight text-text-primary"
-              style={{
-                fontSize: "clamp(3rem, 10vw, 5.5rem)",
-                opacity: 0,
-                transform: "translateY(14px)",
-                transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)",
-              }}
+              style={{ fontSize: "clamp(3rem, 10vw, 5.5rem)" }}
             >
               {firstName}
               {secondName ? (
@@ -93,34 +100,34 @@ export default function Hero({ onChatOpen }) {
                   {remainingName}
                 </span>
               ) : null}
-            </h1>
+            </motion.h1>
 
             {/* Role label */}
-            <div
-              data-reveal
+            <motion.div
+              data-hero-item
+              variants={HERO_ITEM}
               className="mt-5 flex items-center gap-3"
-              style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)" }}
             >
               <span className="accent-line" />
               <span className="font-mono text-xs text-text-muted tracking-wide">
                 Backend Developer · QA Automation
               </span>
-            </div>
+            </motion.div>
 
             {/* Tagline */}
-            <p
-              data-reveal
+            <motion.p
+              data-hero-item
+              variants={HERO_ITEM}
               className="mt-6 text-text-muted text-[15px] leading-[1.75] max-w-[460px]"
-              style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)" }}
             >
               {data.tagline}
-            </p>
+            </motion.p>
 
             {/* CTAs */}
-            <div
-              data-reveal
+            <motion.div
+              data-hero-item
+              variants={HERO_ITEM}
               className="mt-9 flex flex-wrap items-center gap-3"
-              style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)" }}
             >
               <button
                 onClick={onChatOpen}
@@ -137,13 +144,13 @@ export default function Hero({ onChatOpen }) {
               >
                 View my work
               </a>
-            </div>
+            </motion.div>
 
             {/* Stats */}
-            <div
-              data-reveal
+            <motion.div
+              data-hero-item
+              variants={HERO_ITEM}
               className="mt-10 grid grid-cols-3 max-w-md"
-              style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)" }}
             >
               {/* Three equal columns, so the stats stay on one row from 360px up */}
               {stats.map((stat) => (
@@ -155,19 +162,19 @@ export default function Hero({ onChatOpen }) {
                   <span className="font-mono text-[10px] text-text-muted uppercase tracking-wide mt-0.5">{stat.label}</span>
                 </div>
               ))}
-            </div>
+            </motion.div>
           </div>
 
           {/* Right — portrait (shown first on mobile so visitors see a face right away) */}
-          <div
-            data-reveal
+          <motion.div
+            data-hero-item
+            variants={HERO_ITEM}
             className="order-first lg:order-none w-full lg:w-[45%] flex items-center justify-center"
-            style={{ opacity: 0, transform: "translateY(14px)", transition: "all 0.65s cubic-bezier(0.16,1,0.3,1)" }}
           >
             <HeroPortrait name={data.name} />
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Scroll cue */}
       <div className="hidden lg:flex absolute right-8 bottom-10 flex-col items-center gap-3">

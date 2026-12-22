@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { clsx } from "clsx";
+import { AnimatePresence, motion } from "motion/react";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import Reveal from "@/components/shared/Reveal";
 
 const COL_SPANS = [
   "md:col-span-4",
@@ -17,14 +18,12 @@ const COL_SPANS = [
 ];
 
 export default function Projects() {
-  const sectionRef = useRef(null);
   const { data: projects } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
   const [activeProject, setActiveProject] = useState(null);
-  useRevealOnScroll(sectionRef, 0.06);
 
   return (
     <section id="projects" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <div ref={sectionRef} className="section-reveal">
+      <Reveal amount={0.06}>
         {/* Section header */}
         <div className="flex items-center gap-4 mb-12">
           <span className="font-mono text-[10px] text-accent/70 tracking-widest">03</span>
@@ -44,11 +43,14 @@ export default function Projects() {
             />
           ))}
         </div>
-      </div>
+      </Reveal>
 
-      {activeProject ? (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      ) : null}
+      {/* The conditional sits inside AnimatePresence so the modal can animate out */}
+      <AnimatePresence>
+        {activeProject ? (
+          <ProjectModal key="project-modal" project={activeProject} onClose={() => setActiveProject(null)} />
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
@@ -179,19 +181,35 @@ function ProjectModal({ project, onClose }) {
   const { caseStudy, screenshots = [] } = project;
 
   return (
-    <div
+    // The backdrop fades and the panel rises and scales. The root itself stays
+    // opaque: in Chromium an ancestor with opacity < 1 stops backdrop-filter from
+    // blurring the page. AnimatePresence in Projects keeps the dialog mounted
+    // until these exits finish. The root's own `exit` (staying at opacity 1)
+    // registers it with AnimatePresence, which marks it inert while it exits.
+    <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`${project.name} ${caseStudy ? "case study" : "details"}`}
+      exit={{ opacity: 1 }}
     >
-      <div
+      <motion.div
         className="fixed inset-0 bg-background/80 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       />
 
-      <div className="warm-card relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col">
+      <motion.div
+        className="warm-card relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col"
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.98 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      >
         {/* Header — stays fixed while the body below scrolls */}
         <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-border/60 flex-shrink-0">
           <div className="min-w-0">
@@ -304,7 +322,7 @@ function ProjectModal({ project, onClose }) {
             </div>
           ) : null}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
