@@ -1,6 +1,8 @@
 /**
  * app/api/visitor/route.js — Start or resume a visitor chat session.
  * POST { name, email, consent } → returns { visitor, conversation }
+ * DELETE → close the chat session: expire the visitor-token cookie. Stored
+ *          data is kept (deleting it is DELETE /api/visitor/me).
  *
  * Identity is the server-issued token in the HttpOnly `visitor-token` cookie,
  * never the email address. An email is an unverified claim — anyone can type
@@ -146,4 +148,17 @@ export async function POST(req) {
     await logError("POST /api/visitor", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
+}
+
+/**
+ * Close the cookie holder's chat session (the widget's Reset). Without this,
+ * the HttpOnly cookie outlived Reset and the next person to fill in the form
+ * on the same browser resumed the previous visitor's thread.
+ * Needs no identity check: it only expires the caller's own cookie.
+ * @returns {import("next/server").NextResponse}
+ */
+export async function DELETE() {
+  const response = NextResponse.json({ ok: true });
+  response.headers.set("Set-Cookie", visitorTokenCookie("", 0));
+  return response;
 }

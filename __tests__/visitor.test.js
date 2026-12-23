@@ -43,7 +43,7 @@ vi.mock("@/lib/apiRouteUtils", async (importOriginal) => ({
 import prisma from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { hashVisitorToken } from "@/lib/apiRouteUtils";
-import { POST } from "../app/api/visitor/route.js";
+import { POST, DELETE } from "../app/api/visitor/route.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -274,5 +274,23 @@ describe("POST /api/visitor — input validation", () => {
     );
 
     expect(res.status).toBe(400);
+  });
+});
+
+describe("DELETE /api/visitor — close the chat session", () => {
+  it("expires the visitor-token cookie and keeps the visitor's data", async () => {
+    const res = await DELETE();
+
+    expect(res.status).toBe(200);
+    const cookie = res.headers.get("Set-Cookie");
+    expect(cookie).toMatch(/^visitor-token=;/);
+    expect(cookie).toContain("Max-Age=0");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Path=/");
+    // Closing the session touches no stored data.
+    for (const fn of [prisma.visitor.findUnique, prisma.visitor.create, prisma.visitor.update,
+      prisma.conversation.findFirst, prisma.conversation.create]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
   });
 });
