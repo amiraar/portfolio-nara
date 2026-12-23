@@ -272,7 +272,7 @@ describe("POST /api/chat", () => {
   });
 });
 
-// ─── Idempotency key (clientTempId) ───────────────────────────────────────────
+// ─── Realtime failures ────────────────────────────────────────────────────────
 
 describe("POST /api/chat realtime failures", () => {
   it("still answers with 200 and Kaia's reply when the visitor-message emit fails", async () => {
@@ -296,6 +296,8 @@ describe("POST /api/chat realtime failures", () => {
     expect(data.aiReply).toMatchObject({ role: "assistant" });
   });
 });
+
+// ─── Idempotency key (clientTempId) ───────────────────────────────────────────
 
 describe("POST /api/chat idempotency key", () => {
   const KEY = "tmp-11111111-2222-3333-4444-555555555555";
