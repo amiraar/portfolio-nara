@@ -10,7 +10,7 @@ import { format } from "date-fns";
 
 /**
  * @param {{
- *   messages: Array<{ id: string, role: string, content: string, timestamp: string }>,
+ *   messages: Array<{ id: string, role: string, content: string, timestamp: string, _failed?: boolean }>,
  *   isTyping: boolean
  * }} props
  */
@@ -138,7 +138,11 @@ function MessageBubble({ message }) {
         <div className="bg-accent text-white rounded-2xl rounded-br-sm px-4 py-2.5 max-w-[80%]">
           <p className="text-sm text-white leading-relaxed">{message.content}</p>
         </div>
-        <span className="text-[11px] text-text-muted pr-1">{time}</span>
+        {message._failed ? (
+          <span className="text-[11px] text-danger pr-1">Not sent</span>
+        ) : (
+          <span className="text-[11px] text-text-muted pr-1">{time}</span>
+        )}
       </div>
     );
   }
