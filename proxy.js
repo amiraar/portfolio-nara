@@ -26,8 +26,9 @@ function buildCsp(nonce, isDev) {
     // Dev additionally needs 'unsafe-eval' (React debugging / Fast Refresh).
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // 'unsafe-inline' stays for styles: React `style` attributes cannot carry a nonce.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:",
+    "style-src 'self' 'unsafe-inline'",
+    // Fonts are self-hosted by next/font (app/layout.jsx).
+    "font-src 'self' data:",
     "img-src 'self' data: blob:",
     // Pusher realtime (REST + websocket); ws: locally for Next.js HMR.
     `connect-src 'self' https://*.pusher.com wss://*.pusher.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,

@@ -3,6 +3,7 @@
  */
 
 import "./globals.css";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -17,6 +18,18 @@ if (process.env.NODE_ENV !== "test") {
     );
   }
 }
+
+// Self-hosted by next/font: the files are downloaded at build time and served
+// from this site, so visitors' browsers never contact Google. tailwind.config.js
+// maps font-display / font-sans / font-mono to these CSS variables.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-fraunces",
+});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 /** @type {import('next').Metadata} */
 export const metadata = {
@@ -36,7 +49,10 @@ export default async function RootLayout({ children }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" className="scroll-smooth dark">
+    <html
+      lang="en"
+      className={`scroll-smooth dark ${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         {/* Anti-flash: apply saved theme before first paint */}
         <script
@@ -44,13 +60,6 @@ export default async function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `(function(){var t=localStorage.getItem('nara-theme');var p=t==='light'||t==='dark'?t:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(p);})();`,
           }}
-        />
-        {/* Preconnect for Google Fonts (loaded via globals.css @import) */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
         />
         <meta name="theme-color" content="#0B0907" />
         {/* Motion renders entrance/reveal start states (opacity 0) into the HTML;

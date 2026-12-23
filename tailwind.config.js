@@ -27,9 +27,10 @@ module.exports = {
         8: "0.08",
       },
       fontFamily: {
-        display: ["Fraunces", "Georgia", "serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "Fira Code", "monospace"],
+        // CSS variables set by next/font in app/layout.jsx.
+        display: ["var(--font-fraunces)", "Georgia", "serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "Fira Code", "monospace"],
       },
       animation: {
         "fade-in": "fadeIn 0.4s ease forwards",
