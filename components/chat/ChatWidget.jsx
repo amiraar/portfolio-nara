@@ -385,6 +385,20 @@ export default function ChatWidget() {
     setShowResetConfirm(false);
   }
 
+  /**
+   * The Reset button: close the session on the server too. The visitor-token
+   * cookie is HttpOnly, so only the server can expire it; otherwise the next
+   * person to fill in the form on this browser resumes this visitor's thread.
+   */
+  async function handleCloseSession() {
+    try {
+      await fetch("/api/visitor", { method: "DELETE" });
+    } catch (err) {
+      console.error("Couldn't close the chat session on the server:", err);
+    }
+    handleReset();
+  }
+
   /** Download a copy of the visitor's own data (UU PDP right of access). */
   async function handleDownloadData() {
     try {
@@ -449,7 +463,7 @@ export default function ChatWidget() {
                   <div className="absolute right-0 top-8 z-10 bg-surface border border-border rounded-xl shadow-xl p-3 w-44">
                     <p className="text-[11px] text-text-muted mb-2 leading-snug">Close this chat session? Your history stays on the server; use &quot;Delete my data&quot; to remove it.</p>
                     <div className="flex gap-2">
-                      <button onClick={handleReset}
+                      <button onClick={handleCloseSession}
                         className="flex-1 text-[11px] font-mono bg-danger/15 text-danger border border-danger/20 rounded-lg py-1 hover:bg-danger/25 transition-colors">
                         Reset
                       </button>
