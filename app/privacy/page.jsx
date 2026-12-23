@@ -9,7 +9,7 @@
  *   - Pusher payloads:    app/api/chat/route.js, lib/pusher.js
  *   - retention:          app/api/cron/retention/route.js, lib/rateLimit.js
  *   - self-service:       app/api/visitor/me/route.js
- *   - third-party loads:  app/layout.jsx (Google Fonts stylesheet)
+ *   - third-party loads:  none; fonts are self-hosted via next/font (app/layout.jsx)
  *
  * TODO(owner): add the data-centre regions of Pusher, Neon and Vercel from their
  * dashboards to the "Third parties" / "Pihak ketiga" section before relying on
@@ -85,7 +85,7 @@ function PolicyEn() {
         This page explains the data processed when you use Kaia, the chat assistant on this site. The data
         controller is Mohammad Amirul Kurniawan Putranto (the site owner). Reading the portfolio without using
         the chat does not store any personal data; as with any web request, your IP address is still processed
-        by the host (Vercel) and the font provider (Google Fonts) when the page loads.
+        by the host (Vercel) when the page loads.
       </p>
 
       <Section title="Data collected">
@@ -120,10 +120,6 @@ function PolicyEn() {
           </li>
           <li><Strong>Neon</Strong> — the database where the data is stored.</li>
           <li><Strong>Vercel</Strong> — hosts the site; processes every request, including your IP address.</li>
-          <li>
-            <Strong>Google Fonts</Strong> — serves the font files; your browser requests them directly from
-            Google&apos;s servers, so Google receives your IP address.
-          </li>
         </ul>
       </Section>
 
@@ -179,7 +175,7 @@ function PolicyId() {
         Halaman ini menjelaskan data yang diproses saat kamu memakai Kaia, asisten chat di situs ini.
         Pengendali data adalah Mohammad Amirul Kurniawan Putranto (pemilik situs). Membaca portfolio
         tanpa memakai chat tidak menyimpan data pribadi; seperti setiap permintaan web, alamat IP-mu
-        tetap diproses oleh hosting (Vercel) dan penyedia font (Google Fonts) saat halaman dimuat.
+        tetap diproses oleh hosting (Vercel) saat halaman dimuat.
       </p>
 
       <Section title="Data yang dikumpulkan">
@@ -215,10 +211,6 @@ function PolicyId() {
           </li>
           <li><Strong>Neon</Strong> — database tempat data disimpan.</li>
           <li><Strong>Vercel</Strong> — hosting situs; memproses setiap permintaan, termasuk alamat IP.</li>
-          <li>
-            <Strong>Google Fonts</Strong> — menyediakan file huruf; browsermu memintanya langsung ke server
-            Google, sehingga Google menerima alamat IP-mu.
-          </li>
         </ul>
       </Section>
 
