@@ -7,7 +7,7 @@
  * suite / runner") when the process starts with a working directory whose drive
  * letter is lower case (c:\…, as some editors and terminals open it) instead of
  * C:\…. Reproduced with Vitest 4.1.12 and 5.1.x; setting `root` or calling
- * process.chdir() inside vitest.config.js is too late to help. Changing to the
+ * process.chdir() inside vitest.config.mjs is too late to help. Changing to the
  * canonical path before Vitest starts fixes it. On other platforms this is a no-op.
  */
 
