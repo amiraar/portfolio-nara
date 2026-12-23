@@ -11,8 +11,11 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 // Clear call counts and queued mockResolvedValueOnce values before each test.
+// clearAllMocks alone keeps unconsumed Once values, which leak into the next
+// test now that a denied window stops checkMultiRateLimit early.
 beforeEach(() => {
   vi.clearAllMocks();
+  prisma.$queryRaw.mockReset();
 });
 
 // Helper: make prisma.$queryRaw return a single row as if the DB responded.
@@ -145,12 +148,9 @@ describe("checkMultiRateLimit", () => {
     expect(result.limitedBy).toBe("chat:rpd");
   });
 
-  it("picks the most restrictive (longest retryAfter) when both windows block", async () => {
-    const rpmWindowStart = new Date(Date.now() - 10_000);  // 10 s into 60 s window → ~50 s left
-    const rpdWindowStart = new Date(Date.now() - 3600_000); // 1 h into 24 h window → ~23 h left
-    prisma.$queryRaw
-      .mockResolvedValueOnce([{ count: BigInt(5), windowStart: rpmWindowStart }]) // rpm blocked
-      .mockResolvedValueOnce([{ count: BigInt(16), windowStart: rpdWindowStart }]); // rpd blocked
+  it("a request denied by the per-minute window does not count against the daily window", async () => {
+    // Spamming within one minute must not use up the daily quota.
+    prisma.$queryRaw.mockResolvedValueOnce([{ count: BigInt(5), windowStart: new Date(Date.now() - 10_000) }]); // rpm blocked
 
     const result = await checkMultiRateLimit("visitor:xyz", [
       { maxRequests: 4,  windowSec: 60,          scope: "chat:rpm" },
@@ -158,12 +158,12 @@ describe("checkMultiRateLimit", () => {
     ]);
 
     expect(result.allowed).toBe(false);
-    // rpd has a much longer retryAfter, so it should be the limiting scope
-    expect(result.limitedBy).toBe("chat:rpd");
-    expect(result.retryAfter).toBeGreaterThan(3600);
+    expect(result.limitedBy).toBe("chat:rpm");
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(prisma.$queryRaw.mock.calls[0])).toContain("chat:rpm");
   });
 
-  it("runs all window checks in parallel (both DB calls happen)", async () => {
+  it("checks every window when they all pass", async () => {
     prisma.$queryRaw
       .mockResolvedValueOnce([{ count: BigInt(2), windowStart: new Date() }])
       .mockResolvedValueOnce([{ count: BigInt(5), windowStart: new Date() }]);
