@@ -1,7 +1,12 @@
 /**
  * app/api/chat/route.js — Handle inbound visitor messages.
- * POST { conversationId, content } → saves message, calls Gemini if mode="ai"
+ * POST { conversationId, content, clientTempId? } → saves message, calls Gemini if mode="ai"
  * Emits Pusher events for realtime delivery.
+ *
+ * Idempotency: a valid clientTempId is the idempotency key, unique per
+ * conversation. Re-sending a key replays the stored result (no Gemini call,
+ * no rate-limit use, no realtime events), or returns 409 while the first send
+ * is still waiting for Kaia. See docs/superpowers/specs/2026-12-23-chat-idempotency-key-design.md.
  *
  * Security:
  *  - Rate limit: 10 messages per minute per conversationId (fallback to IP).
@@ -46,6 +51,25 @@ function normalizeClientTempId(value) {
   if (!normalized || normalized.length > 120) return null;
   if (!/^[a-zA-Z0-9:_-]+$/.test(normalized)) return null;
   return normalized;
+}
+
+/**
+ * An unanswered AI-mode send younger than this is treated as still in progress.
+ * After it, the first request is assumed to have died: the send is replayed
+ * without a reply rather than calling Gemini a second time.
+ */
+const REPLAY_IN_PROGRESS_MS = 2 * 60 * 1000;
+/** Seconds a client should wait before retrying an in-progress send. */
+const IN_PROGRESS_RETRY_AFTER_SEC = 5;
+
+/** Prisma error code for a unique-constraint violation. */
+const PRISMA_UNIQUE_VIOLATION = "P2002";
+
+function inProgressResponse(correlationId) {
+  return withCorrelation(NextResponse.json(
+    { error: "This message is still being processed. Please retry shortly." },
+    { status: 409, headers: { "Retry-After": String(IN_PROGRESS_RETRY_AFTER_SEC) } }
+  ), correlationId);
 }
 
 function withCorrelation(response, correlationId) {
@@ -116,6 +140,39 @@ export async function POST(req) {
         { error: `Message too long. Maximum ${MAX_CONTENT_LENGTH} characters allowed.` },
         { status: 400 }
       ), correlationId);
+    }
+
+    // --- Idempotency: replay a send this visitor already made with this key ---
+    // Runs before rate limiting so a retry never spends quota.
+    if (clientTempId) {
+      const existing = await prisma.message.findUnique({
+        where: { conversationId_clientTempId: { conversationId, clientTempId } },
+        include: {
+          reply: true,
+          conversation: { select: { visitorId: true, mode: true } },
+        },
+      });
+
+      if (existing) {
+        // Same 404 as the ownership check below: never reveal another visitor's thread.
+        if (existing.conversation.visitorId !== tokenOwner.id) {
+          return withCorrelation(NextResponse.json({ error: "Conversation not found" }, { status: 404 }), correlationId);
+        }
+
+        const { reply, conversation: existingConversation, ...storedMessage } = existing;
+        const ageMs = Date.now() - new Date(storedMessage.timestamp).getTime();
+        if (!reply && existingConversation.mode === "ai" && ageMs < REPLAY_IN_PROGRESS_MS) {
+          return inProgressResponse(correlationId);
+        }
+
+        console.info("[chat] Idempotent replay", { correlationId, conversationId, hasReply: Boolean(reply) });
+        return withCorrelation(NextResponse.json({
+          correlationId,
+          message: storedMessage,
+          aiReply: reply ?? null,
+          replayed: true,
+        }), correlationId);
+      }
     }
 
     // --- Rate limiting ---
@@ -199,14 +256,24 @@ export async function POST(req) {
       return true;
     }
 
-    // Save the visitor's message
-    const userMessage = await prisma.message.create({
-      data: {
-        conversationId,
-        role: "user",
-        content: trimmed,
-      },
-    });
+    // Save the visitor's message. With a key, a concurrent send of the same
+    // key loses the unique constraint and is told to retry.
+    let userMessage;
+    try {
+      userMessage = await prisma.message.create({
+        data: {
+          conversationId,
+          role: "user",
+          content: trimmed,
+          ...(clientTempId ? { clientTempId } : {}),
+        },
+      });
+    } catch (createError) {
+      if (clientTempId && createError?.code === PRISMA_UNIQUE_VIOLATION) {
+        return inProgressResponse(correlationId);
+      }
+      throw createError;
+    }
 
     // Update conversation timestamp
     await touchConversation(conversationId);
@@ -276,6 +343,7 @@ export async function POST(req) {
         conversationId,
         role: "assistant",
         content: replyText,
+        replyToId: userMessage.id,
       },
     });
 
