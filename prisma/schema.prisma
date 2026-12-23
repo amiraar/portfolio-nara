@@ -54,6 +54,15 @@ model Message {
   role           String
   content        String
   timestamp      DateTime     @default(now())
+  /// Visitor messages only: the widget's id for this send, used as the
+  /// idempotency key for POST /api/chat (unique per conversation).
+  clientTempId   String?
+  /// Kaia replies only: the visitor message this reply answers.
+  replyToId      String?      @unique
+  replyTo        Message?     @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  reply          Message?     @relation("MessageReply")
+
+  @@unique([conversationId, clientTempId])
 }
 
 model PortfolioContent {

@@ -112,6 +112,8 @@ export default function ChatWidget() {
   const [isTyping, setIsTyping] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(null);
+  /** The message whose send failed and can be retried: { clientTempId, content } | null */
+  const [failedSend, setFailedSend] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [sessionNotice, setSessionNotice] = useState(null);
@@ -281,15 +283,29 @@ export default function ChatWidget() {
     setSessionNotice(null);
   }
 
-  /** Send a visitor message */
-  const handleSend = useCallback(
-    async (content) => {
-      if (!conversation?.id || sending) return;
+  /**
+   * POST one visitor message. clientTempId is the idempotency key of
+   * POST /api/chat, so a retry with the same id never stores or answers the
+   * message twice. On a network error, 5xx or 409 (still in progress) the
+   * message stays on screen as "Not sent" and can be retried; other errors
+   * remove it.
+   */
+  const deliverMessage = useCallback(
+    async (content, clientTempId) => {
       setSendError(null);
+      setFailedSend(null);
       setSending(true);
 
-      function sendChatRequest(clientTempId) {
-        return fetch("/api/chat", {
+      function markFailed(errorText) {
+        setMessages((prev) =>
+          prev.map((m) => (m.clientTempId === clientTempId ? { ...m, _failed: true } : m))
+        );
+        setFailedSend({ clientTempId, content });
+        setSendError(errorText);
+      }
+
+      try {
+        const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -298,22 +314,6 @@ export default function ChatWidget() {
             clientTempId,
           }),
         });
-      }
-
-      // Optimistic UI: add visitor message immediately
-      const clientTempId = createClientTempId();
-      const optimistic = {
-        id: clientTempId,
-        clientTempId,
-        role: "user",
-        content,
-        timestamp: new Date().toISOString(),
-        _insertOrder: ++_insertOrderCounter,
-      };
-      setMessages((prev) => [...prev, optimistic]);
-
-      try {
-        const res = await sendChatRequest(clientTempId);
 
         // Token cookie missing or expired. Identity is never re-established
         // silently (that would also re-submit consent on the visitor's behalf):
@@ -324,11 +324,16 @@ export default function ChatWidget() {
           return;
         }
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 409 || res.status >= 500) {
+          markFailed("Your message wasn't sent. Tap Retry to send it again.");
+          return;
+        }
 
         if (!res.ok) {
           // Remove optimistic message and show error
-          setMessages((prev) => prev.filter((m) => String(m.id) !== clientTempId));
+          setMessages((prev) => prev.filter((m) => m.clientTempId !== clientTempId));
           setSendError(data.error ?? "Couldn't send your message. Please try again.");
           return;
         }
@@ -337,6 +342,7 @@ export default function ChatWidget() {
           console.info("[chatWidget] Chat request completed", {
             correlationId: data.correlationId,
             assistantDelivered: Boolean(data?.realtime?.assistantDelivered),
+            replayed: Boolean(data?.replayed),
           });
         }
 
@@ -353,14 +359,58 @@ export default function ChatWidget() {
         }
       } catch (err) {
         console.error("Send error:", err);
-        setMessages((prev) => prev.filter((m) => String(m.id) !== clientTempId));
-        setSendError("Couldn't send your message. Check your internet connection.");
+        markFailed("Couldn't send your message. Check your internet connection, then tap Retry.");
       } finally {
         setSending(false);
       }
     },
-    [conversation?.id, sending]
+    [conversation?.id]
   );
+
+  /** Send a new visitor message. An earlier unsent message is discarded. */
+  const handleSend = useCallback(
+    async (content) => {
+      if (!conversation?.id || sending) return;
+
+      if (failedSend) {
+        setMessages((prev) => prev.filter((m) => m.clientTempId !== failedSend.clientTempId));
+      }
+
+      // Optimistic UI: add visitor message immediately
+      const clientTempId = createClientTempId();
+      const optimistic = {
+        id: clientTempId,
+        clientTempId,
+        role: "user",
+        content,
+        timestamp: new Date().toISOString(),
+        _insertOrder: ++_insertOrderCounter,
+      };
+      setMessages((prev) => [...prev, optimistic]);
+
+      await deliverMessage(content, clientTempId);
+    },
+    [conversation?.id, sending, failedSend, deliverMessage]
+  );
+
+  /** Re-send the unsent message with its original clientTempId. */
+  const handleRetry = useCallback(async () => {
+    if (!conversation?.id || sending || !failedSend) return;
+    const { clientTempId, content } = failedSend;
+    setMessages((prev) =>
+      prev.map((m) => (m.clientTempId === clientTempId ? { ...m, _failed: false } : m))
+    );
+    await deliverMessage(content, clientTempId);
+  }, [conversation?.id, sending, failedSend, deliverMessage]);
+
+  /** Close the error banner; an unsent message is discarded with it. */
+  function dismissSendError() {
+    if (failedSend) {
+      setMessages((prev) => prev.filter((m) => m.clientTempId !== failedSend.clientTempId));
+      setFailedSend(null);
+    }
+    setSendError(null);
+  }
 
   useEffect(() => {
     handleSendRef.current = handleSend;
@@ -380,6 +430,7 @@ export default function ChatWidget() {
     localStorage.removeItem("nara_visitor");
     setConversation(null);
     setMessages([]);
+    setFailedSend(null);
     setHasSession(false);
     setUnreadCount(0);
     setShowResetConfirm(false);
@@ -520,8 +571,17 @@ export default function ChatWidget() {
               {sendError && (
                 <div className="mx-3 mb-1 px-3 py-2 bg-danger/10 border border-danger/20 rounded-lg flex items-start justify-between gap-2">
                   <p className="text-[11px] text-danger leading-snug">{sendError}</p>
+                  {failedSend && (
+                    <button
+                      onClick={handleRetry}
+                      disabled={sending}
+                      className="flex-shrink-0 text-[11px] font-medium text-danger underline underline-offset-2 hover:no-underline disabled:opacity-50"
+                    >
+                      Retry
+                    </button>
+                  )}
                   <button
-                    onClick={() => setSendError(null)}
+                    onClick={dismissSendError}
                     className="flex-shrink-0 text-danger/60 hover:text-danger transition-colors"
                     aria-label="Dismiss error"
                   >
