@@ -256,6 +256,15 @@ export async function POST(req) {
       return true;
     }
 
+    /** Run a realtime emit; log and continue if it fails. */
+    async function guardRealtime(type, emit) {
+      try {
+        await emit();
+      } catch (emitError) {
+        await logError("chat realtime emit", emitError, { correlationId, conversationId, type });
+      }
+    }
+
     // Save the visitor's message. With a key, a concurrent send of the same
     // key loses the unique constraint and is told to retry.
     let userMessage;
@@ -278,8 +287,10 @@ export async function POST(req) {
     // Update conversation timestamp
     await touchConversation(conversationId);
 
-    // Notify dashboard of the new visitor message in realtime
-    await emitOnce(`user:new_message:${userMessage.id}`, async () => {
+    // Notify dashboard of the new visitor message in realtime. The message is
+    // already saved, so a realtime failure must not fail the request: a 500
+    // here would make the widget retry a send that can then only replay.
+    await guardRealtime("user:new_message", () => emitOnce(`user:new_message:${userMessage.id}`, async () => {
       const eventId = randomUUID();
       await emitConversationEvent(conversationId, "new_message", {
         correlationId,
@@ -294,7 +305,7 @@ export async function POST(req) {
         eventId,
         type: "user:new_message",
       });
-    });
+    }));
 
     // If mode is "human", do not call Gemini — owner handles this
     if (conversation.mode === "human") {
@@ -307,7 +318,7 @@ export async function POST(req) {
 
     // Emit typing indicator to the visitor's conversation channel
     const typingEventId = randomUUID();
-    await emitOnce(`assistant:typing:${conversationId}`, async () => {
+    await guardRealtime("assistant:typing", () => emitOnce(`assistant:typing:${conversationId}`, async () => {
       await pusher.trigger(
         `private-conversation-${conversationId}`,
         "kaia_typing",
@@ -318,7 +329,7 @@ export async function POST(req) {
         eventId: typingEventId,
         type: "assistant:typing",
       });
-    });
+    }));
 
     // Build history (all previous messages, new one already in DB)
     const history = conversation.messages; // messages before the new one

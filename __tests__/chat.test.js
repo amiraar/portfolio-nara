@@ -274,6 +274,29 @@ describe("POST /api/chat", () => {
 
 // ─── Idempotency key (clientTempId) ───────────────────────────────────────────
 
+describe("POST /api/chat realtime failures", () => {
+  it("still answers with 200 and Kaia's reply when the visitor-message emit fails", async () => {
+    emitConversationEvent.mockRejectedValueOnce(new Error("Pusher down"));
+
+    const res = await POST(makeRequest({ body: { conversationId: CONV_ID, content: "Hello" }, cookie: VISITOR_TOKEN }));
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.aiReply).toMatchObject({ role: "assistant" });
+    expect(getKaiaReply).toHaveBeenCalledOnce();
+  });
+
+  it("still answers with 200 and Kaia's reply when the typing indicator fails", async () => {
+    pusher.trigger.mockRejectedValueOnce(new Error("Pusher down"));
+
+    const res = await POST(makeRequest({ body: { conversationId: CONV_ID, content: "Hello" }, cookie: VISITOR_TOKEN }));
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.aiReply).toMatchObject({ role: "assistant" });
+  });
+});
+
 describe("POST /api/chat idempotency key", () => {
   const KEY = "tmp-11111111-2222-3333-4444-555555555555";
   const keyedBody = { conversationId: CONV_ID, content: "Hello", clientTempId: KEY };
