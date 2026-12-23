@@ -49,6 +49,15 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "postcss-selector-parser": "7.1.8"
+    "postcss-selector-parser": "7.1.8",
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }
