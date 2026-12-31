@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { VIEWER_BUTTON } from "@/components/portfolio/PhotoViewer";
 
 /**
  * Full-size certificate viewer built on the native <dialog> element, which
@@ -49,27 +50,20 @@ export default function CertificateViewer({ certificate, onClose }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-4xl p-0 bg-transparent text-text-primary backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-4xl bg-transparent p-0 text-text-primary backdrop:bg-black/85"
     >
-      <div className="warm-card rounded-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+      <div className="border border-border bg-surface">
+        <div className="flex items-start justify-between gap-4 p-4">
           <div className="min-w-0">
-            <h3 id="certificate-viewer-title" className="font-display text-lg font-medium leading-snug">
+            <h3 id="certificate-viewer-title" className="text-xl font-bold leading-snug">
               {certificate.title}
             </h3>
-            <p className="font-mono text-[10px] text-text-muted mt-1">
+            <p className="mt-1 font-mono text-sm text-text-muted">
               {certificate.issuer} · {certificate.date}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close certificate"
-            className="flex-shrink-0 w-9 h-9 rounded-full border border-border flex items-center justify-center text-text-muted hover:text-text-primary hover:border-accent/40 transition-colors"
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+          <button type="button" onClick={onClose} aria-label="Close certificate" className={VIEWER_BUTTON}>
+            ×
           </button>
         </div>
 
@@ -81,43 +75,33 @@ export default function CertificateViewer({ certificate, onClose }) {
             height={current.height}
             alt={`${certificate.title} certificate — ${current.caption}`}
             sizes="(min-width: 960px) 896px, 100vw"
-            className="w-full h-auto max-h-[70vh] object-contain"
+            className="h-auto max-h-[62vh] w-full object-contain"
           />
         </div>
 
-        <div className="flex items-start justify-between gap-3 px-5 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-4">
           <div className="min-w-0">
-            <p className="text-[12px] text-text-muted leading-snug">{current.caption}</p>
+            <p className="text-base leading-snug">{current.caption}</p>
             {current.courses?.length ? (
               <ul className="mt-2 space-y-1" aria-label="Courses assisted">
                 {current.courses.map((course) => (
-                  <li key={course.name} className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-                    <span className="text-text-primary">{course.name}</span>
-                    <span className="font-mono text-[10px] text-text-muted">{course.lab}</span>
+                  <li key={course.name} className="flex flex-wrap items-baseline gap-x-2 text-base">
+                    <span>{course.name}</span>
+                    <span className="font-mono text-sm text-text-muted">{course.lab}</span>
                   </li>
                 ))}
               </ul>
             ) : null}
           </div>
           {hasMultiple ? (
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label="Previous certificate"
-                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-text-muted hover:text-accent hover:border-accent/40 transition-colors"
-              >
-                ‹
-              </button>
-              <span className="font-mono text-[10px] text-text-muted tabular-nums" aria-live="polite">
+            <div className="ml-auto flex items-center gap-2">
+              <span className="mr-1 font-mono text-sm tabular-nums" aria-live="polite">
                 {page + 1} / {pages.length}
               </span>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label="Next certificate"
-                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-text-muted hover:text-accent hover:border-accent/40 transition-colors"
-              >
+              <button type="button" onClick={() => step(-1)} aria-label="Previous certificate" className={VIEWER_BUTTON}>
+                ‹
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next certificate" className={VIEWER_BUTTON}>
                 ›
               </button>
             </div>

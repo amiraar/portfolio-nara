@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+/** Square button shared by the photo and certificate viewers. */
+export const VIEWER_BUTTON =
+  "flex h-11 w-11 flex-shrink-0 items-center justify-center border border-current text-2xl leading-none";
+
 /**
  * Full-size photo viewer on the native <dialog> element (focus trap + Escape).
  * Render it only while open; `startIndex` picks the first photo shown.
@@ -52,57 +56,38 @@ export default function PhotoViewer({ photos, startIndex, title, onClose }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-3xl p-0 bg-transparent text-text-primary backdrop:bg-black/85 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-3xl bg-transparent p-0 text-text-primary backdrop:bg-black/85"
     >
-      <figure className="relative">
+      <figure className="border border-border bg-surface">
         <Image
           key={index}
           src={current.src}
           alt={current.alt}
           placeholder="blur"
           sizes="(min-width: 800px) 768px, 100vw"
-          className="mx-auto w-auto h-auto max-w-full max-h-[78vh] rounded-2xl object-contain"
+          className="mx-auto h-auto max-h-[72vh] w-auto max-w-full object-contain"
         />
-        <figcaption className="mt-3 flex items-center justify-between gap-3 px-1">
-          <span className="text-[12px] text-white/75 leading-snug">{current.caption ?? current.alt}</span>
-          {hasMultiple ? (
-            <span className="font-mono text-[10px] text-white/60 tabular-nums flex-shrink-0" aria-live="polite">
-              {index + 1} / {photos.length}
-            </span>
-          ) : null}
-        </figcaption>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close photo"
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur text-white flex items-center justify-center hover:bg-black/75 transition-colors"
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
-
-        {hasMultiple ? (
-          <>
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Previous photo"
-              className="absolute left-3 top-[calc(50%-1.5rem)] w-10 h-10 rounded-full bg-black/55 backdrop-blur text-white text-lg flex items-center justify-center hover:bg-black/75 transition-colors"
-            >
-              ‹
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3 pl-4">
+          <figcaption className="text-base leading-snug">{current.caption ?? current.alt}</figcaption>
+          <div className="ml-auto flex items-center gap-2">
+            {hasMultiple ? (
+              <>
+                <span className="mr-1 font-mono text-sm tabular-nums" aria-live="polite">
+                  {index + 1} / {photos.length}
+                </span>
+                <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className={VIEWER_BUTTON}>
+                  ‹
+                </button>
+                <button type="button" onClick={() => step(1)} aria-label="Next photo" className={VIEWER_BUTTON}>
+                  ›
+                </button>
+              </>
+            ) : null}
+            <button type="button" onClick={onClose} aria-label="Close photo" className={VIEWER_BUTTON}>
+              ×
             </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="Next photo"
-              className="absolute right-3 top-[calc(50%-1.5rem)] w-10 h-10 rounded-full bg-black/55 backdrop-blur text-white text-lg flex items-center justify-center hover:bg-black/75 transition-colors"
-            >
-              ›
-            </button>
-          </>
-        ) : null}
+          </div>
+        </div>
       </figure>
     </dialog>
   );

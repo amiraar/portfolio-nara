@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills"];
+const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of FINISHED) {
@@ -43,6 +43,20 @@ for (const theme of ["dark", "light"]) {
     expect(await smallText(page, "[role=dialog]")).toEqual([]);
     expect(await axeViolations(page, "[role=dialog]")).toEqual([]);
   });
+
+  for (const [viewer, id, label] of [
+    ["photo", "education", /^View photo:/],
+    ["certificate", "certificates", /^View certificate: Lab Assistant/],
+  ]) {
+    test(`the ${viewer} viewer is readable and accessible (${theme})`, async ({ page }) => {
+      await openHome(page, { theme });
+      await showSection(page, id);
+      await page.locator(`#${id}`).getByRole("button", { name: label }).first().click();
+      await expect(page.locator("dialog[open]")).toBeVisible();
+      expect(await smallText(page, "dialog[open]")).toEqual([]);
+      expect(await axeViolations(page, "dialog[open]")).toEqual([]);
+    });
+  }
 
   test(`the bug hunt stays readable with every bug shown (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
