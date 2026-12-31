@@ -30,6 +30,11 @@ export default function CertificateViewer({ certificate, onClose }) {
     };
   }, []);
 
+  // Closing natively gives the focus back to the opener; its "close" event then calls onClose.
+  function close() {
+    dialogRef.current.close();
+  }
+
   function step(delta) {
     setPage((p) => (p + delta + pages.length) % pages.length);
   }
@@ -48,7 +53,7 @@ export default function CertificateViewer({ certificate, onClose }) {
       onKeyDown={handleKeyDown}
       // A click on the dialog element itself (not its content) is a backdrop click.
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) close();
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-4xl bg-transparent p-0 text-text-primary backdrop:bg-black/85"
     >
@@ -62,7 +67,7 @@ export default function CertificateViewer({ certificate, onClose }) {
               {certificate.issuer} · {certificate.date}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close certificate" className={VIEWER_BUTTON}>
+          <button type="button" onClick={close} aria-label="Close certificate" className={VIEWER_BUTTON}>
             ×
           </button>
         </div>

@@ -45,7 +45,7 @@ export default function BugHunt() {
           </div>
 
           <p aria-live="polite" className="min-h-[60px] text-[22px] font-bold leading-snug">
-            {hunt.say}
+            <span key={hunt.sayId}>{hunt.say}</span>
           </p>
 
           <div className="flex flex-wrap gap-3">

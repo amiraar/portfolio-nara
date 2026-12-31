@@ -88,8 +88,10 @@ export default function VisitorForm({ onSubmit }) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         {/* Name field */}
         <div className="flex flex-col gap-1">
+          <label htmlFor="visitor-name" className="text-base font-bold">Name</label>
           <div className="relative">
             <input
+              id="visitor-name"
               type="text"
               placeholder="Your name"
               value={name}
@@ -113,7 +115,9 @@ export default function VisitorForm({ onSubmit }) {
 
         {/* Email field */}
         <div className="flex flex-col gap-1">
+          <label htmlFor="visitor-email" className="text-base font-bold">Email</label>
           <input
+            id="visitor-email"
             type="email"
             placeholder="Your email"
             value={email}

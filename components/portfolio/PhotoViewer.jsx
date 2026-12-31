@@ -36,6 +36,11 @@ export default function PhotoViewer({ photos, startIndex, title, onClose }) {
     };
   }, []);
 
+  // Closing natively gives the focus back to the opener; its "close" event then calls onClose.
+  function close() {
+    dialogRef.current.close();
+  }
+
   function step(delta) {
     setIndex((i) => (i + delta + photos.length) % photos.length);
   }
@@ -54,7 +59,7 @@ export default function PhotoViewer({ photos, startIndex, title, onClose }) {
       onKeyDown={handleKeyDown}
       // A click on the dialog element itself (not its content) is a backdrop click.
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) close();
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-3xl bg-transparent p-0 text-text-primary backdrop:bg-black/85"
     >
@@ -83,7 +88,7 @@ export default function PhotoViewer({ photos, startIndex, title, onClose }) {
                 </button>
               </>
             ) : null}
-            <button type="button" onClick={onClose} aria-label="Close photo" className={VIEWER_BUTTON}>
+            <button type="button" onClick={close} aria-label="Close photo" className={VIEWER_BUTTON}>
               ×
             </button>
           </div>

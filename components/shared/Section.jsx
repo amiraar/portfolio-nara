@@ -17,7 +17,7 @@ import Reveal from "@/components/shared/Reveal";
 export default function Section({ id, ground, title, className = "", children }) {
   return (
     <section id={id} className={`ground-${ground} overflow-x-clip py-[clamp(56px,7vw,104px)] ${className}`}>
-      <Reveal className="site-width" amount={0.05}>
+      <Reveal className="site-width">
         <h2 className="headline mb-[clamp(28px,4vw,56px)]">{title}</h2>
         {children}
       </Reveal>

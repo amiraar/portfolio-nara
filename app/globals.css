@@ -229,6 +229,7 @@
     letter-spacing: -0.01em;
     word-spacing: 0.06em;
     text-wrap: balance;
+    overflow-wrap: anywhere; /* long words from the dashboard */
   }
   /* Smaller headings inside a section */
   .subhead {
@@ -236,6 +237,7 @@
     font-weight: 800;
     line-height: 1.05;
     text-wrap: balance;
+    overflow-wrap: anywhere; /* long words from the dashboard */
   }
   .site-width {
     max-width: 1280px;

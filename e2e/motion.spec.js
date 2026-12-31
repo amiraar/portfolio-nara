@@ -31,6 +31,14 @@ test("reduced motion: every section is visible", async ({ page }) => {
   }
 });
 
+test("a section much taller than the screen still appears", async ({ page }) => {
+  // About the size of a laptop screen at 400% zoom.
+  await page.setViewportSize({ width: 320, height: 180 });
+  await page.goto("/");
+  await page.locator("#projects h2").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect.poll(() => opacityOf(page, "#projects [data-reveal-section]")).toBe("1");
+});
+
 test("hero entrance finishes visible", async ({ page }) => {
   await page.goto("/");
   const items = page.locator("#hero [data-hero-item]");

@@ -22,14 +22,18 @@ function useCurrentLink() {
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
+    const sections = [...document.querySelectorAll("#main > section[id]")];
+    // Entries only report changes, so remember which sections are in the band.
+    const inBand = new Set();
     const observer = new IntersectionObserver(
       (entries) => {
-        const shown = entries.find((entry) => entry.isIntersecting);
-        if (shown) setCurrent(linkFor(shown.target.id));
+        entries.forEach(({ isIntersecting, target }) => (isIntersecting ? inBand.add(target) : inBand.delete(target)));
+        const shown = sections.findLast((el) => inBand.has(el));
+        if (shown) setCurrent(linkFor(shown.id));
       },
       { rootMargin: "-35% 0px -55% 0px" }
     );
-    document.querySelectorAll("#main > section[id]").forEach((el) => observer.observe(el));
+    sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 

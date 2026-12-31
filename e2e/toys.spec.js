@@ -110,6 +110,17 @@ test.describe("bug hunt", () => {
     await expect(count(page, "you")).toHaveText("1");
   });
 
+  test("a repeated message is announced again", async ({ page }) => {
+    const say = page.locator("#bugs [aria-live]");
+    await page.getByRole("button", { name: "Notebook, Rp 25,000", exact: true }).click();
+    await expect(say).toHaveText("That part is fine.");
+    // Screen readers speak when the content changes, so the second message must be a new node.
+    await say.evaluate((el) => (el.firstChild.isOld = true));
+    await page.getByRole("button", { name: "Notebook, Rp 25,000", exact: true }).click();
+    await expect.poll(() => say.evaluate((el) => Boolean(el.firstChild.isOld))).toBe(false);
+    await expect(say).toHaveText("That part is fine.");
+  });
+
   test("works by keyboard", async ({ page }) => {
     await page.getByRole("button", { name: "Email field that only shows the hint: Your email" }).focus();
     await page.keyboard.press("Enter");
@@ -164,6 +175,13 @@ test.describe("starting from the hero", () => {
     await expect(page.getByTestId("race-result").getByText("Refused.")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "Send both at once" })).toBeFocused();
     await expect(page.getByRole("button", { name: "Send both at once" })).toBeInViewport({ ratio: 1 });
+    // "In the viewport" ignores the fixed bar on top of it. 6px is room for the focus ring.
+    const gap = () =>
+      page.evaluate(
+        () =>
+          document.activeElement.getBoundingClientRect().top - document.querySelector("nav").getBoundingClientRect().bottom
+      );
+    expect(await gap()).toBeGreaterThanOrEqual(6);
   });
 
   test("pressing it again gives one fresh result", async ({ page }) => {

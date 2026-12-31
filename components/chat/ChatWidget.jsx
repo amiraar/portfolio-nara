@@ -129,10 +129,11 @@ export default function ChatWidget() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Listen for programmatic open from Hero CTA
+  // "Chat with Kaia" in the Contact section
   useEffect(() => {
     function onOpenRequest() {
       setWidgetState("open");
+      setUnreadCount(0);
     }
     window.addEventListener("open_chat_widget", onOpenRequest);
     return () => window.removeEventListener("open_chat_widget", onOpenRequest);

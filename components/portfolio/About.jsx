@@ -20,7 +20,7 @@ export default function About() {
           {data.headingAccent ? <span className="text-accent"> {data.headingAccent}</span> : null}
         </h3>
 
-        <div className="lg:row-span-3 lg:pb-[clamp(56px,7vw,104px)]">
+        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:pb-[clamp(56px,7vw,104px)]">
           <div className="max-w-[42em] space-y-5">
             {(data.paragraphs ?? []).map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
@@ -52,7 +52,7 @@ export default function About() {
           src={portrait}
           alt="Mohammad Amirul Kurniawan Putranto at graduation"
           sizes="(min-width: 1024px) 440px, 90vw"
-          className="-mr-[clamp(20px,5.5vw,80px)] ml-auto h-auto w-[88%] max-w-[440px] self-end lg:mx-0 lg:w-full"
+          className="-mr-[clamp(20px,5.5vw,80px)] ml-auto h-auto w-[88%] max-w-[440px] self-end lg:col-start-1 lg:row-start-3 lg:mx-0 lg:w-full"
         />
       </div>
     </Section>

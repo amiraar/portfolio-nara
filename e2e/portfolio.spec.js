@@ -186,6 +186,117 @@ test("four projects are featured with what they are, the rest are listed", async
   await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
 });
 
+test("a case study without text counts as none", async ({ page }) => {
+  const empty = { problem: "", approach: [], result: "" };
+  const projects = [
+    { name: "Emptied", description: "The description.", caseStudy: empty },
+    { name: "Result only", description: "", caseStudy: { ...empty, result: "It works." } },
+    { name: "Nulls", type: null, company: null, description: null, tags: null, screenshots: null, caseStudy: null },
+  ];
+  await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content: { projects } } }));
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("See the details");
+  await expect(cards.nth(1)).toContainText("Read the case study");
+  await expect(cards.nth(1)).not.toContainText("What it is");
+
+  const dialog = page.getByRole("dialog");
+  await cards.nth(0).getByRole("button").click();
+  await expect(dialog).toContainText("The description.");
+  await expect(dialog).not.toContainText("Approach");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+
+  await cards.nth(1).getByRole("button").click();
+  await expect(dialog).toContainText("It works.");
+  await expect(dialog).not.toContainText("Approach");
+});
+
+test("company work without a link says it is proprietary", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards.filter({ hasText: "QA Automation Suite" })).toContainText("Proprietary");
+  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Proprietary");
+  // Projects further down say it in their details.
+  await cards.filter({ hasText: "QA Automation Suite" }).getByRole("button").click();
+  await expect(page.getByRole("dialog", { name: /QA Automation Suite/ })).toContainText("Proprietary");
+});
+
+test("a close request without a key, such as Android Back, closes the case study", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#projects article").first().getByRole("button").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) => el.requestClose());
+  await expect(dialog).toBeHidden();
+});
+
+test("closing a viewer with × returns the focus to what opened it", async ({ page }) => {
+  await page.goto("/");
+  for (const [opener, close] of [
+    [page.locator("#education").getByRole("button", { name: /^View photo:/ }).first(), "Close photo"],
+    [page.locator("#certificates").getByRole("button", { name: /^View certificate:/ }).first(), "Close certificate"],
+  ]) {
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: close }).click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+});
+
+test("the current link follows when scrolling back up", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the links are in the closed menu");
+  await page.goto("/");
+  const current = page.locator('nav [aria-current="true"]:visible');
+  const edgeAt = (share) =>
+    page.locator("#experience").evaluate(
+      (el, s) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * s, behavior: "instant" }),
+      share
+    );
+  await edgeAt(0.42); // the edge between Projects and Experience, inside the watched band
+  await expect(current).toHaveText("Experience");
+  await edgeAt(0.8); // back up: only Projects is left
+  await expect(current).toHaveText("Projects");
+});
+
+test("the portrait stays on the edge without facts, and long words are not cut off", async ({ page }) => {
+  const long = "Internationalizationspecialist";
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({
+      json: {
+        content: {
+          about: { heading: long, paragraphs: ["Long text. ".repeat(200)], info: [] },
+          projects: [{ name: long, highlight: true }, { name: `${long}s` }],
+          education: { contactHeading: `${long} wanted`, university: long },
+        },
+      },
+    })
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#contact h2")).toContainText("wanted");
+  await page.locator("#about").scrollIntoViewIfNeeded(); // the entrance shifts it by 20px until it has played
+  const gap = () =>
+    page
+      .locator('#about img[alt$="at graduation"]')
+      .evaluate((el) => Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom));
+  await expect.poll(gap).toBeLessThan(2);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
+    els
+      .map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [el.textContent, Math.round(range.getBoundingClientRect().right)];
+      })
+      .filter(([, right]) => right > 320)
+  );
+  expect(cut).toEqual([]);
+});
+
 test("a project with only a name and a description still works", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -281,6 +392,9 @@ test("chat form needs consent and shows server errors", async ({ page }) => {
   await page.getByRole("button", { name: "Open chat" }).click();
 
   const submit = page.locator("form button[type=submit]");
+  // Real labels: a placeholder disappears once you type.
+  await expect(page.locator("form").getByText("Name", { exact: true })).toBeVisible();
+  await expect(page.locator("form").getByLabel("Email", { exact: true })).toBeVisible();
   await page.getByPlaceholder("Your name").fill("E2E Visitor");
   await page.locator("form").getByPlaceholder("Your email").fill("visitor@example.com");
   await expect(submit).toBeDisabled();

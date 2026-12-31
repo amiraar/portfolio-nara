@@ -26,6 +26,11 @@ describe("bug hunt", () => {
     expect(hunt(pick("total"), pick("soldout"), ...scan).say).toBe("The scanner found 5. You caught the 2 it can’t see.");
   });
 
+  it("asks for nothing more when every bug is already listed", () => {
+    const again = hunt(...scan, { type: "reveal" }, ...scan);
+    expect(again.say).toBe("The scanner found 5. All 7 are listed.");
+  });
+
   it("ignores clicks while scanning", () => {
     const scanning = hunt({ type: "scanStart" });
     expect(scanning.say).toBe("Scanning…");

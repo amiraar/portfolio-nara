@@ -20,7 +20,8 @@ function useArrival(id, race, dispatch) {
 /**
  * Plays a round when the hero's "Break something" is pressed (`start_approval_race`).
  * It scrolls to the controls rather than the heading: on a phone the heading and
- * text fill the screen, and the result would be out of sight.
+ * text fill the screen, and the result would be out of sight. The controls' scroll
+ * margin includes 20px for the section's entrance, which may still be rising by that much.
  */
 function useStartFromHero({ controlsRef, sendRef, resultRef }, dispatch) {
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function ApprovalRace() {
       <div
         ref={controlsRef}
         data-testid="race-controls"
-        className="mt-8 flex scroll-mt-[calc(var(--nav-height)+16px)] flex-wrap items-center gap-x-5 gap-y-3"
+        className="mt-8 flex scroll-mt-[calc(var(--nav-height)+36px)] flex-wrap items-center gap-x-5 gap-y-3"
       >
         <button
           ref={sendRef}

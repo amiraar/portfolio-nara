@@ -56,9 +56,21 @@ function linkLabel(url) {
 }
 
 /** "Web App · Internal Tool · SoftwareSeni", without a company that only repeats the type. */
-function originOf({ type = "", company = "" }) {
+function originOf(project) {
+  const type = project.type ?? "";
+  const company = project.company ?? "";
   const repeats = type.toLowerCase().includes(company.toLowerCase());
   return [type, repeats ? "" : company].filter(Boolean).join(" · ");
+}
+
+/**
+ * The case study, or null when it has no text. The dashboard saves an empty one
+ * as soon as a case-study field has been touched.
+ */
+function caseStudyOf({ caseStudy }) {
+  if (!caseStudy) return null;
+  const { problem, approach, result } = caseStudy;
+  return problem || approach?.length || result ? caseStudy : null;
 }
 
 /** The project's name. Its click area covers the nearest `relative` parent, so the whole card opens. */
@@ -76,7 +88,8 @@ function OpenButton({ project, onOpen }) {
 }
 
 function FeaturedProject({ project, onOpen }) {
-  const result = project.caseStudy?.result;
+  const caseStudy = caseStudyOf(project);
+  const result = caseStudy?.result;
   const origin = originOf(project);
 
   return (
@@ -99,15 +112,19 @@ function FeaturedProject({ project, onOpen }) {
           >
             {linkLabel(project.link)}
           </a>
-        ) : null}
+        ) : (
+          <p className="mt-1 font-mono text-sm text-text-muted">Proprietary, no public link</p>
+        )}
       </div>
 
       <div className="max-w-[42em] space-y-5">
         <dl className="space-y-5">
-          <div>
-            <dt className="font-bold">What it is</dt>
-            <dd className="mt-1">{project.description}</dd>
-          </div>
+          {project.description ? (
+            <div>
+              <dt className="font-bold">What it is</dt>
+              <dd className="mt-1">{project.description}</dd>
+            </div>
+          ) : null}
           {result ? (
             <div>
               <dt className="font-bold">Result</dt>
@@ -117,7 +134,7 @@ function FeaturedProject({ project, onOpen }) {
         </dl>
         {/* A hint for the eye only: the button in the heading already says this to screen readers. */}
         <p aria-hidden="true" className="font-bold underline underline-offset-4">
-          {project.caseStudy ? "Read the case study" : "See the details"}
+          {caseStudy ? "Read the case study" : "See the details"}
         </p>
       </div>
     </article>
@@ -127,8 +144,8 @@ function FeaturedProject({ project, onOpen }) {
 function OtherProject({ project, onOpen }) {
   return (
     <article className="group relative flex h-full cursor-pointer flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border py-4">
-      <div>
-        <h3 className="text-xl font-bold leading-tight">
+      <div className="min-w-0">
+        <h3 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">
           <OpenButton project={project} onOpen={onOpen} />
         </h3>
         <p className="mt-1 font-mono text-sm text-text-muted">{project.type}</p>
@@ -162,7 +179,9 @@ function ProjectDialog({ project, opener, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { caseStudy, tags = [], screenshots = [] } = project;
+  const caseStudy = caseStudyOf(project);
+  const tags = project.tags ?? [];
+  const screenshots = project.screenshots ?? [];
   const origin = originOf(project);
 
   return (
@@ -173,8 +192,11 @@ function ProjectDialog({ project, opener, onClose }) {
       ref={dialogRef}
       role="dialog"
       aria-label={`${project.name} ${caseStudy ? "case study" : "details"}`}
-      // Escape is handled above; closing natively would skip the exit animation.
-      onCancel={(e) => e.preventDefault()}
+      // Escape or Android Back. Closing natively would skip the exit animation.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClose={onClose}
       exit={{ opacity: 1 }}
       className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 text-text-primary sm:p-6"
@@ -220,7 +242,7 @@ function ProjectDialog({ project, opener, onClose }) {
             <>
               <DialogPart title="Problem">{caseStudy.problem}</DialogPart>
               <DialogPart title="Approach">
-                {Array.isArray(caseStudy.approach) ? (
+                {!caseStudy.approach?.length ? null : Array.isArray(caseStudy.approach) ? (
                   <ul className="list-disc space-y-2 pl-5">
                     {caseStudy.approach.map((point, i) => (
                       <li key={i}>{point}</li>
@@ -242,7 +264,9 @@ function ProjectDialog({ project, opener, onClose }) {
             <a href={project.link} target="_blank" rel="noopener noreferrer" className="btn border border-current">
               {linkLabel(project.link)}
             </a>
-          ) : null}
+          ) : (
+            <p className="font-mono text-sm text-text-muted">Proprietary, no public link</p>
+          )}
 
           {screenshots.length > 0 ? (
             <DialogPart title="Screenshots">
