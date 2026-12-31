@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates"];
+const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of FINISHED) {
@@ -32,6 +32,13 @@ for (const theme of ["dark", "light"]) {
     await page.waitForTimeout(400); // the ground colour changes over 0.3 s
     expect(await smallText(page, "#approve")).toEqual([]);
     expect(await axeViolations(page, "#approve")).toEqual([]);
+  });
+
+  test(`the footer is readable and accessible (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    expect(await smallText(page, "footer")).toEqual([]);
+    expect(await axeViolations(page, "footer")).toEqual([]);
   });
 
   test(`the case study is readable and accessible (${theme})`, async ({ page }) => {

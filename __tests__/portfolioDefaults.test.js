@@ -77,6 +77,7 @@ describe("PORTFOLIO_DEFAULTS", () => {
     expect(education).toHaveProperty("email");
     expect(education).toHaveProperty("contactHeading");
     expect(education).toHaveProperty("footerCopy");
+    expect(education.github).toBe("https://github.com/amiraar");
   });
 
   it("every project screenshot exists in public/", () => {

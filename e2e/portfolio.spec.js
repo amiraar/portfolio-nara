@@ -251,6 +251,28 @@ test("a saved light theme never flashes dark while loading", async ({ page }) =>
   expect(classes.filter((c) => /\bdark\b/.test(c))).toEqual([]);
 });
 
+test("Contact offers email, LinkedIn, and a chat with Kaia", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await expect(contact).toContainText("Open to opportunities");
+  await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
+  await expect(contact.locator('a[href*="linkedin.com"]')).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Response time");
+  await contact.getByRole("button", { name: "Chat with Kaia" }).click();
+  await expect(page.getByPlaceholder("Your name")).toBeVisible();
+});
+
+test("the footer leaves out a social link that has no address", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { education: { email: "me@example.com", contactHeading: "Hello there" } } } })
+  );
+  await page.goto("/");
+  await expect(page.locator("#contact h2")).toHaveText("Hello there");
+  const links = page.locator("footer a");
+  await expect(links).toHaveText(["Privacy policy", "Email"]);
+  await expect(page.locator('#contact a[target="_blank"]')).toHaveCount(0);
+});
+
 test("chat form needs consent and shows server errors", async ({ page }) => {
   await page.route("**/api/visitor", (route) => route.fulfill({ status: 500, json: { error: "Service unavailable" } }));
   await page.goto("/");
