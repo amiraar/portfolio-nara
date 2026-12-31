@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-const SECTIONS = ["about", "experience", "projects", "skills", "education", "certificates"];
+const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
+const NAV_LABELS = ["Play", "Projects", "Experience", "About", "Skills", "Education", "Certificates"];
 
 test.beforeEach(async ({ page }) => {
   // No database in e2e: an empty response makes every section use the code defaults.
@@ -11,11 +12,11 @@ async function hasHorizontalScroll(page) {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
-test("home renders every section without errors", async ({ page }) => {
+test("home renders every section in order, without errors", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("/");
-  for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeAttached();
+  expect(await page.locator("main > section").evaluateAll((els) => els.map((el) => el.id))).toEqual(SECTIONS);
   await expect(page.locator("h1")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -53,8 +54,8 @@ test("nav jumps to a section", async ({ page, isMobile }) => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const menu = page.locator("#mobile-menu");
-    for (const label of ["About", "Experience", "Projects", "Skills", "Education", "Certificates"]) {
-      await expect(menu.getByRole("button", { name: label })).toBeVisible();
+    for (const label of NAV_LABELS) {
+      await expect(menu.getByRole("button", { name: label, exact: true })).toBeVisible();
     }
     await menu.getByRole("button", { name: "Projects" }).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -62,6 +63,53 @@ test("nav jumps to a section", async ({ page, isMobile }) => {
     await nav.getByRole("button", { name: "Projects", exact: true }).click();
   }
   await expect(page.locator("#projects h2")).toBeInViewport();
+});
+
+test("Play goes to the approval race", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Play", exact: true }).filter({ visible: true }).click();
+  await expect(page.locator("#approve h2")).toBeInViewport();
+});
+
+test("the menu button is used below 1024px, the links from there up", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Toggle menu" });
+  const visibleLinks = (label) =>
+    page.getByRole("navigation").getByRole("button", { name: label, exact: true }).filter({ visible: true });
+
+  await page.setViewportSize({ width: 1023, height: 800 });
+  await expect(toggle).toBeVisible();
+  expect(await hasHorizontalScroll(page)).toBe(false);
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(toggle).toBeHidden();
+  for (const label of NAV_LABELS) await expect(visibleLinks(label)).toBeInViewport({ ratio: 1 });
+  expect(await hasHorizontalScroll(page)).toBe(false);
+});
+
+test("everything in the navigation bar is at least 44px high", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+    await expect(page.locator("#mobile-menu")).toHaveCSS("opacity", "1");
+  }
+  const heights = await page
+    .getByRole("navigation")
+    .getByRole("button")
+    .filter({ visible: true })
+    .evaluateAll((els) => els.map((el) => [el.getAttribute("aria-label") ?? el.textContent, el.offsetHeight]));
+  expect(heights.length).toBeGreaterThan(2);
+  expect(heights.filter(([, height]) => height < 44)).toEqual([]);
+});
+
+test("Skip to content is the first Tab stop and moves focus to the main content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeFocused();
 });
 
 test("every project card opens its details, and every screenshot loads", async ({ page }) => {

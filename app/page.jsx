@@ -25,21 +25,21 @@ export default function HomePage() {
     // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
       <div className="site">
-      <Nav />
-      <main>
-        <Hero />
-        <ApprovalRace />
-        <BugHunt />
-        <About />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Education />
-        <Certificates />
-        <Contact />
-      </main>
-      <Footer />
-      <ChatWidget />
+        <Nav />
+        <main id="main" tabIndex={-1} className="focus-visible:!outline-none">
+          <Hero />
+          <ApprovalRace />
+          <BugHunt />
+          <Projects />
+          <Experience />
+          <About />
+          <Skills />
+          <Education />
+          <Certificates />
+          <Contact />
+        </main>
+        <Footer />
+        <ChatWidget />
       </div>
     </MotionConfig>
   );

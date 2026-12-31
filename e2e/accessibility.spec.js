@@ -13,6 +13,16 @@ for (const theme of ["dark", "light"]) {
     });
   }
 
+  test(`the navigation is readable and accessible (${theme})`, async ({ page, isMobile }) => {
+    await openHome(page, { theme });
+    if (isMobile) {
+      await page.getByRole("button", { name: "Toggle menu" }).click();
+      await expect(page.locator("#mobile-menu")).toHaveCSS("opacity", "1");
+    }
+    expect(await smallText(page, "nav")).toEqual([]);
+    expect(await axeViolations(page, "nav")).toEqual([]);
+  });
+
   test(`the approval race stays readable after a lost decision (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
     await showSection(page, "approve");
