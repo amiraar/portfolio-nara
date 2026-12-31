@@ -30,6 +30,7 @@ for (const theme of ["dark", "light"]) {
     await page.getByRole("button", { name: /^Cart: 2 notebooks/ }).click();
     await page.getByRole("button", { name: "Run the scanner" }).click();
     await page.getByRole("button", { name: "Show what’s left" }).click();
+    await page.locator("#bugs details").evaluateAll((els) => els.forEach((el) => (el.open = true)));
     expect(await smallText(page, "#bugs")).toEqual([]);
     expect(await axeViolations(page, "#bugs")).toEqual([]);
   });

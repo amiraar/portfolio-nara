@@ -136,4 +136,21 @@ test.describe("bug hunt", () => {
     await expect(page.locator("#bugs li")).toHaveCount(7);
     await expect(reveal).toHaveCount(0);
   });
+
+  test("shows the Playwright test for the bug just found", async ({ page }) => {
+    const blocks = page.locator("#bugs li details");
+    await page.getByRole("button", { name: /^Cart: 2 notebooks/ }).click();
+    await expect(blocks).toHaveCount(1);
+    await expect(blocks.first()).toHaveAttribute("open", "");
+    await expect(blocks.first()).toContainText("The Playwright test that catches it");
+    await expect(blocks.first().locator("pre")).toContainText('toHaveText("Total Rp 50,000")');
+
+    // The scanner's bugs stay closed until the visitor opens them.
+    await page.getByRole("button", { name: "Run the scanner" }).click();
+    await expect(blocks).toHaveCount(6);
+    await expect(page.locator("#bugs li details[open]")).toHaveCount(0);
+    const search = page.locator("#bugs li").filter({ hasText: "The search button has no name" });
+    await search.locator("summary").click();
+    await expect(search.locator("pre")).toBeVisible();
+  });
 });

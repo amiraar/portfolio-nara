@@ -6,6 +6,7 @@ import SampleShop from "@/components/portfolio/SampleShop";
 import { BUGS, huntReducer, initialHunt, knownBugs } from "@/lib/bugHunt";
 import { resultDelay } from "@/lib/resultDelay";
 import { scanShop } from "@/lib/shopScanner";
+import { SHOP_TESTS } from "@/lib/shopTests";
 
 const SCAN_MS = 1500;
 
@@ -37,7 +38,7 @@ export default function BugHunt() {
           <SampleShop ref={shopRef} hunt={hunt} onPick={(id) => dispatch({ type: "pick", id })} />
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <div className="flex gap-12">
             <Count who="you" label="You" value={Object.keys(hunt.found).length} />
             <Count who="scanner" label="Scanner" value={hunt.scan ? Object.keys(hunt.scan).length : "?"} />
@@ -73,6 +74,15 @@ export default function BugHunt() {
                     </p>
                     <p className="font-bold">{bug.who}</p>
                   </div>
+                  <details open={bug.id === hunt.openId} className="mt-2">
+                    <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">
+                      The Playwright test that catches it
+                    </summary>
+                    {/* tabIndex: long lines scroll sideways, so the block must be reachable by keyboard */}
+                    <pre tabIndex={0} className="ground-ink mt-2 overflow-x-auto p-4 font-mono text-sm">
+                      <code>{SHOP_TESTS[bug.id]}</code>
+                    </pre>
+                  </details>
                 </li>
               ))}
             </ul>
