@@ -245,84 +245,6 @@
   .btn {
     @apply inline-flex min-h-[48px] items-center justify-center px-[22px] py-3 text-lg font-bold leading-tight;
   }
-
-  /* ── Glass card — reserved for nav & hero accents ────────── */
-  .glass-card {
-    backdrop-filter: blur(14px) saturate(140%);
-    background: rgb(var(--color-surface) / 0.55);
-    border: 1px solid rgb(var(--color-border) / 0.6);
-  }
-
-  /* ── Warm solid card — primary card style ─────────────────── */
-  .warm-card {
-    background: rgb(var(--color-surface-2));
-    border: 1px solid rgb(var(--color-border));
-  }
-
-  /* ── Gradient text — amber to copper ──────────────────────── */
-  .gradient-text {
-    background-image: linear-gradient(
-      135deg,
-      rgb(var(--color-accent)),
-      rgb(var(--color-accent-2))
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* ── Accent underline on hover ────────────────────────────── */
-  .underline-accent {
-    position: relative;
-  }
-  .underline-accent::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    height: 1px;
-    width: 100%;
-    background: rgb(var(--color-accent));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.25s ease;
-  }
-  .underline-accent:hover::after {
-    transform: scaleX(1);
-  }
-
-  /* ── Skill tag ────────────────────────────────────────────── */
-  .skill-tag {
-    @apply font-mono text-[10px] px-2.5 py-1 rounded border;
-    background: rgb(var(--color-accent) / 0.06);
-    border-color: rgb(var(--color-accent) / 0.2);
-    color: rgb(var(--color-muted));
-    transition: border-color 0.2s, color 0.2s, background 0.2s;
-  }
-  .skill-tag:hover {
-    border-color: rgb(var(--color-accent) / 0.45);
-    color: rgb(var(--color-accent));
-    background: rgb(var(--color-accent) / 0.1);
-  }
-
-  /* ── Section divider line ─────────────────────────────────── */
-  .accent-line {
-    width: 32px;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      rgb(var(--color-accent)),
-      rgb(var(--color-accent) / 0)
-    );
-  }
-
-  /* ── Tag pill ─────────────────────────────────────────────── */
-  .tag-pill {
-    @apply font-mono text-[10px] px-2.5 py-0.5 rounded-full;
-    background: rgb(var(--color-accent) / 0.08);
-    border: 1px solid rgb(var(--color-accent) / 0.18);
-    color: rgb(var(--color-accent));
-  }
 }
 
 @layer utilities {
@@ -332,19 +254,5 @@
   }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
-  }
-  .line-clamp-2 {
-    display: -webkit-box;
-    overflow: hidden;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .line-clamp-3 {
-    display: -webkit-box;
-    overflow: hidden;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
 }

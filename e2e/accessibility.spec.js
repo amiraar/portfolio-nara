@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
+const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
 
 for (const theme of ["dark", "light"]) {
-  for (const id of FINISHED) {
+  for (const id of SECTIONS) {
     test(`${id} is readable and accessible (${theme})`, async ({ page }) => {
       await openHome(page, { theme });
       await showSection(page, id);
@@ -127,5 +127,13 @@ for (const theme of ["dark", "light"]) {
     await page.locator("#bugs details").evaluateAll((els) => els.forEach((el) => (el.open = true)));
     expect(await smallText(page, "#bugs")).toEqual([]);
     expect(await axeViolations(page, "#bugs")).toEqual([]);
+  });
+
+  test(`the whole page is readable and accessible (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    for (const id of SECTIONS) await showSection(page, id);
+    await expect(page.getByTestId("chat-bubble")).toBeVisible({ timeout: 10_000 });
+    expect(await smallText(page, "body")).toEqual([]);
+    expect(await axeViolations(page, "body")).toEqual([]);
   });
 }
