@@ -53,7 +53,7 @@ export default function MessageInput({ onSend, disabled = false }) {
 
   return (
     <div className="p-3 border-t border-border bg-surface">
-      <div className="flex items-end gap-2 bg-background rounded-xl border border-border px-3 py-2 focus-within:border-accent/50 transition-colors">
+      <div className="flex items-end gap-2 border border-text-primary bg-background py-1 pl-3 pr-1">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -63,16 +63,16 @@ export default function MessageInput({ onSend, disabled = false }) {
           placeholder="Type a message..."
           disabled={disabled}
           maxLength={MAX_LENGTH}
-          className="flex-1 bg-transparent text-sm text-text-primary placeholder-text-muted outline-none resize-none leading-relaxed disabled:opacity-50"
+          className="min-w-0 flex-1 resize-none self-center bg-transparent text-base leading-normal text-text-primary placeholder-text-muted disabled:opacity-50"
           style={{ height: "auto", maxHeight: "120px", overflowY: "auto" }}
         />
         <button
           onClick={handleSend}
           disabled={disabled || !value.trim()}
-          className="flex-shrink-0 w-8 h-8 rounded-lg bg-accent flex items-center justify-center hover:bg-accent-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-background"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center bg-accent text-background hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
           aria-label="Send message"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
             <path
               d="M13 1L1 5.5L6.5 7.5M13 1L8 13L6.5 7.5M13 1L6.5 7.5"
               stroke="currentColor"
@@ -84,11 +84,11 @@ export default function MessageInput({ onSend, disabled = false }) {
         </button>
       </div>
       <div className="flex items-center justify-between mt-1.5 px-0.5">
-        <p className="text-[10px] text-text-muted">
+        <p className="text-sm text-text-muted">
           Powered by Kaia · AI Assistant
         </p>
         {showCounter && (
-          <p className={`font-mono text-[10px] ${remaining <= 50 ? "text-danger" : "text-text-muted"}`}>
+          <p className={`font-mono text-sm ${remaining <= 50 ? "text-danger" : "text-text-muted"}`}>
             {remaining}
           </p>
         )}

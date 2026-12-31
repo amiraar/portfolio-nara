@@ -41,6 +41,59 @@ for (const theme of ["dark", "light"]) {
     expect(await axeViolations(page, "footer")).toEqual([]);
   });
 
+  test(`the closed chat button is readable and accessible (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    const bubble = '[data-testid="chat-bubble"]';
+    await expect(page.locator(bubble)).toBeVisible({ timeout: 10_000 }); // appears after 3 s
+    expect(await smallText(page, bubble)).toEqual([]);
+    expect(await axeViolations(page, bubble)).toEqual([]);
+  });
+
+  test(`the chat form is readable and accessible with its errors showing (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    await page.getByRole("button", { name: "Open chat with Kaia" }).click(); // appears after 3 s
+    const chat = page.getByTestId("chat-window");
+    await chat.getByPlaceholder("Your name").focus();
+    await chat.getByPlaceholder("Your email").fill("not-an-email");
+    await chat.getByRole("checkbox").focus();
+    await expect(chat).toContainText("Please enter your name.");
+    await expect(chat).toContainText("Please enter a valid email address.");
+    expect(await smallText(page, '[data-testid="chat-window"]')).toEqual([]);
+    expect(await axeViolations(page, '[data-testid="chat-window"]')).toEqual([]);
+  });
+
+  test(`a chat with a reply and a failed send is readable and accessible (${theme})`, async ({ page }) => {
+    const at = (minute) => `2027-01-01T03:0${minute}:00.000Z`;
+    await page.addInitScript(() => localStorage.setItem("nara_visitor", JSON.stringify({ conversationId: "conv-1" })));
+    await page.route("**/api/conversations/conv-1", (route) =>
+      route.fulfill({
+        json: {
+          conversation: {
+            id: "conv-1",
+            mode: "ai",
+            messages: [
+              { id: "m-1", role: "user", content: "Is he available?", timestamp: at(1) },
+              { id: "m-2", role: "assistant", content: "Hi from Kaia", timestamp: at(2) },
+              { id: "m-3", role: "owner", content: "Hi, this is Amirul", timestamp: at(3) },
+            ],
+          },
+        },
+      })
+    );
+    await page.route("**/api/chat", (route) => route.fulfill({ status: 500, json: { error: "Internal server error" } }));
+    await openHome(page, { theme });
+    await page.getByRole("button", { name: "Open chat with Kaia" }).click(); // appears after 3 s
+    const chat = page.getByTestId("chat-window");
+    await expect(chat).toContainText("Hi from Kaia");
+    await chat.getByPlaceholder("Type a message...").fill("Hello there");
+    await chat.getByRole("button", { name: "Send message" }).click();
+    await expect(chat).toContainText("Not sent");
+    await expect(chat.getByRole("button", { name: "Retry" })).toBeEnabled();
+    await chat.getByRole("button", { name: "Chat options" }).click();
+    expect(await smallText(page, '[data-testid="chat-window"]')).toEqual([]);
+    expect(await axeViolations(page, '[data-testid="chat-window"]')).toEqual([]);
+  });
+
   test(`the case study is readable and accessible (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
     await showSection(page, "projects");

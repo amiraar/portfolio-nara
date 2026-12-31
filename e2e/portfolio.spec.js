@@ -258,6 +258,8 @@ test("Contact offers email, LinkedIn, and a chat with Kaia", async ({ page }) =>
   await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
   await expect(contact.locator('a[href*="linkedin.com"]')).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Response time");
+  // The floating button exists only once the page is interactive; before that a click does nothing.
+  await expect(page.getByTestId("chat-bubble")).toBeVisible({ timeout: 10_000 });
   await contact.getByRole("button", { name: "Chat with Kaia" }).click();
   await expect(page.getByPlaceholder("Your name")).toBeVisible();
 });
