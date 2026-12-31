@@ -1,6 +1,6 @@
 # Portfolio redesign: two things to break
 
-Status: draft, waiting for the owner's approval.
+Status: approved by the owner on 1 January 2027.
 Reference mockup (private to the owner): https://claude.ai/artifact/58rfLQq6hzZ1bLswmd3JdS
 
 ## Intent
@@ -53,7 +53,7 @@ Existing `id`s stay, so old links keep working.
 
 **Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About.
 
-**Hero.** The name fills the width, with the second word highlighted. The tagline is the dashboard's text, which is longer than the mockup's. "Break something" goes to toy 1 and "See projects" to Projects. The portrait moves to About. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
+**Hero.** The name fills the width, with the second word highlighted. The tagline is the dashboard's text, which is longer than the mockup's. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The portrait moves to About. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
 
 **Projects.** A featured project shows its name, status (`metric`), "What it is" (`description`), and "Result" (`caseStudy.result`). The mockup had separate "Evidence" and "Limits" columns, but the existing results already contain both ("No usage numbers are shared here"), so one column avoids new dashboard fields and duplicate text. The other projects are a compact list: name, type, status. Every project opens the existing case-study dialog.
 
@@ -77,11 +77,14 @@ Two approvers have the same budget request open. The rule is real: the reimburse
 
 - Each approver can approve or reject once per round. Approver 1's decision takes 0.9 s to arrive and approver 2's 1.5 s.
 - "Send both at once" sends an approval from 1 and a rejection from 2.
+- "Break something" in the hero scrolls here and does the same, once the toy is on screen, so one click gives a result. It starts a new round with the switch as the visitor left it. Without JavaScript it's a plain link to the section.
+- The result is one very large word: "Refused." when the check stops the second decision, "Lost." when a decision is replaced. The lost count stands beside it in smaller text. Before a result there is no word.
 - **Check on (default):** the first decision to arrive wins. The second is refused, and its screen says who was first. Lost decisions: 0.
 - **Check off:** the second decision replaces the first. Lost decisions: 1, the section turns rust, and approver 1's screen still shows the old decision.
 - An approver who hasn't decided yet sees that their screen is out of date once the other decision lands.
 - "New request" and the switch start a new round. Decisions still on their way from the old round are dropped. A double click sends once.
 - Events are also written as text in a polite live region.
+- A short line by the controls says the toy works by keyboard: "Or use Tab and Enter."
 
 ## Toy 2: Find the bugs before my scanner does
 
@@ -97,7 +100,7 @@ A made-up shop page with seven bugs and three parts that are fine.
 | Sold-out item can still be bought | person only |
 | Total is wrong (2 × Rp 25,000 shown as Rp 45,000) | person only |
 
-- Visitors click a part, or reach it by Tab and press Enter. A bug is marked "You"; a fine part says so. No penalty.
+- Visitors click a part, or reach it by Tab and press Enter. The line by the shop says both: "Click anything that looks wrong, or use Tab and Enter." A bug is marked "You"; a fine part says so. No penalty.
 - "Run the scanner" reads the sample page's DOM and computed styles in the browser. It has no list of answers. It then says how many bugs still need a person.
 - "Show what's left" appears after a scan if any remain. "Start over" clears everything.
 - The sample page is `aria-hidden`. Screen-reader and keyboard users get a labelled button for each part, whose label describes what is visible without giving the answer away.
@@ -175,12 +178,12 @@ In light mode only the night sections change, to paper. Toy 1's black panel stay
 2. **Build a new page beside the old one and swap at the end.** Safer while building, but it duplicates about 1,800 lines of section code and leaves two versions to keep in step.
 3. **Ship the mockup's HTML.** Fastest, but it loses the dashboard content, Kaia, the themes, and the tests.
 
-The owner chose the direction. The build approach is the author's call, for the owner to confirm with this document.
+The owner chose the direction. The build approach was the author's call, and the owner confirmed it with this document.
 
 ## How it's checked
 
 - **Unit:** the approval rule and the scanner are plain functions with their own tests, separate from the display.
-- **Browser, desktop and phone:** both toys, including the switch, dropped decisions, keyboard use, and the scanner finding exactly its five; the seven shop tests in both directions; no sideways scroll from 320px to 1440px; every project, photo, and certificate still opens.
+- **Browser, desktop and phone:** both toys, including the start from the hero, the result word, the switch, dropped decisions, keyboard use, and the scanner finding exactly its five; the seven shop tests in both directions; no sideways scroll from 320px to 1440px; every project, photo, and certificate still opens.
 - **Accessibility:** an axe-core scan of the whole page in both themes, excluding the sample shop, whose faults are deliberate. `axe-core` becomes a direct development dependency; today it's only there through ESLint.
 - **Speed:** Lighthouse on mobile before and after, same machine and settings. The new page must not score lower.
 
