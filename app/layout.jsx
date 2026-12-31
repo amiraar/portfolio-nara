@@ -3,7 +3,7 @@
  */
 
 import "./globals.css";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -22,13 +22,8 @@ if (process.env.NODE_ENV !== "test") {
 // Self-hosted by next/font: the files are downloaded at build time and served
 // from this site, so visitors' browsers never contact Google. tailwind.config.js
 // maps font-display / font-sans / font-mono to these CSS variables.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-fraunces",
-});
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// The width axis gives the headings their narrow cut (.headline in globals.css).
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 /** @type {import('next').Metadata} */
@@ -51,7 +46,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`scroll-smooth dark ${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         {/* Anti-flash: apply saved theme before first paint */}

@@ -28,8 +28,8 @@ module.exports = {
       },
       fontFamily: {
         // CSS variables set by next/font in app/layout.jsx.
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-archivo)", "Arial Narrow", "Arial", "sans-serif"],
+        sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "Fira Code", "monospace"],
       },
       animation: {

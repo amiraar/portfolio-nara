@@ -6,6 +6,7 @@
   /* ── Dark mode (default) ─────────────────────────────────── */
   :root,
   .dark {
+    --nav-height: 60px;
     --color-bg: 11 9 7;
     --color-surface: 18 15 11;
     --color-surface-2: 28 23 17;
@@ -13,7 +14,7 @@
     --color-accent-2: 184 103 55;
     --color-accent-hover: 230 180 72;
     --color-text: 242 234 220;
-    --color-muted: 128 110 92;
+    --color-muted: 168 149 127; /* 6.9:1 on bg */
     --color-border: 38 31 22;
     --color-success: 72 163 104;
     --color-danger: 248 113 113; /* 7.2:1 on bg */
@@ -28,7 +29,7 @@
     --color-accent-2: 154 83 36;
     --color-accent-hover: 190 134 34;
     --color-text: 22 16 8;
-    --color-muted: 106 88 68;
+    --color-muted: 107 88 66;
     --color-border: 228 216 196;
     --color-success: 50 136 78;
     --color-danger: 185 28 28; /* 6.1:1 on bg */
@@ -42,14 +43,24 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Leaves room for the fixed navigation bar when jumping to a section. */
+  section[id] {
+    scroll-margin-top: var(--nav-height);
   }
 
   body {
     background-color: rgb(var(--color-bg));
     color: rgb(var(--color-text));
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-archivo), system-ui, sans-serif;
     min-height: 100vh;
     transition: background-color 0.3s ease, color 0.3s ease;
     /* Subtle warm grain texture */
@@ -76,7 +87,119 @@
   }
 }
 
+/* ── Public page ─────────────────────────────────────────────
+   .site and .ground-* redefine the colour variables, so classes such as
+   text-text-muted or border-border are readable on whichever colour a section
+   stands on. The dashboard, login, and privacy pages keep the values above.
+   Not in a layer: ground class names are built in Section.jsx, so Tailwind
+   would drop them. */
+.site {
+  --color-bg: 11 9 7;
+  --color-surface: 18 15 11;
+  --color-surface-2: 28 23 17;
+  --color-accent: 224 163 46;
+  --color-accent-2: 224 163 46;
+  --color-accent-hover: 255 217 138;
+  --color-text: 244 236 221;
+  --color-border: 58 49 40;
+}
+.light .site {
+  --color-bg: 255 253 248;
+  --color-surface: 255 253 248;
+  --color-surface-2: 244 236 221;
+  --color-accent: 163 46 22;
+  --color-accent-2: 163 46 22;
+  --color-accent-hover: 11 9 7;
+  --color-text: 11 9 7;
+  --color-border: 11 9 7;
+  --color-success: 14 75 58;
+}
+.site .ground-cream {
+  --color-bg: 244 236 221;
+  --color-surface: 255 253 248;
+  --color-surface-2: 255 253 248;
+  --color-accent: 163 46 22;
+  --color-accent-2: 163 46 22;
+  --color-accent-hover: 11 9 7;
+  --color-text: 11 9 7;
+  --color-muted: 107 88 66;
+  --color-border: 11 9 7;
+  --color-success: 14 75 58;
+}
+.site .ground-green,
+.site .ground-rust {
+  --color-accent: 255 217 138;
+  --color-accent-2: 255 217 138;
+  --color-accent-hover: 244 236 221;
+  --color-text: 244 236 221;
+  --color-muted: 244 236 221;
+  --color-border: 244 236 221;
+  --color-success: 244 236 221;
+}
+.site .ground-green {
+  --color-bg: 14 75 58;
+  --color-surface: 14 75 58;
+  --color-surface-2: 14 75 58;
+}
+.site .ground-rust {
+  --color-bg: 163 46 22;
+  --color-surface: 163 46 22;
+  --color-surface-2: 163 46 22;
+}
+.site .ground-amber {
+  --color-bg: 224 163 46;
+  --color-surface: 255 253 248;
+  --color-surface-2: 255 253 248;
+  --color-accent: 11 9 7;
+  --color-accent-2: 11 9 7;
+  --color-accent-hover: 11 9 7;
+  --color-text: 11 9 7;
+  --color-muted: 11 9 7;
+  --color-border: 11 9 7;
+  --color-success: 11 9 7;
+}
+.site,
+.site [class*="ground-"] {
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-text));
+}
+.site {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.site :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
 @layer components {
+  /* Very large, narrow section headings */
+  .headline {
+    font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: clamp(50px, 10vw, 144px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+  /* Smaller headings inside a section */
+  .subhead {
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .site-width {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 5.5vw, 80px);
+  }
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center px-[22px] py-3 text-lg font-bold leading-tight;
+  }
+
   /* ── Glass card — reserved for nav & hero accents ────────── */
   .glass-card {
     backdrop-filter: blur(14px) saturate(140%);

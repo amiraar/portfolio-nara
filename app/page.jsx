@@ -31,6 +31,7 @@ export default function HomePage() {
   return (
     // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
+      <div className="site">
       <Nav />
       <main>
         <Hero onChatOpen={handleChatOpen} />
@@ -44,6 +45,7 @@ export default function HomePage() {
       </main>
       <Footer />
       <ChatWidget />
+      </div>
     </MotionConfig>
   );
 }
