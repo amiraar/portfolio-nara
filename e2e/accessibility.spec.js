@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["hero", "approve", "bugs", "experience"];
+const FINISHED = ["hero", "approve", "bugs", "projects", "experience"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of FINISHED) {
@@ -32,6 +32,16 @@ for (const theme of ["dark", "light"]) {
     await page.waitForTimeout(400); // the ground colour changes over 0.3 s
     expect(await smallText(page, "#approve")).toEqual([]);
     expect(await axeViolations(page, "#approve")).toEqual([]);
+  });
+
+  test(`the case study is readable and accessible (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    await showSection(page, "projects");
+    await page.locator("#projects").getByRole("button", { name: "Deutsch Lernen" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.waitForTimeout(400); // the dialog fades in over 0.25 s
+    expect(await smallText(page, "[role=dialog]")).toEqual([]);
+    expect(await axeViolations(page, "[role=dialog]")).toEqual([]);
   });
 
   test(`the bug hunt stays readable with every bug shown (${theme})`, async ({ page }) => {

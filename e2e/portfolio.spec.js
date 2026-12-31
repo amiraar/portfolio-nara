@@ -143,12 +143,47 @@ test("every project card opens its details, and every screenshot loads", async (
 
 test("a project card opens with the keyboard", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator("#projects article").first();
-  await card.focus();
+  const opener = page.locator("#projects article").first().getByRole("button");
+  await opener.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  // Tab stays inside the dialog; the page behind it can't take focus.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement.closest("main article"))).toBe(false);
+  }
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("four projects are featured with what they are, the rest are listed", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards).toHaveCount(16);
+  await expect(cards.filter({ hasText: "What it is" })).toHaveCount(4);
+  await expect(cards.first()).toContainText("About 160 tests across 13 files");
+  // Buttons reset font-stretch, so the narrow heading face has to be inherited on purpose.
+  await expect(cards.first().getByRole("button")).toHaveCSS("font-stretch", "75%");
+  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+});
+
+test("a project with only a name and a description still works", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { projects: [{ name: "Only One", description: "Short text." }] } } })
+  );
+  await page.goto("/");
+  const section = page.locator("#projects");
+  await expect(section.locator("article")).toHaveCount(1);
+  await expect(section).toContainText("Short text.");
+  await expect(section).not.toContainText("Result");
+  await section.getByRole("button", { name: "Only One" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Short text.");
+  expect(errors).toEqual([]);
 });
 
 test("graduation photo viewer steps through photos", async ({ page }) => {
