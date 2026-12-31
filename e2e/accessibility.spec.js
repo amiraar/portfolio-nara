@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["hero", "approve", "bugs", "projects", "experience"];
+const FINISHED = ["hero", "approve", "bugs", "projects", "experience", "about", "skills"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of FINISHED) {

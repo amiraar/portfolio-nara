@@ -104,16 +104,16 @@ function FeaturedProject({ project, onOpen }) {
 
       <div className="max-w-[42em] space-y-5">
         <dl className="space-y-5">
-        <div>
-          <dt className="font-bold">What it is</dt>
-          <dd className="mt-1">{project.description}</dd>
-        </div>
-        {result ? (
           <div>
-            <dt className="font-bold">Result</dt>
-            <dd className="mt-1">{result}</dd>
+            <dt className="font-bold">What it is</dt>
+            <dd className="mt-1">{project.description}</dd>
           </div>
-        ) : null}
+          {result ? (
+            <div>
+              <dt className="font-bold">Result</dt>
+              <dd className="mt-1">{result}</dd>
+            </div>
+          ) : null}
         </dl>
         {/* A hint for the eye only: the button in the heading already says this to screen readers. */}
         <p aria-hidden="true" className="font-bold underline underline-offset-4">

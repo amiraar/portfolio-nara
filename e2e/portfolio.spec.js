@@ -29,6 +29,22 @@ test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   }
 });
 
+test("the portrait in About stands on the edge of the section", async ({ page }) => {
+  await page.goto("/");
+  const portrait = page
+    .locator("#about")
+    .getByRole("img", { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true });
+  await portrait.scrollIntoViewIfNeeded();
+  await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await expect
+    .poll(() =>
+      portrait.evaluate((el) =>
+        Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom)
+      )
+    )
+    .toBeLessThan(2);
+});
+
 test("a very long name does not cause horizontal scroll at 320px", async ({ page }) => {
   await page.route("**/api/portfolio", (route) =>
     route.fulfill({ json: { content: { hero: { name: "Wolfeschlegelsteinha Bo", tagline: "t" } } } })
