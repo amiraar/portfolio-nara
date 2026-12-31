@@ -25,7 +25,7 @@ test("display, sans and mono fonts load and apply", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
 
-  const expected = { ".font-display": "Archivo", body: "Archivo", ".font-mono": "JetBrains Mono" };
+  const expected = { ".headline": "Archivo", body: "Archivo", ".font-mono": "JetBrains Mono" };
   for (const [selector, family] of Object.entries(expected)) {
     // The first family in the computed stack is the web font; the rest are fallbacks.
     // Checking the name too catches a missing CSS variable, which would silently

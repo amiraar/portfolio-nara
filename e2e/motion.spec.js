@@ -147,13 +147,12 @@ test("CMS name with stray whitespace does not replay the heading", async ({ page
   await expect(page.locator('#hero [data-char][data-marker="1"]')).toHaveCount(1);
 });
 
-test("modal backdrop stays blurred while the dialog fades in", async ({ page }) => {
+test("the dialog root stays opaque while the backdrop and panel fade in", async ({ page }) => {
   await page.goto("/");
   const card = page.locator("#projects article").first();
   await card.scrollIntoViewIfNeeded();
   await card.click({ position: { x: 24, y: 24 } });
-  // An ancestor with opacity < 1 stops backdrop-filter from blurring the page in
-  // Chromium, so the dialog root must stay opaque; the fade belongs on the backdrop.
+  // The fade belongs on the backdrop and the panel, each with its own timing.
   const early = await page.locator('[role="dialog"]').evaluate((el) => getComputedStyle(el).opacity);
   expect(early).toBe("1");
 });
