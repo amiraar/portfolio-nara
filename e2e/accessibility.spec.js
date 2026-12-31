@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openHome, showSection, smallText, axeViolations } from "./helpers";
 
-const FINISHED = ["approve", "experience"];
+const FINISHED = ["approve", "bugs", "experience"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of FINISHED) {
@@ -22,5 +22,15 @@ for (const theme of ["dark", "light"]) {
     await page.waitForTimeout(400); // the ground colour changes over 0.3 s
     expect(await smallText(page, "#approve")).toEqual([]);
     expect(await axeViolations(page, "#approve")).toEqual([]);
+  });
+
+  test(`the bug hunt stays readable with every bug shown (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    await showSection(page, "bugs");
+    await page.getByRole("button", { name: /^Cart: 2 notebooks/ }).click();
+    await page.getByRole("button", { name: "Run the scanner" }).click();
+    await page.getByRole("button", { name: "Show what’s left" }).click();
+    expect(await smallText(page, "#bugs")).toEqual([]);
+    expect(await axeViolations(page, "#bugs")).toEqual([]);
   });
 }

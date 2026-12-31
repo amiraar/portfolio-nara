@@ -192,8 +192,21 @@
 .race-slip {
   animation: race-slip linear both;
 }
+/* The scanner passing over the sample shop */
+@keyframes scan-line {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+.scan-line {
+  animation: scan-line 1.5s linear both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .race-slip {
+  .race-slip,
+  .scan-line {
     animation: none;
   }
 }

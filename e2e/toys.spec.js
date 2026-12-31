@@ -78,3 +78,62 @@ test.describe("approval race", () => {
     expect(ms).toBeLessThan(600);
   });
 });
+
+test.describe("bug hunt", () => {
+  const part = (page, id) => page.locator(`[data-spot="${id}"]`);
+  const count = (page, who) => page.getByTestId(`count-${who}`);
+
+  test.beforeEach(async ({ page }) => {
+    await openHome(page);
+    await showSection(page, "bugs");
+  });
+
+  test("the scanner finds exactly its five, and says two need a person", async ({ page }) => {
+    await expect(count(page, "scanner")).toHaveText("?");
+    await page.getByRole("button", { name: "Run the scanner" }).click();
+    await expect(count(page, "scanner")).toHaveText("5");
+    const marked = await page
+      .locator("[data-spot]")
+      .evaluateAll((els) => els.filter((el) => /Scanner$/.test(el.textContent)).map((el) => el.dataset.spot));
+    expect(marked.sort()).toEqual(["email", "link", "photo", "promo", "search"]);
+    await expect(page.locator("#bugs")).toContainText("2 more need a person. Can you see them?");
+  });
+
+  test("a click marks a bug, and a fine part says so", async ({ page }) => {
+    await expect(page.getByText("Click anything that looks wrong, or use Tab and Enter.")).toBeVisible();
+    await page.getByRole("button", { name: /^Cart: 2 notebooks/ }).click();
+    await expect(part(page, "total")).toContainText("You");
+    await expect(count(page, "you")).toHaveText("1");
+    await page.getByRole("button", { name: "Notebook, Rp 25,000", exact: true }).click();
+    await expect(part(page, "price")).toContainText("Fine");
+    await expect(page.locator("#bugs")).toContainText("That part is fine.");
+    await expect(count(page, "you")).toHaveText("1");
+  });
+
+  test("works by keyboard", async ({ page }) => {
+    await page.getByRole("button", { name: "Email field that only shows the hint: Your email" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(part(page, "email")).toContainText("You");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Link: Delivery information" })).toBeFocused();
+  });
+
+  test("Start over during a scan drops its result", async ({ page }) => {
+    await page.getByRole("button", { name: "Run the scanner" }).click();
+    await page.getByRole("button", { name: "Start over" }).click();
+    await page.waitForTimeout(2000); // the scan takes 1.5 s
+    await expect(count(page, "scanner")).toHaveText("?");
+    await expect(page.locator("#bugs li")).toHaveCount(0);
+  });
+
+  test("Show what's left reveals the two a scanner can't see", async ({ page }) => {
+    const reveal = page.getByRole("button", { name: "Show what’s left" });
+    await expect(reveal).toHaveCount(0);
+    await page.getByRole("button", { name: "Run the scanner" }).click();
+    await reveal.click();
+    await expect(part(page, "soldout")).toContainText("Missed");
+    await expect(part(page, "total")).toContainText("Missed");
+    await expect(page.locator("#bugs li")).toHaveCount(7);
+    await expect(reveal).toHaveCount(0);
+  });
+});

@@ -9,6 +9,7 @@ import { MotionConfig } from "motion/react";
 import Nav from "@/components/portfolio/Nav";
 import Hero from "@/components/portfolio/Hero";
 import ApprovalRace from "@/components/portfolio/ApprovalRace";
+import BugHunt from "@/components/portfolio/BugHunt";
 import About from "@/components/portfolio/About";
 import Experience from "@/components/portfolio/Experience";
 import Projects from "@/components/portfolio/Projects";
@@ -37,6 +38,7 @@ export default function HomePage() {
       <main>
         <Hero onChatOpen={handleChatOpen} />
         <ApprovalRace />
+        <BugHunt />
         <About />
         <Experience />
         <Projects />
