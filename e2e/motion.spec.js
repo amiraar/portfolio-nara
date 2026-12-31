@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const REVEAL_SECTIONS = ["about", "experience", "projects", "skills", "education", "certificates", "contact"];
+const REVEAL_SECTIONS = ["approve", "bugs", "about", "experience", "projects", "skills", "education", "certificates", "contact"];
 
 test.beforeEach(async ({ page }) => {
   // No database in e2e: an empty response makes every section use the code defaults.
@@ -34,8 +34,8 @@ test("reduced motion: every section is visible", async ({ page }) => {
 test("hero entrance finishes visible", async ({ page }) => {
   await page.goto("/");
   const items = page.locator("#hero [data-hero-item]");
-  await expect(items).toHaveCount(7);
-  for (let i = 0; i < 7; i++) {
+  await expect(items).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
     await expect.poll(() => items.nth(i).evaluate((el) => getComputedStyle(el).opacity), { message: `item ${i}` }).toBe("1");
   }
 });
@@ -73,22 +73,6 @@ test("reduced motion: hero name is not split", async ({ page }) => {
   // Give the effect time to run before asserting nothing was split.
   await page.waitForTimeout(1000);
   await expect(page.locator("#hero [data-char]")).toHaveCount(0);
-});
-
-test("gradient second name still paints after the split", async ({ page }) => {
-  await page.goto("/");
-  const chars = page.locator("#hero h1 em [data-char]");
-  await expect(chars.first()).toBeAttached();
-  const styles = await chars.evaluateAll((els) =>
-    els.map((el) => {
-      const s = getComputedStyle(el);
-      return { clip: s.webkitBackgroundClip || s.backgroundClip, image: s.backgroundImage };
-    })
-  );
-  for (const s of styles) {
-    expect(s.clip).toBe("text");
-    expect(s.image).toContain("linear-gradient");
-  }
 });
 
 test("project modal animates out before it is removed", async ({ page }) => {
@@ -130,8 +114,8 @@ test("reduced motion: hero items are visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const items = page.locator("#hero [data-hero-item]");
-  await expect(items).toHaveCount(7);
-  for (let i = 0; i < 7; i++) {
+  await expect(items).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
     await expect.poll(() => items.nth(i).evaluate((el) => getComputedStyle(el).opacity), { message: `item ${i}` }).toBe("1");
   }
 });
@@ -163,25 +147,6 @@ test("CMS name with stray whitespace does not replay the heading", async ({ page
   await expect(page.locator('#hero [data-char][data-marker="1"]')).toHaveCount(1);
 });
 
-test("gradient stays continuous after the viewport is resized", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#hero h1 em [data-char]").first()).toBeAttached();
-  await page.waitForTimeout(1500);
-  await page.setViewportSize({ width: 600, height: 900 }); // font-size is clamp(3rem, 10vw, 5.5rem)
-  await expect
-    .poll(() =>
-      page.locator("#hero h1 em:has([data-char])").evaluate((em) => {
-        const width = em.getBoundingClientRect().width;
-        return [...em.querySelectorAll("[data-char]")].every((c) => {
-          const s = getComputedStyle(c);
-          return Math.abs(parseFloat(s.backgroundSize) - width) < 1 && s.backgroundRepeat === "no-repeat";
-        });
-      })
-    )
-    .toBe(true);
-});
-
 test("modal backdrop stays blurred while the dialog fades in", async ({ page }) => {
   await page.goto("/");
   const card = page.locator("#projects article").first();
@@ -191,4 +156,20 @@ test("modal backdrop stays blurred while the dialog fades in", async ({ page }) 
   // Chromium, so the dialog root must stay opaque; the fade belongs on the backdrop.
   const early = await page.locator('[role="dialog"]').evaluate((el) => getComputedStyle(el).opacity);
   expect(early).toBe("1");
+});
+
+test("letters with tails are not cut off by the letter animation", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { hero: { name: "Peggy Quigley", tagline: "t" } } } })
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(nameRegex("Peggy Quigley"));
+  await expect(page.locator("#hero [data-char]").first()).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  // Each letter sits in a clipping box; it must be as tall as the font, not the tight line height.
+  const { lowest, fontSize } = await page.locator("h1").evaluate((h1) => ({
+    lowest: Math.min(...[...h1.querySelectorAll("[data-char]")].map((c) => c.parentElement.getBoundingClientRect().height)),
+    fontSize: parseFloat(getComputedStyle(h1).fontSize),
+  }));
+  expect(lowest).toBeGreaterThanOrEqual(fontSize * 1.1);
 });

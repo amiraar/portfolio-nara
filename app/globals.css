@@ -180,6 +180,13 @@
   outline-offset: 3px;
 }
 
+/* splitText wraps each letter of the name in a clipping box as tall as the line,
+   which is tighter than the font. Make room for tails (g, y) without moving the lines. */
+#hero h1 :has(> [data-char]) {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
 /* A decision on its way to the server */
 @keyframes race-slip {
   from {

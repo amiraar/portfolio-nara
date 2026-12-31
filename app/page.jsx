@@ -21,22 +21,13 @@ import Footer from "@/components/portfolio/Footer";
 import ChatWidget from "@/components/chat/ChatWidget";
 
 export default function HomePage() {
-  /**
-   * Called by Hero's "Chat with Kaia" CTA button.
-   * Programmatically opens the chat widget via custom event.
-   */
-  function handleChatOpen() {
-    // The chat widget manages its own state; we dispatch a custom event
-    window.dispatchEvent(new CustomEvent("open_chat_widget"));
-  }
-
   return (
     // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
       <div className="site">
       <Nav />
       <main>
-        <Hero onChatOpen={handleChatOpen} />
+        <Hero />
         <ApprovalRace />
         <BugHunt />
         <About />

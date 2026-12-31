@@ -20,12 +20,29 @@ test("home renders every section without errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("no horizontal scroll from 360px to 1440px", async ({ page }) => {
+test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   await page.goto("/");
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await hasHorizontalScroll(page), `${width}px`).toBe(false);
   }
+});
+
+test("a very long name does not cause horizontal scroll at 320px", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { hero: { name: "Wolfeschlegelsteinha Bo", tagline: "t" } } } })
+  );
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("Bo");
+  await expect(page.locator("#hero p").first()).toHaveText("t");
+  // The page clips sideways overflow, so measure the name itself.
+  const right = await page.locator("h1").evaluate((h1) =>
+    Math.max(...[...h1.querySelectorAll("[data-char]")].map((c) => c.getBoundingClientRect().right))
+  );
+  expect(right).toBeGreaterThan(0);
+  expect(right).toBeLessThanOrEqual(320);
+  expect(await hasHorizontalScroll(page)).toBe(false);
 });
 
 test("nav jumps to a section", async ({ page, isMobile }) => {
@@ -142,7 +159,7 @@ test("chat form needs consent and shows server errors", async ({ page }) => {
 
   const submit = page.locator("form button[type=submit]");
   await page.getByPlaceholder("Your name").fill("E2E Visitor");
-  await page.getByPlaceholder("Your email").fill("visitor@example.com");
+  await page.locator("form").getByPlaceholder("Your email").fill("visitor@example.com");
   await expect(submit).toBeDisabled();
   await page.getByRole("checkbox").check();
   await expect(submit).toBeEnabled();

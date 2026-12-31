@@ -154,3 +154,51 @@ test.describe("bug hunt", () => {
     await expect(search.locator("pre")).toBeVisible();
   });
 });
+
+test.describe("starting from the hero", () => {
+  const start = (page) => page.getByRole("link", { name: "Break something" });
+
+  test("Break something plays a round and shows the result", async ({ page }) => {
+    await openHome(page);
+    await start(page).click();
+    await expect(page.getByTestId("race-result").getByText("Refused.")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Send both at once" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Send both at once" })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("pressing it again gives one fresh result", async ({ page }) => {
+    await openHome(page);
+    await start(page).click();
+    await start(page).click();
+    await expect(page.getByTestId("race-result")).toContainText("Refused.");
+    await expect(page.locator("#approve [aria-live] p").filter({ hasText: "got there first" })).toHaveCount(1);
+  });
+
+  test("keeps the switch as the visitor left it", async ({ page }) => {
+    await openHome(page);
+    await showSection(page, "approve");
+    await page.getByRole("switch").click();
+    await start(page).click();
+    await expect(page.getByTestId("race-result")).toContainText("Lost.");
+  });
+
+  test("shows the dated test results with their source", async ({ page }) => {
+    await openHome(page);
+    const hero = page.locator("#hero");
+    for (const text of ["193 passed, 1 skipped", "60 passed", "0 vulnerabilities", "No leaks found", "23 Dec 2026"]) {
+      await expect(hero).toContainText(text);
+    }
+    await expect(hero.getByRole("link", { name: "See the run on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/amiraar/portfolio-nara/actions/runs/51315928760"
+    );
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("Break something is a plain link to the toy", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Break something" })).toHaveAttribute("href", "#approve");
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { clsx } from "clsx";
 import Section from "@/components/shared/Section";
 import { ARRIVAL_MS, initialRace, raceReducer, resultWord, screenFor } from "@/lib/approvalRace";
@@ -17,8 +17,40 @@ function useArrival(id, race, dispatch) {
   }, [id, round, phase, dispatch]);
 }
 
+/**
+ * Plays a round when the hero's "Break something" is pressed (`start_approval_race`).
+ * It scrolls to the controls rather than the heading: on a phone the heading and
+ * text fill the screen, and the result would be out of sight.
+ */
+function useStartFromHero({ controlsRef, sendRef, resultRef }, dispatch) {
+  useEffect(() => {
+    let observer;
+    function onStart(e) {
+      e.preventDefault(); // tells the hero the click is handled
+      observer?.disconnect();
+      sendRef.current.focus({ preventScroll: true });
+      controlsRef.current.scrollIntoView();
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        dispatch({ type: "sendBoth" });
+      });
+      observer.observe(resultRef.current);
+    }
+    window.addEventListener("start_approval_race", onStart);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("start_approval_race", onStart);
+    };
+  }, [controlsRef, sendRef, resultRef, dispatch]);
+}
+
 export default function ApprovalRace() {
   const [race, dispatch] = useReducer(raceReducer, undefined, initialRace);
+  const controlsRef = useRef(null);
+  const sendRef = useRef(null);
+  const resultRef = useRef(null);
+  useStartFromHero({ controlsRef, sendRef, resultRef }, dispatch);
   useArrival(1, race, dispatch);
   useArrival(2, race, dispatch);
 
@@ -38,10 +70,16 @@ export default function ApprovalRace() {
       </p>
 
       <div
+        ref={controlsRef}
         data-testid="race-controls"
         className="mt-8 flex scroll-mt-[calc(var(--nav-height)+16px)] flex-wrap items-center gap-x-5 gap-y-3"
       >
-        <button type="button" onClick={() => dispatch({ type: "sendBoth" })} className="btn bg-[#FFD98A] text-[#0B0907]">
+        <button
+          ref={sendRef}
+          type="button"
+          onClick={() => dispatch({ type: "sendBoth" })}
+          className="btn bg-[#FFD98A] text-[#0B0907]"
+        >
           Send both at once
         </button>
         <button type="button" onClick={() => dispatch({ type: "newRequest" })} className="btn bg-[#0B0907] text-[#F4ECDD]">
@@ -53,7 +91,11 @@ export default function ApprovalRace() {
 
       <div className="ground-ink mt-6 p-[clamp(16px,2.6vw,36px)]">
         {/* The word keeps its space while empty, so nothing jumps when it appears */}
-        <div data-testid="race-result" className="flex flex-wrap items-end gap-x-6 gap-y-2 sm:flex-nowrap">
+        <div
+          ref={resultRef}
+          data-testid="race-result"
+          className="flex flex-wrap items-end gap-x-6 gap-y-2 sm:flex-nowrap"
+        >
           <p className="headline min-h-[0.94em] w-full !text-[clamp(64px,12vw,168px)] text-accent sm:w-auto">
             {resultWord(race)}
           </p>
