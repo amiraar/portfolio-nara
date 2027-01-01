@@ -30,6 +30,20 @@ test("Show me finds every answer, with the whole glass on the desk", async ({ pa
   }
 });
 
+test("the navigation doesn't cover the glass after Show me", async ({ page }) => {
+  for (const [width, height] of [[375, 667], [1366, 650], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await calmHome(page);
+    for (const about of [/bootcamp end/, /AIESEC in UGM/, /last lab certificate/]) {
+      await question(page, about).getByRole("button", { name: "Show me" }).click();
+      const nav = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+      await expect.poll(async () => (await lensOf(page).boundingBox()).y, `${about} at ${width}px`).toBeGreaterThanOrEqual(nav.height);
+      const lens = await lensOf(page).boundingBox();
+      expect(lens.y + lens.height).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
 test("an answer asked for before the desk is measured isn't undone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // A busy phone: the first measurement arrives late

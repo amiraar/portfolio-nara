@@ -102,9 +102,11 @@ export default function CertificateDesk({ onOpen }) {
   function magnify(index, u, v) {
     const centre = look(index, u, v);
     const box = deskRef.current.getBoundingClientRect();
-    // The middle of the desk, or of the magnifier when the desk is higher than the screen
-    const middle = box.top + box.height * (box.height > window.innerHeight ? centre.y : 0.5);
-    window.scrollBy({ top: middle - window.innerHeight / 2, behavior: prefersCalm() ? "instant" : "smooth" });
+    const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height"));
+    const room = window.innerHeight - nav;
+    // The middle of the desk, or of the magnifier when the desk is higher than the room below the navigation
+    const middle = box.top + box.height * (box.height > room ? centre.y : 0.5);
+    window.scrollBy({ top: middle - nav - room / 2, behavior: prefersCalm() ? "instant" : "smooth" });
     lensRef.current.focus({ preventScroll: true });
   }
 
