@@ -41,14 +41,31 @@ for (const theme of ["dark", "light"]) {
 test("the headings say what each section shows", async ({ page }) => {
   await page.goto("/");
   for (const [id, title] of [
+    ["projects", "The real work. Go on, touch it."],
     ["experience", "Five roles so far"],
     ["about", "Who checks the slips"],
     ["skills", "Pick a tool. See where I used it."],
     ["education", "Informatics, GPA 3.82"],
-    ["certificates", "Every certificate, open to read"],
+    ["certificates", "Every certificate. Read the small print."],
   ]) {
     await expect(page.locator(`#${id} h2`)).toHaveText(title);
   }
+});
+
+test("the three loud headings fit the screen", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ["projects", "experience", "certificates"]) {
+      const right = await page.locator(`#${id} h2`).evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().right;
+      });
+      expect(right, `${id} at ${width}px`).toBeLessThanOrEqual(width);
+    }
+  }
+  await expect(page.locator("#projects h2")).toHaveCSS("font-size", "264px");
 });
 
 test("the graduation cutout does not cover the Education heading", async ({ page }) => {

@@ -14,7 +14,8 @@ export default function Experience() {
 
   return (
     <>
-      <Section id="experience" ground="violet" title={rolesTitle(items)}>
+      <Section id="experience" ground="violet" title={rolesTitle(items)} loud>
+        <div className="site-wide pb-[clamp(56px,7vw,104px)]">
         {(items ?? []).map((exp, i) => (
           <ExperienceItem
             key={`${exp.company}-${exp.role}-${i}`}
@@ -22,6 +23,7 @@ export default function Experience() {
             onOpenCertificate={setOpenCertificate}
           />
         ))}
+        </div>
       </Section>
 
       {openCertificate ? (

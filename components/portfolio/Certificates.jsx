@@ -11,8 +11,8 @@ export default function Certificates() {
 
   return (
     <>
-      <Section id="certificates" ground="pink" title="Every certificate, open to read">
-        <div className="space-y-14">
+      <Section id="certificates" ground="pink" title="Every certificate. Read the small print." loud>
+        <div className="site-wide space-y-14 pb-[clamp(56px,7vw,104px)]">
           {CERTIFICATE_GROUPS.map((group) => {
             const items = CERTIFICATES.filter((cert) => cert.group === group.id);
             if (!items.length) return null;

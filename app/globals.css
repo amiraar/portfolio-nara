@@ -114,6 +114,7 @@
   --color-border: 11 9 7;
   --color-success: 14 75 58;
 }
+.site .ground-paper,
 .site .ground-cream {
   --color-bg: 244 236 221;
   --color-surface: 255 253 248;
@@ -125,6 +126,9 @@
   --color-muted: 107 88 66;
   --color-border: 11 9 7;
   --color-success: 14 75 58;
+}
+.site .ground-paper {
+  --color-bg: 255 253 248;
 }
 /* Black on a bright colour. Secondary text is black too: brown is too weak here. */
 .site .ground-tomato,
@@ -290,6 +294,11 @@
     text-wrap: balance;
     overflow-wrap: anywhere; /* long words from the dashboard */
   }
+  /* Projects, Experience, and Certificates: as wide as the screen allows */
+  .headline-huge {
+    font-size: clamp(60px, 14vw, 264px);
+    line-height: 0.88;
+  }
   /* Smaller headings inside a section */
   .subhead {
     font-stretch: 75%;
@@ -302,6 +311,9 @@
     max-width: 1280px;
     margin-inline: auto;
     padding-inline: clamp(20px, 5.5vw, 80px);
+  }
+  .site-wide {
+    padding-inline: clamp(20px, 4vw, 72px);
   }
   .btn {
     @apply inline-flex min-h-[48px] items-center justify-center px-[22px] py-3 text-lg font-bold leading-tight;
