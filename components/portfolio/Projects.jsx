@@ -99,7 +99,7 @@ function FeaturedProject({ project, onOpen }) {
           <OpenButton project={project} onOpen={onOpen} />
         </h3>
         {project.metric ? (
-          <p className="ground-amber mt-4 inline-block px-3 py-1 text-base font-bold">{project.metric}</p>
+          <p className="ground-yellow mt-4 inline-block px-3 py-1 text-base font-bold">{project.metric}</p>
         ) : null}
         {origin ? <p className="mt-4 font-mono text-sm text-text-muted">{origin}</p> : null}
         {project.link ? (

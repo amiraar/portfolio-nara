@@ -5,6 +5,7 @@ import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import Section from "@/components/shared/Section";
 import { certificatesForExperience } from "@/lib/certificates";
+import { rolesTitle } from "@/lib/sectionTitles";
 import CertificateViewer from "@/components/portfolio/CertificateViewer";
 
 export default function Experience() {
@@ -13,7 +14,7 @@ export default function Experience() {
 
   return (
     <>
-      <Section id="experience" ground="night" title="Experience">
+      <Section id="experience" ground="violet" title={rolesTitle(items)}>
         {(items ?? []).map((exp, i) => (
           <ExperienceItem
             key={`${exp.company}-${exp.role}-${i}`}

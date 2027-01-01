@@ -21,6 +21,52 @@ test("home renders every section in order, without errors", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+const GROUNDS = {
+  hero: "rgb(255, 82, 51)", approve: "rgb(0, 184, 113)", bugs: "rgb(255, 184, 0)", projects: "rgb(244, 236, 221)",
+  experience: "rgb(91, 46, 255)", about: "rgb(0, 184, 113)", skills: "rgb(11, 9, 7)", education: "rgb(244, 236, 221)",
+  certificates: "rgb(255, 138, 196)", contact: "rgb(255, 82, 51)",
+};
+for (const theme of ["dark", "light"]) {
+  test(`every section stands on its colour (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("nara-theme", t), theme);
+    await page.goto("/");
+    const expected = { ...GROUNDS, ...(theme === "light" ? { skills: "rgb(255, 253, 248)" } : {}) };
+    for (const [id, colour] of Object.entries(expected)) {
+      await expect(page.locator(`#${id}`), id).toHaveCSS("background-color", colour);
+    }
+    await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(255, 82, 51)");
+  });
+}
+
+test("the headings say what each section shows", async ({ page }) => {
+  await page.goto("/");
+  for (const [id, title] of [
+    ["experience", "Five roles so far"],
+    ["about", "Who checks the slips"],
+    ["skills", "Pick a tool. See where I used it."],
+    ["education", "Informatics, GPA 3.82"],
+    ["certificates", "Every certificate, open to read"],
+  ]) {
+    await expect(page.locator(`#${id} h2`)).toHaveText(title);
+  }
+});
+
+test("the graduation cutout does not cover the Education heading", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overlap = await page.locator("#education").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector("h2"));
+      const img = el.querySelector("img").getBoundingClientRect();
+      return [...range.getClientRects()].some(
+        (r) => r.right > img.left && r.left < img.right && r.bottom > img.top && r.top < img.bottom
+      );
+    });
+    expect(overlap, `${width}px`).toBe(false);
+  }
+});
+
 test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -29,20 +75,25 @@ test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   }
 });
 
-test("the portrait in About stands on the edge of the section", async ({ page }) => {
+test("the portrait stands on the lower edge of the hero", async ({ page }) => {
   await page.goto("/");
-  const portrait = page
-    .locator("#about")
-    .getByRole("img", { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true });
-  await portrait.scrollIntoViewIfNeeded();
-  await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
-  await expect
-    .poll(() =>
-      portrait.evaluate((el) =>
-        Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom)
+  const name = { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true };
+  const portrait = page.locator("#hero").getByRole("img", name);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() =>
+        portrait.evaluate((el) =>
+          Math.abs(
+            el.getBoundingClientRect().bottom - el.closest("[data-testid=hero-stage]").getBoundingClientRect().bottom
+          )
+        )
       )
-    )
-    .toBeLessThan(2);
+      .toBeLessThan(2);
+  }
+  await expect(page.locator("#about").getByRole("img", name)).toHaveCount(0);
 });
 
 test("a very long name does not cause horizontal scroll at 320px", async ({ page }) => {
@@ -261,7 +312,33 @@ test("the current link follows when scrolling back up", async ({ page, isMobile 
   await expect(current).toHaveText("Projects");
 });
 
-test("the portrait stays on the edge without facts, and long words are not cut off", async ({ page }) => {
+test("a skill shows the projects that used it", async ({ page }) => {
+  await page.goto("/");
+  const skills = page.locator("#skills");
+  const used = skills.locator("[data-testid=project-slips] [data-used]");
+  const playwright = skills.getByRole("button", { name: "Playwright", exact: true });
+  await expect(used).toHaveCount(0);
+  await playwright.click();
+  await expect(playwright).toHaveAttribute("aria-pressed", "true");
+  await expect(used).toHaveCount(3);
+  await expect(skills.getByText(/^Playwright: .*QA Automation Suite/)).toBeInViewport();
+
+  await skills.getByRole("button", { name: "Figma", exact: true }).click();
+  await expect(playwright).toHaveAttribute("aria-pressed", "false");
+  await expect(used).toHaveCount(4);
+  await skills.getByRole("button", { name: "Figma", exact: true }).click();
+  await expect(used).toHaveCount(0);
+});
+
+test("a skill without a project is plain text", async ({ page }) => {
+  await page.goto("/");
+  const skills = page.locator("#skills");
+  await expect(skills).toContainText("Leadership");
+  await expect(skills.getByRole("button", { name: "Leadership" })).toHaveCount(0);
+  await expect(skills).toContainText("The ones in plain text are not listed on a project here.");
+});
+
+test("long words are not cut off", async ({ page }) => {
   const long = "Internationalizationspecialist";
   await page.route("**/api/portfolio", (route) =>
     route.fulfill({
@@ -277,13 +354,6 @@ test("the portrait stays on the edge without facts, and long words are not cut o
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("#contact h2")).toContainText("wanted");
-  await page.locator("#about").scrollIntoViewIfNeeded(); // the entrance shifts it by 20px until it has played
-  const gap = () =>
-    page
-      .locator('#about img[alt$="at graduation"]')
-      .evaluate((el) => Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom));
-  await expect.poll(gap).toBeLessThan(2);
-
   await page.setViewportSize({ width: 320, height: 700 });
   const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
     els
@@ -402,4 +472,13 @@ test("chat form needs consent and shows server errors", async ({ page }) => {
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByText("Service unavailable")).toBeVisible();
+});
+
+test("the projects for a skill are on screen after choosing it at the bottom of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const skill = page.locator("#skills dl button").first();
+  await skill.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 10, behavior: "instant" }));
+  await skill.dispatchEvent("click");
+  await expect(page.locator("#skills dd p").first()).toBeInViewport({ ratio: 1 });
 });

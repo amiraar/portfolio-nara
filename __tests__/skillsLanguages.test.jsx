@@ -3,7 +3,7 @@ import { vi, describe, it, expect } from "vitest";
 
 let skillsData;
 vi.mock("@/lib/usePortfolioContent", () => ({
-  usePortfolioContent: () => ({ data: skillsData }),
+  usePortfolioContent: (section) => ({ data: section === "projects" ? [] : skillsData }),
 }));
 vi.mock("@/components/shared/Reveal", () => ({
   default: ({ children }) => <div>{children}</div>,

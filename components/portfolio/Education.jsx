@@ -5,6 +5,7 @@ import Image from "next/image";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
+import { educationTitle } from "@/lib/sectionTitles";
 import Section from "@/components/shared/Section";
 import PhotoViewer from "@/components/portfolio/PhotoViewer";
 import cutout from "@/public/graduation/cutout-cum-laude.webp";
@@ -39,7 +40,7 @@ export default function Education() {
 
   return (
     <>
-      <Section id="education" ground="night" title="Education">
+      <Section id="education" ground="cream" title={educationTitle(data)}>
         <div className="grid items-end gap-x-16 gap-y-10 border-b border-border md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="md:pb-12">
             <h3 className="subhead text-[clamp(30px,3.6vw,48px)]">{data.university}</h3>
@@ -58,7 +59,7 @@ export default function Education() {
             alt="Amirul at graduation in a batik shirt and cap, wearing the cum laude sash and medal"
             placeholder="blur"
             sizes="(min-width: 1024px) 280px, 240px"
-            className="mx-auto h-auto w-[240px] md:-mt-[110px] lg:-mt-[190px] lg:w-[280px]"
+            className="mx-auto h-auto w-[240px] lg:w-[280px]"
           />
         </div>
 
