@@ -708,7 +708,124 @@
   rotate: -1deg;
   translate: -14px -6px;
 }
+/* A role: a folder whose tab stands further right than the one before. Each folder
+   overlaps the one before it by 46px. */
+.folder {
+  position: relative;
+  margin-top: -46px;
+  padding-top: 42px;
+}
+.folder:first-child {
+  margin-top: 0;
+}
+.site .folder.folder {
+  background: none; /* the violet shows beside the tab */
+}
+.folder summary,
+.folder-inside,
+.folder-tab {
+  background: rgb(var(--color-bg));
+}
+.folder summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 18px clamp(20px, 4vw, 72px) 66px;
+  border-top: 5px solid var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.folder summary::-webkit-details-marker {
+  display: none;
+}
+.site .folder summary:focus-visible {
+  outline-offset: -10px;
+}
+.folder-tab {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--step) * 7%);
+  height: 42px;
+  padding: 10px 24px 0;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.folder-title {
+  grid-column: 1;
+  font-size: clamp(38px, 7.2vw, 128px);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere; /* long words from the dashboard */
+}
+.folder-company {
+  grid-column: 1;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.folder-sign {
+  display: grid;
+  grid-area: 1 / 2 / span 2;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--ink);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  transition: rotate 0.3s;
+}
+.folder[open] .folder-sign {
+  rotate: 45deg;
+}
+.folder-inside {
+  margin-top: -52px;
+  padding: 12px clamp(20px, 4vw, 72px) 92px; /* 12px: the turned sheet reaches above its own box */
+}
+.folder-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3vw, 48px);
+  padding: clamp(16px, 2.6vw, 40px);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  rotate: -0.4deg;
+}
+/* Browsers without these open at once */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .folder {
+    interpolate-size: allow-keywords;
+  }
+  .folder::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition: block-size 0.4s cubic-bezier(0.3, 0.7, 0.2, 1), content-visibility 0.4s allow-discrete;
+  }
+  .folder[open]::details-content {
+    block-size: auto;
+  }
+}
+
 @media (min-width: 641px) {
+  .folder-tab {
+    left: calc(clamp(20px, 4vw, 72px) + var(--step) * 14%);
+    padding-inline: 28px;
+    font-size: 16px;
+  }
+  .folder-sign {
+    width: 64px;
+    height: 64px;
+  }
+  .folder-sheet {
+    box-shadow: 10px 10px 0 var(--ink);
+  }
   .demo-box {
     box-shadow: 12px 12px 0 var(--ink);
   }
@@ -750,6 +867,9 @@
   .samples {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .folder-sheet-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
   .tile-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -764,7 +884,9 @@
   .tile img,
   .samples li,
   .run-steps li,
-  .gap-bars span {
+  .gap-bars span,
+  .folder-sign,
+  .folder::details-content {
     transition: none;
   }
   .push:hover,

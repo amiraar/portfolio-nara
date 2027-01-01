@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openHome, showSection, smallText, axeViolations } from "./helpers";
+import { calmHome, openHome, showSection, smallText, axeViolations } from "./helpers";
 
 const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
 
@@ -32,6 +32,15 @@ for (const theme of ["dark", "light"]) {
     await page.waitForTimeout(400); // the ground colour changes over 0.3 s
     expect(await smallText(page, "#approve")).toEqual([]);
     expect(await axeViolations(page, "#approve")).toEqual([]);
+  });
+
+  test(`Experience stays readable with every folder open (${theme})`, async ({ page }) => {
+    await calmHome(page, { theme });
+    await showSection(page, "experience");
+    await page.getByRole("button", { name: "Open all folders" }).click();
+    await expect(page.locator("#experience details[open]")).toHaveCount(5);
+    expect(await smallText(page, "#experience")).toEqual([]);
+    expect(await axeViolations(page, "#experience")).toEqual([]);
   });
 
   test(`Skills stays readable with a skill chosen (${theme})`, async ({ page }) => {
@@ -140,6 +149,7 @@ for (const theme of ["dark", "light"]) {
 
   test(`the whole page is readable and accessible (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
+    await page.getByRole("button", { name: "Open all folders" }).click();
     for (const id of SECTIONS) await showSection(page, id);
     await expect(page.getByTestId("chat-bubble")).toBeVisible({ timeout: 10_000 });
     expect(await smallText(page, "body")).toEqual([]);

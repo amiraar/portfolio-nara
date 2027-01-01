@@ -1,28 +1,57 @@
 "use client";
 
 import { useState } from "react";
+import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import Section from "@/components/shared/Section";
 import { certificatesForExperience } from "@/lib/certificates";
+import { roleDemoFor } from "@/lib/roleDemos";
 import { rolesTitle } from "@/lib/sectionTitles";
+import Section from "@/components/shared/Section";
 import CertificateViewer from "@/components/portfolio/CertificateViewer";
 
+const GROUNDS = ["yellow", "pink", "green", "tomato", "cream"];
+
+/** The component behind each demo id in lib/roleDemos.js. */
+const ROLE_DEMOS = {};
+
 export default function Experience() {
-  const { data: items } = usePortfolioContent("experience", PORTFOLIO_DEFAULTS.experience);
+  const { data } = usePortfolioContent("experience", PORTFOLIO_DEFAULTS.experience);
+  const items = data ?? [];
+  // By position, so that content arriving late doesn't close the first folder.
+  const [open, setOpen] = useState([0]);
   const [openCertificate, setOpenCertificate] = useState(null);
+  const allOpen = items.every((_, i) => open.includes(i));
+
+  const setFolder = (index, isOpen) =>
+    setOpen((now) => (isOpen ? [...new Set([...now, index])] : now.filter((i) => i !== index)));
 
   return (
     <>
       <Section id="experience" ground="violet" title={rolesTitle(items)} loud>
-        <div className="site-wide pb-[clamp(56px,7vw,104px)]">
-        {(items ?? []).map((exp, i) => (
-          <ExperienceItem
-            key={`${exp.company}-${exp.role}-${i}`}
-            exp={exp}
-            onOpenCertificate={setOpenCertificate}
-          />
-        ))}
+        {items.length > 0 ? (
+          <div className="site-wide flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            <p className="max-w-[34em] text-xl font-semibold leading-snug">
+              {items.every((exp) => ROLE_DEMOS[roleDemoFor(exp)])
+                ? "Every folder holds the story, and one thing from that job to try."
+                : "Open a folder for the story behind the role."}
+            </p>
+            <button type="button" className="push" onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))}>
+              {allOpen ? "Close all folders" : "Open all folders"}
+            </button>
+          </div>
+        ) : null}
+        <div className="mt-10 pb-[clamp(90px,10vw,150px)]">
+          {items.map((exp, i) => (
+            <Folder
+              key={i}
+              exp={exp}
+              index={i}
+              open={open.includes(i)}
+              onToggle={(isOpen) => setFolder(i, isOpen)}
+              onOpenCertificate={setOpenCertificate}
+            />
+          ))}
         </div>
       </Section>
 
@@ -37,28 +66,49 @@ export default function Experience() {
   );
 }
 
-function ExperienceItem({ exp, onOpenCertificate }) {
+/** One role. A native <details>: it opens without JavaScript, and find-in-page can look inside. */
+function Folder({ exp, index, open, onToggle, onOpenCertificate }) {
+  const ground = `ground-${GROUNDS[index % GROUNDS.length]}`;
+  const Demo = ROLE_DEMOS[roleDemoFor(exp)];
+
   return (
-    <article className="grid gap-x-10 gap-y-3 border-t border-border py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <div>
-        <p className="font-mono text-sm text-text-muted">{exp.period}</p>
-        <h3 className="subhead mt-2 text-2xl">{exp.role}</h3>
-        <p className="mt-1 text-text-muted">{exp.company}</p>
+    <details
+      open={open}
+      onToggle={(e) => onToggle(e.currentTarget.open)}
+      className={`folder ${ground}`}
+      style={{ "--step": index % GROUNDS.length }}
+    >
+      <summary>
+        {exp.period ? <span className="folder-tab">{exp.period}</span> : null}
+        <h3 className="folder-title">{exp.role}</h3>
+        {exp.company ? <span className="folder-company">{exp.company}</span> : null}
+        <span aria-hidden="true" className="folder-sign">
+          +
+        </span>
+      </summary>
+
+      <div className="folder-inside">
+        <div className={clsx("folder-sheet ground-paper", Demo && "folder-sheet-split")}>
+          <div className="max-w-[42em]">
+            {exp.description ? <p>{exp.description}</p> : null}
+            {exp.tags?.length ? (
+              <ul aria-label="Used or practised" className="mt-5 flex flex-wrap gap-1.5">
+                {exp.tags.map((tag) => (
+                  <li key={tag} className={`${ground} border-2 border-[#0b0907] px-2.5 py-0.5 text-base font-semibold`}>
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {certificatesForExperience(exp).map((cert) => (
+              <button key={cert.id} type="button" className="push mt-6" onClick={() => onOpenCertificate(cert)}>
+                {cert.pages.length > 1 ? `See the certificates (${cert.pages.length})` : "See the certificate"}
+              </button>
+            ))}
+          </div>
+          {Demo ? <Demo /> : null}
+        </div>
       </div>
-      <div>
-        <p className="max-w-[42em]">{exp.description}</p>
-        {exp.tags?.length ? <p className="mt-3 font-mono text-sm text-text-muted">{exp.tags.join(", ")}</p> : null}
-        {certificatesForExperience(exp).map((cert) => (
-          <button
-            key={cert.id}
-            type="button"
-            onClick={() => onOpenCertificate(cert)}
-            className="btn mt-4 border border-current"
-          >
-            {cert.pages.length > 1 ? `View certificates (${cert.pages.length})` : "View certificate"}
-          </button>
-        ))}
-      </div>
-    </article>
+    </details>
   );
 }
