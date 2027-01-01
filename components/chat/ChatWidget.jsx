@@ -129,10 +129,11 @@ export default function ChatWidget() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Listen for programmatic open from Hero CTA
+  // "Chat with Kaia" in the Contact section
   useEffect(() => {
     function onOpenRequest() {
       setWidgetState("open");
+      setUnreadCount(0);
     }
     window.addEventListener("open_chat_widget", onOpenRequest);
     return () => window.removeEventListener("open_chat_widget", onOpenRequest);
@@ -489,47 +490,45 @@ export default function ChatWidget() {
       {/* Chat window — full-screen on mobile, floating on desktop */}
       {widgetState === "open" && (
         <div
-          className="fixed z-50 bg-surface border border-border shadow-2xl flex flex-col overflow-hidden animate-slide-up font-sans
-            inset-0 rounded-none
-            sm:inset-auto sm:bottom-24 sm:right-5 sm:w-[360px] sm:max-w-[calc(100vw-20px)] sm:h-[520px] sm:max-h-[calc(100vh-120px)] sm:rounded-2xl"
-          style={{ boxShadow: "0 20px 60px rgb(var(--color-bg) / 0.5), 0 0 0 1px rgb(var(--color-accent) / 0.1)" }}
+          data-testid="chat-window"
+          className="fixed z-50 bg-surface border-2 border-text-primary flex flex-col overflow-hidden animate-slide-up motion-reduce:animate-none
+            inset-0
+            sm:inset-auto sm:bottom-24 sm:right-5 sm:w-[400px] sm:max-w-[calc(100vw-20px)] sm:h-[600px] sm:max-h-[calc(100vh-120px)]"
         >
           {/* Header */}
-          <div className="flex items-center gap-3 px-4 py-3.5 glass-card bg-gradient-to-r from-surface/80 via-surface/60 to-accent/10 flex-shrink-0">
-            <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center">
-              <span className="font-mono text-white text-sm">K</span>
-              {/* Online dot */}
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface" />
+          <div className="flex items-center gap-3 px-4 py-2.5 border-b border-border flex-shrink-0">
+            <div className="w-10 h-10 bg-accent text-background flex items-center justify-center">
+              <span className="text-lg font-bold">K</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-display text-sm font-medium text-text-primary leading-none">
+              <p className="text-base font-bold leading-tight">
                 Kaia · AI Assistant
               </p>
-              <p className="text-[11px] text-text-muted mt-0.5">Replies instantly</p>
+              <p className="text-sm text-text-muted">Replies instantly</p>
             </div>
             {/* Reset conversation */}
             {hasSession && (
               <div className="relative">
                 {showResetConfirm ? (
-                  <div className="absolute right-0 top-8 z-10 bg-surface border border-border rounded-xl shadow-xl p-3 w-44">
-                    <p className="text-[11px] text-text-muted mb-2 leading-snug">Close this chat session? Your history stays on the server; use &quot;Delete my data&quot; to remove it.</p>
+                  <div className="absolute right-0 top-12 z-10 w-64 border-2 border-text-primary bg-surface p-4">
+                    <p className="mb-3 text-sm leading-snug">Close this chat session? Your history stays on the server; use &quot;Delete my data&quot; to remove it.</p>
                     <div className="flex gap-2">
                       <button onClick={handleCloseSession}
-                        className="flex-1 text-[11px] font-mono bg-danger/15 text-danger border border-danger/20 rounded-lg py-1 hover:bg-danger/25 transition-colors">
+                        className="min-h-[44px] flex-1 border border-danger text-sm font-bold text-danger hover:underline">
                         Reset
                       </button>
                       <button onClick={() => setShowResetConfirm(false)}
-                        className="flex-1 text-[11px] font-mono border border-border text-text-muted rounded-lg py-1 hover:border-accent/30 transition-colors">
+                        className="min-h-[44px] flex-1 border border-text-primary text-sm font-bold hover:underline">
                         Cancel
                       </button>
                     </div>
-                    <div className="mt-3 pt-2.5 border-t border-border flex flex-col gap-1.5">
+                    <div className="mt-3 flex flex-col border-t border-border pt-1">
                       <button onClick={handleDownloadData}
-                        className="text-left text-[11px] text-text-muted hover:text-accent transition-colors">
+                        className="min-h-[44px] text-left text-sm underline underline-offset-4 hover:text-accent">
                         Download my data
                       </button>
                       <button onClick={handleDeleteData}
-                        className="text-left text-[11px] text-danger/80 hover:text-danger transition-colors">
+                        className="min-h-[44px] text-left text-sm text-danger underline underline-offset-4">
                         Delete my data
                       </button>
                     </div>
@@ -537,23 +536,22 @@ export default function ChatWidget() {
                 ) : null}
                 <button
                   onClick={() => setShowResetConfirm((v) => !v)}
-                  className="w-7 h-7 rounded-lg hover:bg-border flex items-center justify-center transition-colors text-text-muted"
+                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center hover:text-accent"
                   aria-label="Chat options"
                   title="Chat options"
                 >
-                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                    <path d="M11.5 2A6 6 0 101 6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
-                    <path d="M1 3.5V6.5H4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2 8h4v4H2zM8 8h4v4H8zM14 8h4v4h-4z" />
                   </svg>
                 </button>
               </div>
             )}
             <button
               onClick={closeWidget}
-              className="w-7 h-7 rounded-lg hover:bg-border flex items-center justify-center transition-colors flex-shrink-0 text-text-muted"
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center hover:text-accent"
               aria-label="Close chat"
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none">
                 <path
                   d="M1 1l10 10M11 1L1 11"
                   stroke="currentColor"
@@ -569,23 +567,23 @@ export default function ChatWidget() {
             <>
               <MessageList messages={messages} isTyping={isTyping} />
               {sendError && (
-                <div className="mx-3 mb-1 px-3 py-2 bg-danger/10 border border-danger/20 rounded-lg flex items-start justify-between gap-2">
-                  <p className="text-[11px] text-danger leading-snug">{sendError}</p>
+                <div className="mx-3 mb-2 flex items-center justify-between gap-1 border border-danger pl-3">
+                  <p className="py-2 text-sm leading-snug text-danger">{sendError}</p>
                   {failedSend && (
                     <button
                       onClick={handleRetry}
                       disabled={sending}
-                      className="flex-shrink-0 text-[11px] font-medium text-danger underline underline-offset-2 hover:no-underline disabled:opacity-50"
+                      className="min-h-[44px] flex-shrink-0 px-2 text-sm font-bold text-danger underline underline-offset-4 hover:no-underline disabled:opacity-50"
                     >
                       Retry
                     </button>
                   )}
                   <button
                     onClick={dismissSendError}
-                    className="flex-shrink-0 text-danger/60 hover:text-danger transition-colors"
+                    className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-danger"
                     aria-label="Dismiss error"
                   >
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                    <svg width="14" height="14" viewBox="0 0 10 10" fill="none">
                       <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
                     </svg>
                   </button>
@@ -596,7 +594,7 @@ export default function ChatWidget() {
           ) : (
             <>
               {sessionNotice && (
-                <p className="mx-5 mt-4 -mb-1 px-3 py-2 text-[11px] text-text-muted bg-accent/6 border border-border rounded-lg leading-snug">
+                <p className="mx-5 -mb-1 mt-4 border border-border px-3 py-2 text-sm leading-snug">
                   {sessionNotice}
                 </p>
               )}
@@ -607,34 +605,28 @@ export default function ChatWidget() {
       )}
 
       {/* Floating bubble — hidden on mobile when chat is open */}
-      <div className={clsx(
+      <div data-testid="chat-bubble" className={clsx(
         "fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2",
         widgetState === "open" ? "hidden sm:flex" : "flex"
       )}>
         <button
           onClick={widgetState === "open" ? closeWidget : openWidget}
           className={clsx(
-            "relative rounded-full flex items-center gap-3 bg-surface border border-border shadow-xl shadow-black/20 transition-all animate-fade-in",
-            "hover:border-accent/40 hover:-translate-y-0.5",
-            "w-12 h-12 p-0 justify-center sm:w-auto sm:h-auto sm:px-5 sm:py-3 sm:justify-start"
+            // The border keeps it visible on every section colour.
+            "flex h-[52px] items-center justify-center gap-3 border-2 border-background bg-accent text-background animate-fade-in motion-reduce:animate-none",
+            "min-w-[52px] hover:bg-accent-hover sm:px-5"
           )}
-          aria-label={widgetState === "open" ? "Close chat" : "Open chat"}
+          aria-label={widgetState === "open" ? "Close chat with Kaia" : "Open chat with Kaia"}
         >
-          <span className="hidden sm:inline-flex items-center justify-center">
-            {unreadCount > 0 && widgetState !== "open" ? (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-success text-[10px] font-mono font-bold text-background flex items-center justify-center leading-none">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            ) : (
-              <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
-            )}
-          </span>
-          <span className="hidden sm:inline-flex text-sm text-text-primary font-medium">
+          {unreadCount > 0 && widgetState !== "open" ? (
+            <span className="hidden min-w-[24px] items-center justify-center bg-background px-1 text-sm font-bold text-text-primary sm:inline-flex">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          ) : null}
+          <span className="hidden text-lg font-bold sm:inline">
             Chat with Kaia
           </span>
-          <span className="w-6 h-6 rounded-full bg-accent/20 flex items-center justify-center">
-            <span className="text-accent text-[10px] font-mono">K</span>
-          </span>
+          <span aria-hidden="true" className="text-xl font-bold sm:hidden">K</span>
         </button>
       </div>
     </>

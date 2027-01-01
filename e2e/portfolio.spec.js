@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-const SECTIONS = ["about", "experience", "projects", "skills", "education", "certificates"];
+const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
+const NAV_LABELS = ["Play", "Projects", "Experience", "About", "Skills", "Education", "Certificates"];
 
 test.beforeEach(async ({ page }) => {
   // No database in e2e: an empty response makes every section use the code defaults.
@@ -11,21 +12,54 @@ async function hasHorizontalScroll(page) {
   return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 }
 
-test("home renders every section without errors", async ({ page }) => {
+test("home renders every section in order, without errors", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("/");
-  for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toBeAttached();
+  expect(await page.locator("main > section").evaluateAll((els) => els.map((el) => el.id))).toEqual(SECTIONS);
   await expect(page.locator("h1")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("no horizontal scroll from 360px to 1440px", async ({ page }) => {
+test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   await page.goto("/");
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await hasHorizontalScroll(page), `${width}px`).toBe(false);
   }
+});
+
+test("the portrait in About stands on the edge of the section", async ({ page }) => {
+  await page.goto("/");
+  const portrait = page
+    .locator("#about")
+    .getByRole("img", { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true });
+  await portrait.scrollIntoViewIfNeeded();
+  await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await expect
+    .poll(() =>
+      portrait.evaluate((el) =>
+        Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom)
+      )
+    )
+    .toBeLessThan(2);
+});
+
+test("a very long name does not cause horizontal scroll at 320px", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { hero: { name: "Wolfeschlegelsteinha Bo", tagline: "t" } } } })
+  );
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("Bo");
+  await expect(page.locator("#hero p").first()).toHaveText("t");
+  // The page clips sideways overflow, so measure the name itself.
+  const right = await page.locator("h1").evaluate((h1) =>
+    Math.max(...[...h1.querySelectorAll("[data-char]")].map((c) => c.getBoundingClientRect().right))
+  );
+  expect(right).toBeGreaterThan(0);
+  expect(right).toBeLessThanOrEqual(320);
+  expect(await hasHorizontalScroll(page)).toBe(false);
 });
 
 test("nav jumps to a section", async ({ page, isMobile }) => {
@@ -36,8 +70,8 @@ test("nav jumps to a section", async ({ page, isMobile }) => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const menu = page.locator("#mobile-menu");
-    for (const label of ["About", "Experience", "Projects", "Skills", "Education", "Certificates"]) {
-      await expect(menu.getByRole("button", { name: label })).toBeVisible();
+    for (const label of NAV_LABELS) {
+      await expect(menu.getByRole("button", { name: label, exact: true })).toBeVisible();
     }
     await menu.getByRole("button", { name: "Projects" }).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -45,6 +79,53 @@ test("nav jumps to a section", async ({ page, isMobile }) => {
     await nav.getByRole("button", { name: "Projects", exact: true }).click();
   }
   await expect(page.locator("#projects h2")).toBeInViewport();
+});
+
+test("Play goes to the approval race", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Play", exact: true }).filter({ visible: true }).click();
+  await expect(page.locator("#approve h2")).toBeInViewport();
+});
+
+test("the menu button is used below 1024px, the links from there up", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Toggle menu" });
+  const visibleLinks = (label) =>
+    page.getByRole("navigation").getByRole("button", { name: label, exact: true }).filter({ visible: true });
+
+  await page.setViewportSize({ width: 1023, height: 800 });
+  await expect(toggle).toBeVisible();
+  expect(await hasHorizontalScroll(page)).toBe(false);
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(toggle).toBeHidden();
+  for (const label of NAV_LABELS) await expect(visibleLinks(label)).toBeInViewport({ ratio: 1 });
+  expect(await hasHorizontalScroll(page)).toBe(false);
+});
+
+test("everything in the navigation bar is at least 44px high", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+    await expect(page.locator("#mobile-menu")).toHaveCSS("opacity", "1");
+  }
+  const heights = await page
+    .getByRole("navigation")
+    .getByRole("button")
+    .filter({ visible: true })
+    .evaluateAll((els) => els.map((el) => [el.getAttribute("aria-label") ?? el.textContent, el.offsetHeight]));
+  expect(heights.length).toBeGreaterThan(2);
+  expect(heights.filter(([, height]) => height < 44)).toEqual([]);
+});
+
+test("Skip to content is the first Tab stop and moves focus to the main content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeFocused();
 });
 
 test("every project card opens its details, and every screenshot loads", async ({ page }) => {
@@ -78,12 +159,158 @@ test("every project card opens its details, and every screenshot loads", async (
 
 test("a project card opens with the keyboard", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator("#projects article").first();
-  await card.focus();
+  const opener = page.locator("#projects article").first().getByRole("button");
+  await opener.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  // Tab stays inside the dialog; the page behind it can't take focus.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement.closest("main article"))).toBe(false);
+  }
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("four projects are featured with what they are, the rest are listed", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards).toHaveCount(16);
+  await expect(cards.filter({ hasText: "What it is" })).toHaveCount(4);
+  await expect(cards.first()).toContainText("About 160 tests across 13 files");
+  // Buttons reset font-stretch, so the narrow heading face has to be inherited on purpose.
+  await expect(cards.first().getByRole("button")).toHaveCSS("font-stretch", "75%");
+  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+});
+
+test("a case study without text counts as none", async ({ page }) => {
+  const empty = { problem: "", approach: [], result: "" };
+  const projects = [
+    { name: "Emptied", description: "The description.", caseStudy: empty },
+    { name: "Result only", description: "", caseStudy: { ...empty, result: "It works." } },
+    { name: "Nulls", type: null, company: null, description: null, tags: null, screenshots: null, caseStudy: null },
+  ];
+  await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content: { projects } } }));
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("See the details");
+  await expect(cards.nth(1)).toContainText("Read the case study");
+  await expect(cards.nth(1)).not.toContainText("What it is");
+
+  const dialog = page.getByRole("dialog");
+  await cards.nth(0).getByRole("button").click();
+  await expect(dialog).toContainText("The description.");
+  await expect(dialog).not.toContainText("Approach");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+
+  await cards.nth(1).getByRole("button").click();
+  await expect(dialog).toContainText("It works.");
+  await expect(dialog).not.toContainText("Approach");
+});
+
+test("company work without a link says it is proprietary", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#projects article");
+  await expect(cards.filter({ hasText: "QA Automation Suite" })).toContainText("Proprietary");
+  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Proprietary");
+  // Projects further down say it in their details.
+  await cards.filter({ hasText: "QA Automation Suite" }).getByRole("button").click();
+  await expect(page.getByRole("dialog", { name: /QA Automation Suite/ })).toContainText("Proprietary");
+});
+
+test("a close request without a key, such as Android Back, closes the case study", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#projects article").first().getByRole("button").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) => el.requestClose());
+  await expect(dialog).toBeHidden();
+});
+
+test("closing a viewer with × returns the focus to what opened it", async ({ page }) => {
+  await page.goto("/");
+  for (const [opener, close] of [
+    [page.locator("#education").getByRole("button", { name: /^View photo:/ }).first(), "Close photo"],
+    [page.locator("#certificates").getByRole("button", { name: /^View certificate:/ }).first(), "Close certificate"],
+  ]) {
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: close }).click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+});
+
+test("the current link follows when scrolling back up", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the links are in the closed menu");
+  await page.goto("/");
+  const current = page.locator('nav [aria-current="true"]:visible');
+  const edgeAt = (share) =>
+    page.locator("#experience").evaluate(
+      (el, s) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * s, behavior: "instant" }),
+      share
+    );
+  await edgeAt(0.42); // the edge between Projects and Experience, inside the watched band
+  await expect(current).toHaveText("Experience");
+  await edgeAt(0.8); // back up: only Projects is left
+  await expect(current).toHaveText("Projects");
+});
+
+test("the portrait stays on the edge without facts, and long words are not cut off", async ({ page }) => {
+  const long = "Internationalizationspecialist";
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({
+      json: {
+        content: {
+          about: { heading: long, paragraphs: ["Long text. ".repeat(200)], info: [] },
+          projects: [{ name: long, highlight: true }, { name: `${long}s` }],
+          education: { contactHeading: `${long} wanted`, university: long },
+        },
+      },
+    })
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#contact h2")).toContainText("wanted");
+  await page.locator("#about").scrollIntoViewIfNeeded(); // the entrance shifts it by 20px until it has played
+  const gap = () =>
+    page
+      .locator('#about img[alt$="at graduation"]')
+      .evaluate((el) => Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom));
+  await expect.poll(gap).toBeLessThan(2);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
+    els
+      .map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [el.textContent, Math.round(range.getBoundingClientRect().right)];
+      })
+      .filter(([, right]) => right > 320)
+  );
+  expect(cut).toEqual([]);
+});
+
+test("a project with only a name and a description still works", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { projects: [{ name: "Only One", description: "Short text." }] } } })
+  );
+  await page.goto("/");
+  const section = page.locator("#projects");
+  await expect(section.locator("article")).toHaveCount(1);
+  await expect(section).toContainText("Short text.");
+  await expect(section).not.toContainText("Result");
+  await section.getByRole("button", { name: "Only One" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Short text.");
+  expect(errors).toEqual([]);
 });
 
 test("graduation photo viewer steps through photos", async ({ page }) => {
@@ -135,14 +362,41 @@ test("a saved light theme never flashes dark while loading", async ({ page }) =>
   expect(classes.filter((c) => /\bdark\b/.test(c))).toEqual([]);
 });
 
+test("Contact offers email, LinkedIn, and a chat with Kaia", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await expect(contact).toContainText("Open to opportunities");
+  await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
+  await expect(contact.locator('a[href*="linkedin.com"]')).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Response time");
+  // The floating button exists only once the page is interactive; before that a click does nothing.
+  await expect(page.getByTestId("chat-bubble")).toBeVisible({ timeout: 10_000 });
+  await contact.getByRole("button", { name: "Chat with Kaia" }).click();
+  await expect(page.getByPlaceholder("Your name")).toBeVisible();
+});
+
+test("the footer leaves out a social link that has no address", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) =>
+    route.fulfill({ json: { content: { education: { email: "me@example.com", contactHeading: "Hello there" } } } })
+  );
+  await page.goto("/");
+  await expect(page.locator("#contact h2")).toHaveText("Hello there");
+  const links = page.locator("footer a");
+  await expect(links).toHaveText(["Privacy policy", "Email"]);
+  await expect(page.locator('#contact a[target="_blank"]')).toHaveCount(0);
+});
+
 test("chat form needs consent and shows server errors", async ({ page }) => {
   await page.route("**/api/visitor", (route) => route.fulfill({ status: 500, json: { error: "Service unavailable" } }));
   await page.goto("/");
   await page.getByRole("button", { name: "Open chat" }).click();
 
   const submit = page.locator("form button[type=submit]");
+  // Real labels: a placeholder disappears once you type.
+  await expect(page.locator("form").getByText("Name", { exact: true })).toBeVisible();
+  await expect(page.locator("form").getByLabel("Email", { exact: true })).toBeVisible();
   await page.getByPlaceholder("Your name").fill("E2E Visitor");
-  await page.getByPlaceholder("Your email").fill("visitor@example.com");
+  await page.locator("form").getByPlaceholder("Your email").fill("visitor@example.com");
   await expect(submit).toBeDisabled();
   await page.getByRole("checkbox").check();
   await expect(submit).toBeEnabled();

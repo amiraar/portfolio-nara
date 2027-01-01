@@ -20,16 +20,15 @@ module.exports = {
         success: "rgb(var(--color-success) / <alpha-value>)",
         danger: "rgb(var(--color-danger) / <alpha-value>)",
       },
-      // Steps used by the design (bg-accent/8, hover:bg-accent/6) that the
-      // default opacity scale lacks; without them those classes emit no CSS.
+      // A step used by the dashboard (bg-accent/8, bg-danger/8) that the
+      // default opacity scale lacks; without it those classes emit no CSS.
       opacity: {
-        6: "0.06",
         8: "0.08",
       },
       fontFamily: {
         // CSS variables set by next/font in app/layout.jsx.
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-archivo)", "Arial Narrow", "Arial", "sans-serif"],
+        sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "Fira Code", "monospace"],
       },
       animation: {
@@ -37,9 +36,6 @@ module.exports = {
         "slide-up": "slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards",
         "slide-down": "slideDown 0.3s ease forwards",
         "pulse-dot": "pulseDot 1.4s ease-in-out infinite",
-        shimmer: "shimmer 4s ease infinite",
-        float: "float 7s ease-in-out infinite",
-        "spin-slow": "spin 20s linear infinite",
       },
       keyframes: {
         fadeIn: {
@@ -58,21 +54,6 @@ module.exports = {
           "0%, 80%, 100%": { transform: "scale(0.6)", opacity: "0.4" },
           "40%": { transform: "scale(1)", opacity: "1" },
         },
-        shimmer: {
-          "0%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-          "100%": { backgroundPosition: "0% 50%" },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
-          "33%": { transform: "translateY(-10px) rotate(0.5deg)" },
-          "66%": { transform: "translateY(-4px) rotate(-0.5deg)" },
-        },
-      },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-accent":
-          "linear-gradient(135deg, rgb(var(--color-accent)), rgb(var(--color-accent-2)))",
       },
     },
   },

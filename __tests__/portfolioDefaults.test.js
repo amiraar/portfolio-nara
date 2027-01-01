@@ -53,6 +53,17 @@ describe("PORTFOLIO_DEFAULTS", () => {
     expect(PORTFOLIO_DEFAULTS.projects.length).toBeGreaterThan(0);
   });
 
+  it("features four of the 16 projects, QA Automation Suite first", () => {
+    const { projects } = PORTFOLIO_DEFAULTS;
+    expect(projects).toHaveLength(16);
+    expect(projects.filter((p) => p.highlight).map((p) => p.name)).toEqual([
+      "QA Automation Suite",
+      "Reimbursement & Budget System",
+      "Test Management Platform",
+      "Deutsch Lernen",
+    ]);
+  });
+
   it("skills has skills object and languages array", () => {
     const { skills } = PORTFOLIO_DEFAULTS;
     expect(skills).toHaveProperty("skills");
@@ -66,6 +77,7 @@ describe("PORTFOLIO_DEFAULTS", () => {
     expect(education).toHaveProperty("email");
     expect(education).toHaveProperty("contactHeading");
     expect(education).toHaveProperty("footerCopy");
+    expect(education.github).toBe("https://github.com/amiraar");
   });
 
   it("every project screenshot exists in public/", () => {

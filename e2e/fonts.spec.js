@@ -25,7 +25,7 @@ test("display, sans and mono fonts load and apply", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
 
-  const expected = { ".font-display": "Fraunces", body: "Inter", ".font-mono": "JetBrains Mono" };
+  const expected = { ".headline": "Archivo", body: "Archivo", ".font-mono": "JetBrains Mono" };
   for (const [selector, family] of Object.entries(expected)) {
     // The first family in the computed stack is the web font; the rest are fallbacks.
     // Checking the name too catches a missing CSS variable, which would silently
@@ -43,6 +43,21 @@ test("display, sans and mono fonts load and apply", async ({ page }) => {
       )
       .toEqual({ family, loaded: true });
   }
+});
+
+test("the narrow width of Archivo is really loaded", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const [narrow, normal] = await page.evaluate(() =>
+    ["62%", "100%"].map((stretch) => {
+      const el = document.createElement("span");
+      el.textContent = "Mohammad Amirul";
+      el.style.cssText = `position:absolute;font:800 100px var(--font-archivo);font-stretch:${stretch}`;
+      document.body.append(el);
+      return el.getBoundingClientRect().width;
+    })
+  );
+  expect(narrow).toBeLessThan(normal * 0.85);
 });
 
 test("privacy policy does not list Google Fonts in either language", async ({ page }) => {

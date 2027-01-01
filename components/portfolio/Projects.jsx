@@ -1,172 +1,169 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { clsx } from "clsx";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import Reveal from "@/components/shared/Reveal";
-
-const COL_SPANS = [
-  "md:col-span-4",
-  "md:col-span-2",
-  "md:col-span-2",
-  "md:col-span-4",
-  "md:col-span-2",
-  "md:col-span-2",
-  "md:col-span-2",
-];
+import { splitProjects } from "@/lib/featuredProjects";
+import Section from "@/components/shared/Section";
 
 export default function Projects() {
-  const { data: projects } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
-  const [activeProject, setActiveProject] = useState(null);
+  const { data } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
+  const { featured, others } = splitProjects(data);
+  // { project, opener }: the button that opened the dialog gets the focus back.
+  const [active, setActive] = useState(null);
 
   return (
-    <section id="projects" className="py-28 max-w-6xl mx-auto px-6 lg:px-8">
-      <Reveal amount={0.06}>
-        {/* Section header */}
-        <div className="flex items-center gap-4 mb-12">
-          <span className="font-mono text-[10px] text-accent/70 tracking-widest">03</span>
-          <span className="h-px w-8 bg-accent/40" />
-          <h2 className="font-display text-4xl text-text-primary">Projects</h2>
-          <div className="flex-1 h-px bg-gradient-to-r from-border/60 to-transparent" />
-        </div>
+    <>
+      <Section id="projects" ground="cream" title="The real work, with evidence">
+        {featured.map((project, i) => (
+          <FeaturedProject key={`${project.name}-${i}`} project={project} onOpen={setActive} />
+        ))}
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={`${project.name}-${project.company}-${index}`}
-              project={project}
-              spanClass={project.highlight ? "md:col-span-4" : (COL_SPANS[index] ?? "md:col-span-2")}
-              index={index}
-              onOpen={() => setActiveProject(project)}
-            />
-          ))}
-        </div>
-      </Reveal>
+        {others.length > 0 ? (
+          <>
+            <p className="subhead mt-16 text-3xl">More projects</p>
+            <ul className="mt-5 grid gap-x-10 md:grid-cols-2">
+              {others.map((project, i) => (
+                <li key={`${project.name}-${i}`}>
+                  <OtherProject project={project} onOpen={setActive} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </Section>
 
-      {/* The conditional sits inside AnimatePresence so the modal can animate out */}
+      {/* The conditional sits inside AnimatePresence so the dialog can animate out */}
       <AnimatePresence>
-        {activeProject ? (
-          <ProjectModal key="project-modal" project={activeProject} onClose={() => setActiveProject(null)} />
+        {active ? (
+          <ProjectDialog
+            key="project-dialog"
+            project={active.project}
+            opener={active.opener}
+            onClose={() => setActive(null)}
+          />
         ) : null}
       </AnimatePresence>
-    </section>
+    </>
   );
 }
 
-/** Label for a project's external link, based on where it points. */
 function linkLabel(url) {
   if (/figma\.com/i.test(url)) return "View in Figma";
   if (/github\.com/i.test(url)) return "View on GitHub";
   return "Visit project";
 }
 
-// Every card opens the modal: a full case study when the project has one,
-// otherwise an overview with the project link.
-function ProjectCard({ project, spanClass, index, onOpen }) {
-  const isWide = spanClass === "md:col-span-4";
-  const detailLabel = project.caseStudy ? "Case study →" : "Details →";
+/** "Web App · Internal Tool · SoftwareSeni", without a company that only repeats the type. */
+function originOf(project) {
+  const type = project.type ?? "";
+  const company = project.company ?? "";
+  const repeats = type.toLowerCase().includes(company.toLowerCase());
+  return [type, repeats ? "" : company].filter(Boolean).join(" · ");
+}
+
+/**
+ * The case study, or null when it has no text. The dashboard saves an empty one
+ * as soon as a case-study field has been touched.
+ */
+function caseStudyOf({ caseStudy }) {
+  if (!caseStudy) return null;
+  const { problem, approach, result } = caseStudy;
+  return problem || approach?.length || result ? caseStudy : null;
+}
+
+/** The project's name. Its click area covers the nearest `relative` parent, so the whole card opens. */
+function OpenButton({ project, onOpen }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={(e) => onOpen({ project, opener: e.currentTarget })}
+      className="text-left underline-offset-4 [font-stretch:inherit] after:absolute after:inset-0 after:content-[''] group-hover:underline"
+    >
+      {project.name}
+    </button>
+  );
+}
+
+function FeaturedProject({ project, onOpen }) {
+  const caseStudy = caseStudyOf(project);
+  const result = caseStudy?.result;
+  const origin = originOf(project);
 
   return (
-    <article
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      aria-label={`${project.name}: ${project.caseStudy ? "open case study" : "open details"}`}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
-      className={clsx(
-        "warm-card rounded-2xl overflow-hidden group relative transition-all duration-250 cursor-pointer",
-        "hover:-translate-y-0.5 hover:border-accent/30",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
-        spanClass
-      )}
-    >
-      {/* Top accent stripe */}
-      <div
-        className="h-[2px] w-full"
-        style={{
-          background: isWide
-            ? "linear-gradient(90deg, rgb(var(--color-accent)/0.6), rgb(var(--color-accent-2)/0.4), transparent)"
-            : "linear-gradient(90deg, rgb(var(--color-accent)/0.3), transparent)",
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Hover glow */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-        style={{ background: "radial-gradient(ellipse at top, rgb(var(--color-accent)/0.04), transparent 60%)" }}
-        aria-hidden="true"
-      />
-
-      {project.metric ? (
-        <span className="absolute top-4 right-4 font-mono text-[11px] gradient-text font-medium">
-          {project.metric}
-        </span>
-      ) : null}
-
-      <div className="p-5 pb-0">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-accent/70">
-          {project.type}
-        </span>
-        <h3 className="font-display text-xl lg:text-2xl font-medium text-text-primary mt-2 leading-tight">
-          {project.name}
+    <article className="group relative grid cursor-pointer gap-x-10 gap-y-5 border-t-2 border-border py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:py-10">
+      <div>
+        <h3 className="subhead text-[clamp(30px,3.6vw,48px)]">
+          <OpenButton project={project} onOpen={onOpen} />
         </h3>
-        <p className="font-mono text-[10px] text-text-muted/60 mt-1">{project.company}</p>
+        {project.metric ? (
+          <p className="ground-amber mt-4 inline-block px-3 py-1 text-base font-bold">{project.metric}</p>
+        ) : null}
+        {origin ? <p className="mt-4 font-mono text-sm text-text-muted">{origin}</p> : null}
+        {project.link ? (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${linkLabel(project.link)}: ${project.name}`}
+            className="btn relative z-10 mt-5 border border-current"
+          >
+            {linkLabel(project.link)}
+          </a>
+        ) : (
+          <p className="mt-1 font-mono text-sm text-text-muted">Proprietary, no public link</p>
+        )}
       </div>
 
-      <div className="p-5">
-        <p
-          className={clsx(
-            "text-[13px] text-text-muted leading-[1.7]",
-            isWide ? "line-clamp-3" : "line-clamp-2"
-          )}
-        >
-          {project.description}
-        </p>
-      </div>
-
-      <div className="p-5 pt-0 flex items-end justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span key={tag} className="tag-pill">{tag}</span>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-accent/70 group-hover:text-accent transition-colors">
-            {project.link ? detailLabel : `Proprietary — ${detailLabel}`}
-          </span>
-
-          {project.link ? (
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="w-7 h-7 flex-shrink-0 rounded-full border border-border flex items-center justify-center hover:border-accent hover:bg-accent/8 transition-all"
-              aria-label={`${linkLabel(project.link)}: ${project.name}`}
-            >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M2.5 9.5L9.5 2.5M9.5 2.5H5.5M9.5 2.5V6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
+      <div className="max-w-[42em] space-y-5">
+        <dl className="space-y-5">
+          {project.description ? (
+            <div>
+              <dt className="font-bold">What it is</dt>
+              <dd className="mt-1">{project.description}</dd>
+            </div>
           ) : null}
-        </div>
+          {result ? (
+            <div>
+              <dt className="font-bold">Result</dt>
+              <dd className="mt-1">{result}</dd>
+            </div>
+          ) : null}
+        </dl>
+        {/* A hint for the eye only: the button in the heading already says this to screen readers. */}
+        <p aria-hidden="true" className="font-bold underline underline-offset-4">
+          {caseStudy ? "Read the case study" : "See the details"}
+        </p>
       </div>
     </article>
   );
 }
 
-function ProjectModal({ project, onClose }) {
+function OtherProject({ project, onOpen }) {
+  return (
+    <article className="group relative flex h-full cursor-pointer flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border py-4">
+      <div className="min-w-0">
+        <h3 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">
+          <OpenButton project={project} onOpen={onOpen} />
+        </h3>
+        <p className="mt-1 font-mono text-sm text-text-muted">{project.type}</p>
+      </div>
+      {project.metric ? <p className="text-base">{project.metric}</p> : null}
+    </article>
+  );
+}
+
+const SETTLE = { duration: 0.25, ease: [0.16, 1, 0.3, 1] };
+
+function ProjectDialog({ project, opener, onClose }) {
+  const dialogRef = useRef(null);
+
   useEffect(() => {
+    // showModal keeps Tab inside the dialog and puts the focus on Close, its first button.
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -175,154 +172,132 @@ function ProjectModal({ project, onClose }) {
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      // Runs once the exit has finished: until then the page behind can't take focus.
+      opener.focus({ preventScroll: true });
     };
-  }, [onClose]);
+    // One set-up per opening: the parent makes a new `onClose` on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const { caseStudy, screenshots = [] } = project;
+  const caseStudy = caseStudyOf(project);
+  const tags = project.tags ?? [];
+  const screenshots = project.screenshots ?? [];
+  const origin = originOf(project);
 
   return (
-    // The backdrop fades and the panel rises and scales. The root itself stays
-    // opaque: in Chromium an ancestor with opacity < 1 stops backdrop-filter from
-    // blurring the page. AnimatePresence in Projects keeps the dialog mounted
-    // until these exits finish. The root's own `exit` (staying at opacity 1)
-    // registers it with AnimatePresence, which marks it inert while it exits.
-    <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+    // The backdrop fades and the panel rises and scales. AnimatePresence in Projects
+    // keeps the dialog mounted until these exits finish. The root's own `exit` (staying
+    // at opacity 1) registers it with AnimatePresence, which marks it inert while it exits.
+    <motion.dialog
+      ref={dialogRef}
       role="dialog"
-      aria-modal="true"
       aria-label={`${project.name} ${caseStudy ? "case study" : "details"}`}
+      // Escape or Android Back. Closing natively would skip the exit animation.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={onClose}
       exit={{ opacity: 1 }}
+      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 text-text-primary sm:p-6"
     >
       <motion.div
-        className="fixed inset-0 bg-background/80 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/80"
         onClick={onClose}
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={SETTLE}
       />
 
       <motion.div
-        className="warm-card relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col"
+        className="relative flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden border border-border bg-surface"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={SETTLE}
       >
-        {/* Header — stays fixed while the body below scrolls */}
-        <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-border/60 flex-shrink-0">
+        {/* Header: stays in place while the body below scrolls */}
+        <div className="flex flex-shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-8">
           <div className="min-w-0">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-accent/70">
-              {project.type}
-            </span>
-            <h3 className="font-display text-2xl sm:text-3xl font-medium text-text-primary mt-1 leading-tight">
-              {project.name}
-            </h3>
-            <p className="font-mono text-[10px] text-text-muted/60 mt-1">{project.company}</p>
+            <h3 className="subhead text-3xl sm:text-4xl">{project.name}</h3>
+            {origin ? <p className="mt-2 font-mono text-sm text-text-muted">{origin}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full border border-border flex items-center justify-center hover:border-accent hover:bg-accent/8 transition-all flex-shrink-0"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center border border-current"
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            <svg width="16" height="16" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" strokeWidth="1.5" />
             </svg>
           </button>
         </div>
 
-        {/* Body — the only scrollable region */}
-        <div className="overflow-y-auto px-6 sm:px-8 py-6">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span key={tag} className="tag-pill">{tag}</span>
-            ))}
-          </div>
-
+        {/* Body: the only part that scrolls. Focusable so the arrow keys can scroll it. */}
+        <div tabIndex={0} className="space-y-6 overflow-y-auto px-5 py-6 -outline-offset-4 sm:px-8">
           {caseStudy ? (
-            <div className="mt-6 space-y-5 text-[13px] text-text-muted leading-[1.7]">
-              <section>
-                <h4 className="font-mono text-[10px] uppercase tracking-widest text-text-primary mb-1.5">
-                  Problem
-                </h4>
-                <p>{caseStudy.problem}</p>
-              </section>
-
-              <section>
-                <h4 className="font-mono text-[10px] uppercase tracking-widest text-text-primary mb-1.5">
-                  Approach
-                </h4>
-                {Array.isArray(caseStudy.approach) ? (
-                  <ul className="space-y-2 list-disc pl-4">
+            <>
+              <DialogPart title="Problem">{caseStudy.problem}</DialogPart>
+              <DialogPart title="Approach">
+                {!caseStudy.approach?.length ? null : Array.isArray(caseStudy.approach) ? (
+                  <ul className="list-disc space-y-2 pl-5">
                     {caseStudy.approach.map((point, i) => (
                       <li key={i}>{point}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p>{caseStudy.approach}</p>
+                  caseStudy.approach
                 )}
-              </section>
-
-              <section>
-                <h4 className="font-mono text-[10px] uppercase tracking-widest text-text-primary mb-1.5">
-                  Result
-                </h4>
-                <p>{caseStudy.result}</p>
-              </section>
-            </div>
+              </DialogPart>
+              <DialogPart title="Result">{caseStudy.result}</DialogPart>
+            </>
           ) : (
-            <section className="mt-6 text-[13px] text-text-muted leading-[1.7]">
-              <h4 className="font-mono text-[10px] uppercase tracking-widest text-text-primary mb-1.5">
-                Overview
-              </h4>
-              <p>{project.description}</p>
-            </section>
+            <DialogPart title="Overview">{project.description}</DialogPart>
           )}
 
+          {tags.length > 0 ? <DialogPart title="Built with">{tags.join(", ")}</DialogPart> : null}
+
           {project.link ? (
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] text-accent border border-accent/30 bg-accent/8 px-4 py-2 rounded-full hover:bg-accent hover:text-background transition-colors"
-            >
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className="btn border border-current">
               {linkLabel(project.link)}
-              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M2.5 9.5L9.5 2.5M9.5 2.5H5.5M9.5 2.5V6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </a>
-          ) : null}
+          ) : (
+            <p className="font-mono text-sm text-text-muted">Proprietary, no public link</p>
+          )}
 
           {screenshots.length > 0 ? (
-            <div className="mt-6 pt-6 border-t border-border/60">
-              <h4 className="font-mono text-[10px] uppercase tracking-widest text-text-primary mb-3">
-                Screenshots
-              </h4>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                {screenshots.map((src) => (
-                  <a
-                    key={src}
-                    href={src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block rounded-lg border border-border overflow-hidden hover:border-accent/40 transition-colors"
-                  >
+            <DialogPart title="Screenshots">
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {screenshots.map((src, i) => (
+                  <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block border border-border">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={src}
-                      alt={`${project.name} screenshot`}
-                      className="w-full aspect-[4/3] object-cover object-top"
+                      alt={`${project.name} screenshot ${i + 1}`}
+                      className="aspect-[4/3] w-full object-cover object-top"
                       loading="lazy"
                     />
                   </a>
                 ))}
               </div>
-            </div>
+            </DialogPart>
           ) : null}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.dialog>
+  );
+}
+
+/** One titled part of the dialog; nothing when the project has no text for it. */
+function DialogPart({ title, children }) {
+  if (!children) return null;
+  return (
+    <section>
+      <h4 className="font-bold">{title}</h4>
+      <div className="mt-1">{children}</div>
+    </section>
   );
 }
