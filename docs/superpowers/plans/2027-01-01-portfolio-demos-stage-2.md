@@ -48,6 +48,7 @@
 | `components/portfolio/Experience.jsx`, `lib/roleDemos.js` | Folders; which demo a role has |
 | `lib/desk.js`, `components/portfolio/CertificateDesk.jsx` (new), `Certificates.jsx` | Desk geometry; desk; questions and list |
 | `components/portfolio/Tape.jsx`, `lib/tapeFacts.js` (new) | Moving facts |
+| `components/portfolio/Nav.jsx` | Section colours in the navigation |
 | `e2e/demos.spec.js`, `e2e/experience.spec.js`, `e2e/certificates.spec.js`, `e2e/tape.spec.js` (new) | Browser checks |
 
 ---
@@ -65,7 +66,7 @@
 - `<ProjectDialog active={{ project, opener } | null} onClose={fn} />`, which contains the `AnimatePresence`.
 - `restTitle(count: number): string`. Number words now go from one to twelve.
 
-- [ ] **Step 1: Record the speed baseline.** Build, and start the app on port 3123 with the `env` block from `playwright.config.mjs`. Run this five times, keep the median of `categories.performance.score` for Task 9, and stop the server.
+- [ ] **Step 1: Record the speed baseline.** Build, and start the app on port 3123 with the `env` block from `playwright.config.mjs`. Run this five times, keep the median of `categories.performance.score` for Task 10, and stop the server.
 
 ```bash
 npx lighthouse@13.9.1 http://127.0.0.1:3123/ --only-categories=performance --form-factor=mobile --output=json --output-path=<scratch>/before-N.json --chrome-flags=--headless=new
@@ -827,7 +828,38 @@ test.describe("without JavaScript", () => {
 
 ---
 
-### Task 9: Whole-page check
+### Task 9: Section colours in the navigation
+
+**Files:**
+- Modify: `components/portfolio/Nav.jsx`, `e2e/portfolio.spec.js`
+
+- [ ] **Step 1: Write the failing test.**
+
+```js
+for (const theme of ["dark", "light"]) {
+  test(`each navigation link carries its section's colour (${theme})`, async ({ page, isMobile }) => {
+    await openHome(page, { theme });
+    if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+    for (const [label, id] of [["Play", "approve"], ["Experience", "experience"], ["About", "about"], ["Skills", "skills"], ["Education", "education"], ["Certificates", "certificates"]]) {
+      const link = page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: label, exact: true }).filter({ visible: true });
+      const ground = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(link.locator("[data-swatch]"), label).toHaveCSS("background-color", ground);
+    }
+  });
+}
+```
+
+- [ ] **Step 2: Run it.** `npm run test:e2e -- e2e/portfolio.spec.js -g "section's colour"`. Expected: FAIL, no `data-swatch`.
+
+- [ ] **Step 3: Build it.** An `aria-hidden` bar with `data-swatch`, the section's `ground-*` class, and a 1px outline in the navigation's text colour. From 1024px it is 6px high, above the label and as wide; for the current link 10px. In the menu it is a 20px square before the label. Projects shows tomato, green, yellow, and pink as four equal hard-edged parts. Links stay at least 44px high, and all seven still fit at 1024px.
+
+- [ ] **Step 4: Run** `npm run test:e2e -- e2e/portfolio.spec.js e2e/accessibility.spec.js -g "navigation|nav |menu|Play"`. Expected: PASS.
+
+- [ ] **Step 5: Commit.** `feat(portfolio): show each section's colour in the navigation`
+
+---
+
+### Task 10: Whole-page check
 
 **Files:** Modify only what a check finds.
 

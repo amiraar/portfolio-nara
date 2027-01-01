@@ -66,7 +66,7 @@ Existing `id`s stay, so old links keep working.
 
 Two moving tapes with facts stand between sections 4 and 5, and 5 and 6.
 
-**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About.
+**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About. Each link carries a small bar in the colour of its section, and Projects one in the four colours of its panels, so a visitor learns which colour is where. The bar has an outline, because cream and night would vanish on the navigation's own ground. It is decoration: the label and the underline say which link is current.
 
 **Hero.** The name fills the width, all in black: cream on tomato is only 2.75:1. The tagline is the dashboard's text. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The graduation portrait stands on the hero's lower edge, at the right. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
 
