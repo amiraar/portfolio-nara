@@ -48,6 +48,7 @@ export default function ProjectPanel({ project, index, onOpen }) {
         <div className="mt-6 flex flex-wrap gap-4">
           <button
             type="button"
+            data-needs-js
             aria-haspopup="dialog"
             aria-label={`${openLabel}: ${project.name}`}
             onClick={(e) => onOpen({ project, opener: e.currentTarget })}

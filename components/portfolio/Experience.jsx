@@ -53,7 +53,7 @@ export default function Experience() {
                 ? "Every folder holds the story, and one thing from that job to try."
                 : "Open a folder for the story behind the role."}
             </p>
-            <button type="button" className="push" onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))}>
+            <button type="button" data-needs-js className="push" onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))}>
               {allOpen ? "Close all folders" : "Open all folders"}
             </button>
           </div>
@@ -119,7 +119,7 @@ function Folder({ exp, index, demo, open, onToggle, onOpenCertificate }) {
               </ul>
             ) : null}
             {certificatesForExperience(exp).map((cert) => (
-              <button key={cert.id} type="button" className="push mt-6" onClick={() => onOpenCertificate(cert)}>
+              <button key={cert.id} type="button" data-needs-js className="push mt-6" onClick={() => onOpenCertificate(cert)}>
                 {cert.pages.length > 1 ? `See the certificates (${cert.pages.length})` : "See the certificate"}
               </button>
             ))}

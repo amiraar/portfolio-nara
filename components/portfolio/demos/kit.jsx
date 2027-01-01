@@ -18,7 +18,7 @@ export function DemoBox({ id, title, onUse, children }) {
   };
 
   return (
-    <div data-testid={`demo-${id}`} onClickCapture={handleUse} onInputCapture={handleUse} className="demo-box ground-paper">
+    <div data-testid={`demo-${id}`} data-needs-js onClickCapture={handleUse} onInputCapture={handleUse} className="demo-box ground-paper">
       <h4 className="demo-title" aria-live={used ? "polite" : undefined}>
         {title}
       </h4>
@@ -30,7 +30,7 @@ export function DemoBox({ id, title, onUse, children }) {
 /** Something to try inside a role's folder, which is the paper box already. */
 export function RoleDemo({ id, title, children }) {
   return (
-    <div data-testid={`demo-${id}`} className="role-demo">
+    <div data-testid={`demo-${id}`} data-needs-js className="role-demo">
       <h4 className="role-demo-title">{title}</h4>
       {children}
     </div>

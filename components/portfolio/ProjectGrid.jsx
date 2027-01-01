@@ -27,7 +27,7 @@ export default function ProjectGrid({ projects, onOpen }) {
       <h3 className="headline text-[clamp(52px,9vw,168px)] leading-[0.88]">{restTitle(projects.length)}</h3>
 
       {kinds.length > 1 ? (
-        <div role="group" aria-label="Filter the projects" className="mt-8 flex flex-wrap gap-3">
+        <div role="group" aria-label="Filter the projects" data-needs-js className="mt-8 flex flex-wrap gap-3">
           {kinds.map((name) => (
             <button
               key={name}

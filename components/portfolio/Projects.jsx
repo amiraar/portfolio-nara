@@ -39,7 +39,7 @@ function DemoTiles({ projects }) {
   if (tiles.length < 2) return <div className="pb-[clamp(20px,3vw,40px)]" />;
 
   return (
-    <nav aria-label="Projects with a demo" className="site-wide pb-[clamp(50px,6vw,90px)]">
+    <nav aria-label="Projects with a demo" data-needs-js className="site-wide pb-[clamp(50px,6vw,90px)]">
       <ul className="demo-tiles">
         {tiles.map(({ project, index, demo }) => (
           <li key={index} className={`ground-${brightGround(index)}`}>

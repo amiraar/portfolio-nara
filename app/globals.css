@@ -970,6 +970,73 @@
   transition: left 0.25s, width 0.25s;
 }
 
+/* Facts on a strip over the edge between two sections: equal copies side by side,
+   moved by one copy (--copy, from Tape.jsx), endlessly. */
+@keyframes tape {
+  to {
+    transform: translateX(var(--copy));
+  }
+}
+.tape-box {
+  position: relative;
+  z-index: 5;
+  margin-block: -26px;
+  overflow-x: clip;
+}
+.tape {
+  position: relative;
+  width: 106%;
+  margin-left: -3%;
+  overflow: clip;
+  border-block: 5px solid var(--ink);
+}
+.tape-track {
+  display: flex;
+  width: max-content;
+  animation: tape 60s linear infinite;
+}
+.tape.is-paused .tape-track {
+  animation-play-state: paused;
+}
+.tape-track > div {
+  display: flex;
+}
+.tape-track span {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding-left: 40px;
+  font-size: clamp(20px, 2.4vw, 34px);
+  font-stretch: 66%;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tape-track span::after {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 40px;
+  background: var(--ink);
+  rotate: 45deg;
+}
+.tape-button {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(56px + 2.9%); /* the tape goes on past the edge of the screen */
+  padding-right: 2.9%;
+  background: var(--ink);
+  color: var(--paper);
+}
+.site .tape-button:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -7px;
+}
+
 /* Certificates on a desk */
 .questions {
   display: grid;
@@ -1190,6 +1257,12 @@ button.desk-sheet:active,
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .tape-track {
+    animation: none;
+  }
+  .tape-button {
+    display: none;
+  }
   .desk-glide .desk-sheet,
   .desk-glide .lens,
   .desk-glide .desk-copy,
