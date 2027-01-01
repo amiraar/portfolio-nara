@@ -343,7 +343,7 @@ test("closing a viewer with × returns the focus to what opened it", async ({ pa
   await page.goto("/");
   for (const [opener, close] of [
     [page.locator("#education").getByRole("button", { name: /^View photo:/ }).first(), "Close photo"],
-    [page.locator("#certificates").getByRole("button", { name: /^View certificate:/ }).first(), "Close certificate"],
+    [page.locator("#certificates").getByRole("button", { name: /^Open full size:/ }).first(), "Close certificate"],
   ]) {
     await opener.focus();
     await page.keyboard.press("Enter");
@@ -452,7 +452,7 @@ test("graduation photo viewer steps through photos", async ({ page }) => {
 
 test("certificate viewer opens and closes", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^View certificate:/ }).first().click();
+  await page.getByRole("button", { name: /^Open full size:/ }).first().click();
   await expect(page.locator("dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);

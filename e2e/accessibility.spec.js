@@ -124,7 +124,7 @@ for (const theme of ["dark", "light"]) {
 
   for (const [viewer, id, label] of [
     ["photo", "education", /^View photo:/],
-    ["certificate", "certificates", /^View certificate: Lab Assistant/],
+    ["certificate", "certificates", /^Open full size: Lab Assistant/],
   ]) {
     test(`the ${viewer} viewer is readable and accessible (${theme})`, async ({ page }) => {
       await openHome(page, { theme });
