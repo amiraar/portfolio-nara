@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { holdPlace } from "@/components/portfolio/holdPlace";
 import { dispatch, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { allCaught, caughtIn, inHunt } from "@/lib/escapedBugs";
 import { countWord } from "@/lib/sectionTitles";
@@ -22,12 +23,12 @@ function Counter() {
 
   /** For a button that disappears once it is used: the focus moves to the counter. */
   function act(type) {
-    dispatch({ type });
+    holdPlace(() => dispatch({ type }));
     toggleRef.current.focus();
   }
 
   function stop() {
-    dispatch({ type: "stop" });
+    holdPlace(() => dispatch({ type: "stop" }));
     document.getElementById("main").focus({ preventScroll: true });
   }
 

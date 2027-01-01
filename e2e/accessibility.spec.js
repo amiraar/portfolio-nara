@@ -53,6 +53,14 @@ for (const theme of ["dark", "light"]) {
       await hunt(page);
       if (state === "caught") {
         for (const place of ["slips", "claim", "staff", "scores", "parcel"]) await catchBug(page, place);
+      } else {
+        // The other three show their fault at once; these two need a visitor.
+        await page.getByRole("button", { name: /Projector rental/ }).click();
+        await expect(page.getByTestId("slip-lane-area")).toContainText("rejected, Rp 0 over the limit");
+        const claim = page.getByTestId("demo-claim");
+        await claim.getByRole("button", { name: "Approve" }).click();
+        await claim.getByRole("slider", { name: "Day" }).fill("7");
+        await expect(claim.getByRole("list")).toContainText("Day 6 Reminder to the approver");
       }
       for (const id of HUNTED) await showSection(page, id); // the reveals have to be over
       const counter = page.getByTestId("bug-counter");

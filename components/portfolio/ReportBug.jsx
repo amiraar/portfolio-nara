@@ -41,10 +41,11 @@ export default function ReportBug({ place, className }) {
   if (isCaught) {
     return (
       <div data-testid={`report-${place}`} className={clsx("ground-cream mt-6 rounded-[18px] p-5 text-base leading-snug", className)}>
-        <p className="slip-stamp mb-4 ml-1 inline-block border-4 border-current px-3 text-[28px] font-extrabold leading-tight text-[#006B42] [font-stretch:70%]">
+        <p aria-hidden="true" className="slip-stamp mb-4 ml-1 inline-block border-4 border-current px-3 text-[28px] font-extrabold leading-tight text-[#006B42] [font-stretch:70%]">
           Caught
         </p>
         <p ref={titleRef} tabIndex={-1} className="text-xl font-bold leading-snug">
+          <span className="sr-only">Caught: </span>
           {bug.title}
         </p>
         <p className="mt-1">{bug.note}</p>

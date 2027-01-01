@@ -175,6 +175,23 @@ it("the loose bug reminds an approver who has already decided", () => {
   expect(claimView(ok, true).status).toBe("Approved");
 });
 
+// The demo plays itself to day 6, so most visitors decide after the usual two reminders.
+it("the loose reminder can be seen whenever someone decides", () => {
+  for (const [path, last] of [["ask", 7], ["pay", 13]]) {
+    for (const action of ["approve", "reject"]) {
+      for (let day = 0; day <= last; day += 1) {
+        const decided = decide(setDay(newClaim(path), day), action);
+        const wrong = (on) => {
+          const right = claimView(setDay(decided, on)).log.map(String);
+          return claimView(setDay(decided, on), true).log.map(String).filter((line) => !right.includes(line));
+        };
+        expect(wrong(day), `${path}, ${action} on day ${day}, that day`).toEqual([]);
+        expect(wrong(20).length, `${path}, ${action} on day ${day}`).toBeGreaterThan(0);
+      }
+    }
+  }
+});
+
 it("the loose bug leaves one wrong person in the search", () => {
   const names = (...args) => peopleWith(...args).map((p) => p.name);
   expect(names(["Laravel"], [], true)).toEqual(["Ayu", "Bagas", "Citra", "Eka", "Hadi"]);

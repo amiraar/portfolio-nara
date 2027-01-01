@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef } from "react";
 import Section from "@/components/shared/Section";
 import BugTest from "@/components/portfolio/BugTest";
 import SampleShop from "@/components/portfolio/SampleShop";
+import { holdPlace } from "@/components/portfolio/holdPlace";
 import { dispatch as dispatchEscape, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { BUGS, huntReducer, initialHunt, knownBugs } from "@/lib/bugHunt";
 import { allCaught, caughtIn, inHunt } from "@/lib/escapedBugs";
@@ -113,7 +114,7 @@ function GotOut() {
       </p>
       <button
         type="button"
-        onClick={() => dispatchEscape({ type: running ? "stop" : "start" })}
+        onClick={() => holdPlace(() => dispatchEscape({ type: running ? "stop" : "start" }))}
         className="btn mt-6 bg-[#0B0907] text-[#F4ECDD]"
       >
         {button}
