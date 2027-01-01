@@ -11,7 +11,7 @@ export default function Skills() {
   const stats = data.stats ?? [];
 
   return (
-    <Section id="skills" ground="night" title="Skills">
+    <Section id="skills" ground="night" title="Pick a tool. See where I used it.">
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <dl>
           {groups.map(([category, items]) => (

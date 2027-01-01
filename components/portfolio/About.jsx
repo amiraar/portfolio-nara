@@ -13,7 +13,7 @@ export default function About() {
 
   return (
     // No padding below: the portrait stands on the section's lower edge.
-    <Section id="about" ground="green" title="About" className="!pb-0">
+    <Section id="about" ground="green" title="Who checks the slips" className="!pb-0">
       <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_auto_1fr]">
         <h3 className="subhead text-[clamp(30px,3.6vw,48px)]">
           {data.heading}

@@ -38,6 +38,35 @@ for (const theme of ["dark", "light"]) {
   });
 }
 
+test("the headings say what each section shows", async ({ page }) => {
+  await page.goto("/");
+  for (const [id, title] of [
+    ["experience", "Five roles, newest on top"],
+    ["about", "Who checks the slips"],
+    ["skills", "Pick a tool. See where I used it."],
+    ["education", "Informatics, GPA 3.82"],
+    ["certificates", "Every certificate, open to read"],
+  ]) {
+    await expect(page.locator(`#${id} h2`)).toHaveText(title);
+  }
+});
+
+test("the graduation cutout does not cover the Education heading", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overlap = await page.locator("#education").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector("h2"));
+      const img = el.querySelector("img").getBoundingClientRect();
+      return [...range.getClientRects()].some(
+        (r) => r.right > img.left && r.left < img.right && r.bottom > img.top && r.top < img.bottom
+      );
+    });
+    expect(overlap, `${width}px`).toBe(false);
+  }
+});
+
 test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
