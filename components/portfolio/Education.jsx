@@ -39,7 +39,7 @@ export default function Education() {
 
   return (
     <>
-      <Section id="education" ground="night" title="Education">
+      <Section id="education" ground="cream" title="Education">
         <div className="grid items-end gap-x-16 gap-y-10 border-b border-border md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="md:pb-12">
             <h3 className="subhead text-[clamp(30px,3.6vw,48px)]">{data.university}</h3>

@@ -8,7 +8,7 @@ export default function Contact() {
   const { data } = usePortfolioContent("education", PORTFOLIO_DEFAULTS.education);
 
   return (
-    <Section id="contact" ground="green" title={data.contactHeading || "Contact"}>
+    <Section id="contact" ground="tomato" title={data.contactHeading || "Contact"}>
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div>
           {data.contactSubtext ? <p className="max-w-[30em] text-2xl leading-snug">{data.contactSubtext}</p> : null}

@@ -97,8 +97,8 @@
   --color-bg: 11 9 7;
   --color-surface: 18 15 11;
   --color-surface-2: 28 23 17;
-  --color-accent: 224 163 46;
-  --color-accent-2: 224 163 46;
+  --color-accent: 255 184 0;
+  --color-accent-2: 255 184 0;
   --color-accent-hover: 255 217 138;
   --color-text: 244 236 221;
   --color-border: 58 49 40;
@@ -126,30 +126,11 @@
   --color-border: 11 9 7;
   --color-success: 14 75 58;
 }
+/* Black on a bright colour. Secondary text is black too: brown is too weak here. */
+.site .ground-tomato,
 .site .ground-green,
-.site .ground-rust {
-  --color-accent: 255 217 138;
-  --color-accent-2: 255 217 138;
-  --color-accent-hover: 244 236 221;
-  --color-text: 244 236 221;
-  --color-muted: 244 236 221;
-  --color-border: 244 236 221;
-  --color-success: 244 236 221;
-}
-.site .ground-green {
-  --color-bg: 14 75 58;
-  --color-surface: 14 75 58;
-  --color-surface-2: 14 75 58;
-}
-.site .ground-rust {
-  --color-bg: 163 46 22;
-  --color-surface: 163 46 22;
-  --color-surface-2: 163 46 22;
-}
-.site .ground-amber {
-  --color-bg: 224 163 46;
-  --color-surface: 255 253 248;
-  --color-surface-2: 255 253 248;
+.site .ground-yellow,
+.site .ground-pink {
   --color-accent: 11 9 7;
   --color-accent-2: 11 9 7;
   --color-accent-hover: 11 9 7;
@@ -157,6 +138,49 @@
   --color-muted: 11 9 7;
   --color-border: 11 9 7;
   --color-success: 11 9 7;
+}
+.site .ground-tomato {
+  --color-bg: 255 82 51;
+  --color-surface: 255 82 51;
+  --color-surface-2: 255 82 51;
+}
+.site .ground-green {
+  --color-bg: 0 184 113;
+  --color-surface: 0 184 113;
+  --color-surface-2: 0 184 113;
+}
+.site .ground-yellow {
+  --color-bg: 255 184 0;
+  --color-surface: 255 253 248;
+  --color-surface-2: 255 253 248;
+}
+.site .ground-pink {
+  --color-bg: 255 138 196;
+  --color-surface: 255 138 196;
+  --color-surface-2: 255 138 196;
+}
+/* Cream on a deep colour */
+.site .ground-violet,
+.site .ground-rust {
+  --color-accent: 244 236 221;
+  --color-accent-2: 244 236 221;
+  --color-accent-hover: 244 236 221;
+  --color-text: 244 236 221;
+  --color-muted: 244 236 221;
+  --color-border: 244 236 221;
+  --color-success: 244 236 221;
+}
+.site .ground-violet {
+  --color-bg: 91 46 255;
+  --color-surface: 91 46 255;
+  --color-surface-2: 91 46 255;
+}
+.site .ground-rust {
+  --color-bg: 163 46 22;
+  --color-surface: 163 46 22;
+  --color-surface-2: 163 46 22;
+  --color-accent: 255 217 138;
+  --color-accent-2: 255 217 138;
 }
 /* Black in both themes, for the panel inside a toy */
 .site .ground-ink {

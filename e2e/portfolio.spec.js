@@ -21,6 +21,23 @@ test("home renders every section in order, without errors", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+const GROUNDS = {
+  hero: "rgb(255, 82, 51)", approve: "rgb(0, 184, 113)", bugs: "rgb(255, 184, 0)", projects: "rgb(244, 236, 221)",
+  experience: "rgb(91, 46, 255)", about: "rgb(0, 184, 113)", skills: "rgb(11, 9, 7)", education: "rgb(244, 236, 221)",
+  certificates: "rgb(255, 138, 196)", contact: "rgb(255, 82, 51)",
+};
+for (const theme of ["dark", "light"]) {
+  test(`every section stands on its colour (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("nara-theme", t), theme);
+    await page.goto("/");
+    const expected = { ...GROUNDS, ...(theme === "light" ? { skills: "rgb(255, 253, 248)" } : {}) };
+    for (const [id, colour] of Object.entries(expected)) {
+      await expect(page.locator(`#${id}`), id).toHaveCSS("background-color", colour);
+    }
+    await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(255, 82, 51)");
+  });
+}
+
 test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 360, 390, 768, 1024, 1440]) {

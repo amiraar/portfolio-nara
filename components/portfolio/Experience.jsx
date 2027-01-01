@@ -13,7 +13,7 @@ export default function Experience() {
 
   return (
     <>
-      <Section id="experience" ground="night" title="Experience">
+      <Section id="experience" ground="violet" title="Experience">
         {(items ?? []).map((exp, i) => (
           <ExperienceItem
             key={`${exp.company}-${exp.role}-${i}`}

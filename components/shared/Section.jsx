@@ -8,7 +8,7 @@ import Reveal from "@/components/shared/Reveal";
  *
  * @param {{
  *   id: string,
- *   ground: "night" | "cream" | "green" | "rust" | "amber",
+ *   ground: "night" | "cream" | "tomato" | "green" | "yellow" | "violet" | "pink" | "rust",
  *   title: import("react").ReactNode,
  *   className?: string,
  *   children?: import("react").ReactNode,

@@ -42,7 +42,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="ground-night overflow-x-clip pb-[clamp(56px,7vw,96px)] pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]"
+      className="ground-tomato overflow-x-clip pb-[clamp(56px,7vw,96px)] pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]"
     >
       <motion.div className="site-width" variants={HERO_CONTAINER} initial="hidden" animate="visible">
         {/* key: a new name remounts the heading, so React never patches
@@ -74,7 +74,7 @@ export default function Hero() {
               {data.tagline}
             </motion.p>
             <motion.div data-hero-item variants={HERO_ITEM} className="mt-7 flex flex-wrap gap-3">
-              <a href="#approve" onClick={startRace} className="btn bg-accent text-background hover:bg-accent-hover">
+              <a href="#approve" onClick={startRace} className="btn bg-[#0B0907] text-[#F4ECDD]">
                 Break something
               </a>
               <a href="#projects" className="btn border border-current hover:text-accent">
