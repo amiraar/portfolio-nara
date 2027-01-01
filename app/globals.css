@@ -306,23 +306,71 @@
   background: var(--ink);
   color: var(--paper);
 }
-.push:hover:enabled,
-a.push:hover {
+.push:hover {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 var(--ink);
 }
-.push:active:enabled,
-a.push:active {
+.push:active {
   transform: translate(4px, 4px);
   box-shadow: none;
 }
-.push:disabled {
+.push[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
   box-shadow: none;
+  transform: none;
 }
 .site .push:focus-visible {
   outline-color: var(--ink);
+}
+
+/* One of several choices */
+.chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 3px solid var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.site .chip:focus-visible {
+  outline-color: var(--ink);
+}
+.slider {
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: none;
+  appearance: none;
+  cursor: grab;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 10px;
+  background: var(--ink);
+}
+.slider::-moz-range-track {
+  height: 10px;
+  background: var(--ink);
+}
+.slider::-webkit-slider-thumb {
+  width: 30px;
+  height: 38px;
+  margin-top: -14px;
+  border: 4px solid var(--ink);
+  background: var(--thumb, #ff5233);
+  appearance: none;
+}
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 30px;
+  height: 38px;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--thumb, #ff5233);
 }
 
 /* One link per demo, above the panels */
@@ -415,6 +463,7 @@ a.push:active {
 /* The paper box that holds something to try */
 .demo-box {
   position: relative;
+  container-type: inline-size; /* text inside can follow the box's width (cqi) */
   padding: clamp(16px, 2.2vw, 34px);
   border: 5px solid var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
@@ -425,6 +474,89 @@ a.push:active {
   font-weight: 800;
   line-height: 0.92;
   text-wrap: balance;
+}
+
+/* The target of the tile above: below the navigation, with some air */
+.panel-side {
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
+/* One colour, eight sections */
+.hue {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--ink);
+}
+.hue[aria-pressed="true"] {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+.site .hue:focus-visible {
+  outline: 4px dashed var(--ink);
+  outline-offset: 5px;
+}
+.samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.samples li {
+  display: flex;
+  flex-direction: column;
+  min-height: 112px;
+  padding: 10px;
+  border: 3px solid var(--ink);
+  line-height: 1.3;
+  transition: transform 0.2s;
+}
+.samples .is-failing {
+  transform: rotate(-2.5deg) translateY(3px);
+}
+.samples .is-failing:nth-child(even) {
+  transform: rotate(2.5deg) translateY(-2px);
+}
+.sample-text {
+  margin-block: 4px 10px;
+  font-size: 23px;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.sample-result {
+  margin: auto -10px -10px;
+  padding: 3px 10px;
+  background: #006b42;
+  color: var(--paper);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+.is-failing .sample-result {
+  background: #a32e16;
+}
+
+/* What happened to a request, day by day */
+.claim-log {
+  height: 230px;
+  overflow: auto;
+  padding: 10px 12px;
+}
+.claim-log li {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  padding: 4px 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.claim-log b {
+  color: #ffb800;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.site .claim-log:focus-visible {
+  outline-color: var(--ink);
 }
 
 .tile-grid {
@@ -516,8 +648,18 @@ a.push:active {
   .panel-split {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
+  /* As tall as the text beside it, so that a tile's link shows the whole panel */
+  .panel-side {
+    display: grid;
+    align-self: stretch;
+    align-items: center;
+    scroll-margin-top: calc(var(--nav-height) + clamp(56px, 6vw, 90px));
+  }
   .panel-title {
     font-size: clamp(50px, 6.5vw, 134px);
+  }
+  .samples {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .tile-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -530,11 +672,11 @@ a.push:active {
   .push,
   .demo-tiles li,
   .tile,
-  .tile img {
+  .tile img,
+  .samples li {
     transition: none;
   }
-  .push:hover:enabled,
-  a.push:hover,
+  .push:hover,
   .demo-tiles li:hover,
   .tile:hover,
   .tile:nth-child(even):hover {

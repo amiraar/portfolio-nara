@@ -11,6 +11,15 @@ export async function openHome(page, { theme = "dark", content = {} } = {}) {
   await page.goto("/");
 }
 
+/** `openHome` with reduced motion, so that no demo plays by itself. */
+export async function calmHome(page, options) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openHome(page, options);
+}
+
+/** Something to try, in a project's panel or a role's folder. */
+export const demo = (page, id) => page.getByTestId(`demo-${id}`);
+
 /** The button that opens a project's dialog, in its panel or its tile. */
 export function projectOpener(card) {
   return card.getByRole("button", { name: /^(Read the case study|See the details): / }).or(card.locator("h4 button"));
@@ -55,13 +64,13 @@ export async function loadAxe(page) {
   await page.evaluate(axeSource);
 }
 
-/** WCAG 2.1 A/AA problems inside `selector`. The sample shop is left out: its faults are deliberate. */
+/** WCAG 2.1 A/AA problems inside `selector`. The made-up samples are left out: their faults are deliberate. */
 export async function axeViolations(page, selector) {
   await loadAxe(page);
   return page.evaluate(
     async ([include, tags]) => {
       const { violations } = await axe.run(
-        { include: [include], exclude: [["[data-testid=sample-shop]"]] },
+        { include: [include], exclude: [["[data-testid=sample-shop]"], ["[data-testid=colour-samples]"]] },
         { runOnly: tags }
       );
       return violations.map((v) => ({

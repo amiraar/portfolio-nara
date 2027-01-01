@@ -31,7 +31,7 @@ export default function Projects() {
   );
 }
 
-/** One tile per demo, each a link to its panel. */
+/** One tile per demo, each a link to it. */
 function DemoTiles({ projects }) {
   const tiles = projects
     .map((project, i) => ({ project, index: i, demo: demoFor(project) }))
@@ -43,7 +43,7 @@ function DemoTiles({ projects }) {
       <ul className="demo-tiles">
         {tiles.map(({ project, index, demo }) => (
           <li key={index} className={`ground-${brightGround(index)}`}>
-            <a href={`#panel-${index}`}>
+            <a href={`#try-${index}`}>
               <span className="font-semibold leading-tight">{project.name}</span>
               <strong>{demo.prompt}</strong>
             </a>

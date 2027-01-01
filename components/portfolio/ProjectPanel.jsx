@@ -4,9 +4,11 @@ import { backedFacts } from "@/lib/backedFacts";
 import { demoFor } from "@/lib/projectDemos";
 import { caseStudyOf, linkLabel, originOf } from "@/lib/projectText";
 import { brightGround } from "@/components/portfolio/brightGrounds";
+import ClaimDemo from "@/components/portfolio/demos/ClaimDemo";
+import ColourDemo from "@/components/portfolio/demos/ColourDemo";
 
 /** The component behind each demo id in lib/projectDemos.js. */
-export const DEMOS = {};
+export const DEMOS = { colour: ColourDemo, claim: ClaimDemo };
 
 /**
  * A main project at the full width of the screen: its text on one side, something to try
@@ -64,7 +66,11 @@ export default function ProjectPanel({ project, index, onOpen }) {
           ) : null}
         </div>
       </div>
-      {side ? <div data-panel-side>{side}</div> : null}
+      {side ? (
+        <div id={`try-${index}`} data-panel-side className="panel-side">
+          {side}
+        </div>
+      ) : null}
     </article>
   );
 }

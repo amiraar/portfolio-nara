@@ -1,0 +1,67 @@
+import { it, expect } from "vitest";
+import { checkSamples } from "../lib/demos/colour.js";
+import { newClaim, setDay, decide, claimView } from "../lib/demos/claim.js";
+
+// ─── One shared colour ───────────────────────────────────────────────────────
+
+const ratios = (hue, l) => checkSamples(hue, l).map((s) => s.ratio).join(" ");
+
+it("calculates the contrast of each sample", () => {
+  expect(ratios(155, 0.56)).toBe("1.6 1.2 1.4 1.2 1.2 1.6 1.2 1.4");
+  expect(ratios(155, 0.18)).toBe("9.3 7.3 8.1 7.0 7.1 9.4 6.8 8.0");
+  expect(checkSamples(155, 0.25).filter((s) => !s.passes).map((s) => s.name)).toEqual(["Notes"]);
+});
+
+// ─── A request over twenty days ──────────────────────────────────────────────
+
+const at = (claim, day) => claimView(setDay(claim, day));
+
+it("reminds, then marks a forgotten request overdue", () => {
+  expect(at(newClaim("ask"), 7).status).toBe("Submitted");
+  const late = at(newClaim("ask"), 8);
+  expect(late.status).toBe("Overdue");
+  expect(late.log.map(([d]) => d)).toEqual([0, 3, 6, 8, 8]);
+  expect(late.can).toEqual({ approve: false, reject: false, receipt: false });
+});
+
+it("chases a missing receipt after an approval", () => {
+  const ok = decide(setDay(newClaim("ask"), 2), "approve");
+  expect(claimView(ok)).toMatchObject({
+    status: "Approved",
+    log: [[0, "Submitted, before the event"], [2, "Approved, funds released"]],
+  });
+  expect(at(ok, 16).status).toBe("Overdue");
+  const paid = decide(setDay(ok, 12), "receipt");
+  expect(at(paid, 20)).toMatchObject({
+    status: "Completed",
+    log: [
+      [0, expect.any(String)],
+      [2, expect.any(String)],
+      [8, "The event takes place"],
+      [11, "Reminder: the receipt is missing"],
+      [12, "Receipt added"],
+    ],
+  });
+});
+
+it("pays back a request made after the event", () => {
+  const paid = decide(setDay(newClaim("pay"), 1), "approve");
+  expect(claimView(paid)).toMatchObject({
+    status: "Completed",
+    log: [[0, "Submitted, with the receipt"], [1, "Approved, paid back"]],
+  });
+  expect(at(newClaim("pay"), 14).status).toBe("Overdue");
+});
+
+it("going back in time undoes later decisions", () => {
+  const rejected = decide(setDay(newClaim("ask"), 5), "reject");
+  expect(at(rejected, 20).log.at(-1)).toEqual([5, "Rejected"]);
+  expect(at(rejected, 4).status).toBe("Submitted");
+});
+
+it("ignores a decision that isn't possible", () => {
+  const late = setDay(newClaim("ask"), 9);
+  expect(decide(late, "approve")).toBe(late);
+  const early = decide(setDay(newClaim("ask"), 2), "approve");
+  expect(decide(early, "receipt")).toBe(early);
+});
