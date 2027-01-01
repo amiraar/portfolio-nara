@@ -19,13 +19,13 @@ test("a slip is stamped by the limit, and a second click removes the stamp", asy
   await expect(hero).toContainText("Workshop room: stamp removed.");
 });
 
-test("each request is read once, and both copies carry the stamp", async ({ page }) => {
+test("each request is read once, and every copy carries the stamp", async ({ page }) => {
   await openHome(page);
   await expect(lane(page).getByRole("button")).toHaveCount(8);
-  await expect(lane(page).locator("[data-slip='1042']")).toHaveCount(2);
+  await expect(lane(page).locator("[data-slip='1042']")).toHaveCount(3);
   await pause(page);
   await slip(page, "Workshop room").click();
-  await expect(lane(page).locator("[data-slip='1042']").filter({ hasText: "Approved" })).toHaveCount(2);
+  await expect(lane(page).locator("[data-slip='1042']").filter({ hasText: "Approved" })).toHaveCount(3);
 });
 
 test("the row moves until it is paused", async ({ page }) => {
@@ -79,4 +79,41 @@ test("a focused slip is not under the portrait", async ({ page, isMobile }) => {
     const box = await button.boundingBox();
     expect(box.x + box.width).toBeLessThanOrEqual((await portrait.boundingBox()).x);
   }
+});
+
+test("the row still fills a wide screen at the end of its loop", async ({ page }) => {
+  await page.setViewportSize({ width: 3440, height: 1200 });
+  await openHome(page);
+  const right = await lane(page).locator(".slip-track").evaluate((el) => {
+    const [loop] = el.getAnimations();
+    loop.pause();
+    loop.currentTime = loop.effect.getComputedTiming().duration - 1;
+    return el.getBoundingClientRect().right;
+  });
+  expect(right).toBeGreaterThanOrEqual(3440);
+});
+
+test("a focused slip is not under the navigation", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole("button", { name: "Pause the slips" }).focus();
+  await lane(page).evaluate((el) => {
+    const top = el.querySelector("button").getBoundingClientRect().top;
+    window.scrollBy({ top: top - 20, behavior: "instant" });
+  });
+  await page.keyboard.press("Shift+Tab");
+  const focused = lane(page).locator(":focus");
+  await expect(focused).toHaveCount(1);
+  const nav = await page.locator("nav").first().boundingBox();
+  await expect.poll(async () => (await focused.boundingBox()).y).toBeGreaterThanOrEqual(nav.y + nav.height);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the slips stand still and give no instructions", async ({ page }) => {
+    await page.goto("/");
+    await expect(lane(page).locator(".slip-track")).toHaveCSS("animation-name", "none");
+    await expect(page.getByText("Click a made-up request")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Pause the slips" })).toBeHidden();
+  });
 });

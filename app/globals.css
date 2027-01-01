@@ -211,10 +211,11 @@
   margin-block: -0.15em;
 }
 
-/* The requests in the hero: two equal copies side by side, moved by one copy, endlessly */
+/* The requests in the hero: three equal copies side by side, moved by one copy, endlessly.
+   Two copies always remain to fill the screen, which is enough up to 4448px. The divisor is the number of copies in SlipLane.jsx */
 @keyframes slip-track {
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% / 3));
   }
 }
 .slip-lane {

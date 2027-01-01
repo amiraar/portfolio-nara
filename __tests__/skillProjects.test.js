@@ -16,6 +16,8 @@ it("knows the two names that differ", () => {
 it("survives missing tags and projects", () => {
   expect(projectsFor("Go", [{ name: "A" }, { name: "B", tags: null }])).toEqual([]);
   expect(projectsFor("Go", undefined)).toEqual([]);
+  expect(projectsFor("Go", [null, { name: "A", tags: "Go" }, { name: "B", tags: [null, "Go"] }])).toEqual([{ name: "B", tags: [null, "Go"] }]);
+  expect(projectsFor(null, [{ name: "A", tags: ["Go"] }])).toEqual([]);
 });
 it("finds a project for 26 of the 42 default skills", () => {
   const skills = Object.values(PORTFOLIO_DEFAULTS.skills.skills).flat();

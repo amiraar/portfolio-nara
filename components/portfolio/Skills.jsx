@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
@@ -82,9 +82,17 @@ export default function Skills() {
   );
 }
 
-/** The answer stands right under the group, so it's on screen on a phone, where the project slips are far below. */
+/**
+ * The answer stands right under the group, because on a phone the project slips are far below.
+ * If it's still below the screen's edge, it's scrolled into view.
+ */
 function SkillGroup({ category, skills, projects, chosen, used, onChoose }) {
   const answer = skills.includes(chosen) && used.length ? `${chosen}: ${used.map((p) => p.name).join(", ")}` : "";
+  const answerRef = useRef(null);
+
+  useEffect(() => {
+    if (answer) answerRef.current.scrollIntoView({ block: "nearest" });
+  }, [answer]);
 
   return (
     <div className="grid gap-x-6 gap-y-2 border-t border-border py-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
@@ -111,7 +119,7 @@ function SkillGroup({ category, skills, projects, chosen, used, onChoose }) {
             </li>
           ))}
         </ul>
-        <p aria-live="polite" className={clsx(answer && "mt-3 font-medium leading-snug")}>
+        <p ref={answerRef} aria-live="polite" className={clsx("scroll-mb-6", answer && "mt-3 font-medium leading-snug")}>
           {answer}
         </p>
       </dd>

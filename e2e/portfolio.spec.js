@@ -41,7 +41,7 @@ for (const theme of ["dark", "light"]) {
 test("the headings say what each section shows", async ({ page }) => {
   await page.goto("/");
   for (const [id, title] of [
-    ["experience", "Five roles, newest on top"],
+    ["experience", "Five roles so far"],
     ["about", "Who checks the slips"],
     ["skills", "Pick a tool. See where I used it."],
     ["education", "Informatics, GPA 3.82"],
@@ -472,4 +472,13 @@ test("chat form needs consent and shows server errors", async ({ page }) => {
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByText("Service unavailable")).toBeVisible();
+});
+
+test("the projects for a skill are on screen after choosing it at the bottom of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const skill = page.locator("#skills dl button").first();
+  await skill.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 10, behavior: "instant" }));
+  await skill.dispatchEvent("click");
+  await expect(page.locator("#skills dd p").first()).toBeInViewport({ ratio: 1 });
 });

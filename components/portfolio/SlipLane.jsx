@@ -8,8 +8,8 @@ const TURNS = ["-2.5deg", "1.5deg", "-0.8deg"];
 
 /**
  * A row of made-up requests that moves behind the name. Clicking one stamps it.
- * The requests are in the row twice, so that it can loop; only the first copy
- * can be focused and is read by screen readers.
+ * The requests are in the row three times, so that it can loop on wide screens;
+ * only the first copy can be focused and is read by screen readers.
  */
 export default function SlipLane() {
   const laneRef = useRef(null);
@@ -63,14 +63,14 @@ export default function SlipLane() {
               <SlipContent slip={slip} stamped={stamped[slip.id]} />
             </button>
           ))}
-          {SLIPS.map((slip, i) => (
+          {[...SLIPS, ...SLIPS].map((slip, i) => (
             <div
-              key={slip.id}
+              key={`copy-${i}`}
               aria-hidden="true"
               data-slip={slip.id}
               onClick={() => toggleStamp(slip)}
               className={SLIP_CLASS}
-              style={{ rotate: TURNS[i % 3] }}
+              style={{ rotate: TURNS[(i % SLIPS.length) % 3] }}
             >
               <SlipContent slip={slip} stamped={stamped[slip.id]} />
             </div>
@@ -78,7 +78,7 @@ export default function SlipLane() {
         </div>
       </div>
 
-      <div className="site-width flex flex-wrap items-center gap-x-5 font-mono text-sm">
+      <div data-slip-controls className="site-width flex flex-wrap items-center gap-x-5 font-mono text-sm">
         <div aria-live="polite">{message}</div>
         <button
           type="button"
@@ -93,7 +93,7 @@ export default function SlipLane() {
 }
 
 const SLIP_CLASS =
-  "relative ml-[22px] flex h-[196px] w-[256px] flex-none scroll-ml-6 cursor-pointer flex-col bg-[#FFFDF8] px-[18px] py-3.5 text-left text-[#0B0907] shadow-[5px_6px_0_rgb(11_9_7/0.22)] hover:bg-white";
+  "relative ml-[22px] flex h-[196px] w-[256px] flex-none scroll-ml-6 scroll-mt-[calc(var(--nav-height)+16px)] cursor-pointer flex-col bg-[#FFFDF8] px-[18px] py-3.5 text-left text-[#0B0907] shadow-[5px_6px_0_rgb(11_9_7/0.22)] hover:bg-white";
 
 function SlipContent({ slip, stamped }) {
   const approved = decide(slip.amount) === "approved";

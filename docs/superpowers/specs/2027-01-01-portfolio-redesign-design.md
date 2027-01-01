@@ -49,7 +49,7 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 | 2 | Try to approve this twice (`approve`) | green, rust when a decision is lost | same | Toy 1 |
 | 3 | Find the bugs before my scanner does (`bugs`) | yellow | same | Toy 2 |
 | 4 | The real work, with evidence (`projects`) | cream | same | 4 featured projects, then the other 12 |
-| 5 | Five roles, newest on top (`experience`) | violet | same | 5 roles |
+| 5 | Five roles so far (`experience`) | violet | same | 5 roles |
 | 6 | Who checks the slips (`about`) | green | same | Text, facts, outdoor photo |
 | 7 | Pick a tool. See where I used it. (`skills`) | night | paper | Skills linked to projects, languages, stats |
 | 8 | Informatics, GPA 3.82 (`education`) | cream | same | Degree and graduation photos |
