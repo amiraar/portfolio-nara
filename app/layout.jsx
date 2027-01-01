@@ -62,7 +62,7 @@ export default async function RootLayout({ children }) {
             The slips in the hero are then only a picture, and whatever can only be
             used with JavaScript (data-needs-js) is left out. */}
         <noscript>
-          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}.slip-track,.tape-track{animation:none!important}[data-slip-controls],[data-needs-js]{display:none!important}"}</style>
+          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}.slip-track,.tape-track{animation:none!important}[data-slip-controls],[data-needs-js]{display:none!important}#main>section{content-visibility:visible!important}"}</style>
         </noscript>
       </head>
       <body className="bg-background text-text-primary font-sans antialiased">

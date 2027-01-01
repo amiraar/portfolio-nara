@@ -20,8 +20,11 @@ import Contact from "@/components/portfolio/Contact";
 import Tape from "@/components/portfolio/Tape";
 import Footer from "@/components/portfolio/Footer";
 import ChatWidget from "@/components/chat/ChatWidget";
+import { useIdleLayout } from "@/components/portfolio/useIdleLayout";
 
 export default function HomePage() {
+  useIdleLayout();
+
   return (
     // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">

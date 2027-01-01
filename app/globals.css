@@ -283,6 +283,70 @@
   }
 }
 
+/* While the page loads, the browser skips the layout of sections far below the screen. Soon
+   after, useIdleLayout.js marks each one data-laid-out, which ends this. Until then these are
+   their heights, without padding, as measured with the default content. Nothing is skipped when
+   the address names a place on the page (:target): the browser has to land on it. */
+#main:not(:has(:target)) > section:not(#hero, [data-laid-out]) {
+  content-visibility: auto;
+}
+#approve {
+  contain-intrinsic-height: auto 1700px;
+}
+#bugs {
+  contain-intrinsic-height: auto 1680px;
+}
+#projects {
+  contain-intrinsic-height: auto 10150px;
+}
+#experience {
+  contain-intrinsic-height: auto 2700px;
+}
+#about {
+  contain-intrinsic-height: auto 2460px;
+}
+#skills {
+  contain-intrinsic-height: auto 3600px;
+}
+#education {
+  contain-intrinsic-height: auto 2020px;
+}
+#certificates {
+  contain-intrinsic-height: auto 3360px;
+}
+#contact {
+  contain-intrinsic-height: auto 780px;
+}
+@media (min-width: 1001px) {
+  #approve {
+    contain-intrinsic-height: auto 1470px;
+  }
+  #bugs {
+    contain-intrinsic-height: auto 1310px;
+  }
+  #projects {
+    contain-intrinsic-height: auto 5750px;
+  }
+  #experience {
+    contain-intrinsic-height: auto 2330px;
+  }
+  #about {
+    contain-intrinsic-height: auto 1370px;
+  }
+  #skills {
+    contain-intrinsic-height: auto 1940px;
+  }
+  #education {
+    contain-intrinsic-height: auto 1810px;
+  }
+  #certificates {
+    contain-intrinsic-height: auto 2360px;
+  }
+  #contact {
+    contain-intrinsic-height: auto 620px;
+  }
+}
+
 /* ── Projects, Experience, Certificates ──────────────────────
    Solid colours, thick black lines, and hard shadows. */
 

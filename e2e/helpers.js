@@ -8,7 +8,10 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 export async function openHome(page, { theme = "dark", content = {} } = {}) {
   await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content } }));
   await page.addInitScript((t) => localStorage.setItem("nara-theme", t), theme);
+  // The page asks for its content once React runs. Before that, a click does nothing.
+  const live = page.waitForResponse("**/api/portfolio");
   await page.goto("/");
+  await live;
 }
 
 /** `openHome` with reduced motion, so that no demo plays by itself. */

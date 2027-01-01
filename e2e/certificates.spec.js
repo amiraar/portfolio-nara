@@ -124,6 +124,7 @@ test("a finger scrolls on a certificate and drags only the magnifier", async ({ 
   await expect(lensOf(page)).toHaveCSS("touch-action", "none");
   const sheet = deskOf(page).getByRole("button", { name: /^START Bootcamp/ });
   await expect(sheet).toHaveCSS("touch-action", "auto");
+  await expect(sheet).toHaveAttribute("style", /left: 27%/); // the desk has been measured
   const before = await sheet.evaluate((el) => el.style.cssText);
   await sheet.dispatchEvent("pointerdown", { pointerType: "touch", button: 0, clientX: 50, clientY: 50 });
   await sheet.dispatchEvent("pointermove", { pointerType: "touch", clientX: 120, clientY: 90 });

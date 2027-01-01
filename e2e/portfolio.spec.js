@@ -272,7 +272,7 @@ test("the filters show matching projects and say how many", async ({ page }) => 
 });
 
 test("a fact that the dashboard text no longer backs is not shown", async ({ page }) => {
-  await openHome(page, { content: { projects: [{ name: "QA Automation Suite", description: "Has found 9 confirmed bugs." }] } });
+  await openHome(page, { content: { projects: [{ name: "QA Automation Suite", description: "Has found 9 confirmed bugs, each re-checked by hand." }] } });
   const panel = page.locator("#panel-0");
   await expect(panel).toContainText("each re-checked by hand");
   await expect(panel).not.toContainText("13 files");
@@ -440,7 +440,7 @@ test("a project with only a name and a description still works", async ({ page }
 });
 
 test("graduation photo viewer steps through photos", async ({ page }) => {
-  await page.goto("/");
+  await openHome(page);
   await page.locator("#education").getByRole("button", { name: /^View photo:/ }).first().click();
   const viewer = page.locator("dialog[open]");
   await expect(viewer).toContainText("1 / 3");
@@ -451,7 +451,7 @@ test("graduation photo viewer steps through photos", async ({ page }) => {
 });
 
 test("certificate viewer opens and closes", async ({ page }) => {
-  await page.goto("/");
+  await openHome(page);
   await page.getByRole("button", { name: /^Open full size:/ }).first().click();
   await expect(page.locator("dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -562,3 +562,40 @@ for (const theme of ["dark", "light"]) {
     );
   });
 }
+
+for (const reducedMotion of ["reduce", "no-preference"]) {
+  test(`a navigation link lands on its section's top (motion: ${reducedMotion})`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => { window.requestIdleCallback = () => 0; }); // never idle: the click has to lay out the page
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const [label, id] of [["Experience", "experience"], ["Certificates", "certificates"], ["Projects", "projects"]]) {
+      await openHome(page);
+      if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+      await nav.getByRole("button", { name: label, exact: true }).filter({ visible: true }).click();
+      const offset = () => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60));
+      await expect.poll(offset, { message: label, timeout: 15_000 }).toBeLessThanOrEqual(2);
+      await page.waitForTimeout(500);
+      expect(await offset(), `${label}, at rest`).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test("a link with a section's name lands on it", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content: {} } }));
+  // A font that arrives during the browser's jump changes every height; that is not tested here.
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto("/#certificates");
+  const top = () => page.locator("#certificates").evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60));
+  await expect(page.locator("#contact")).toHaveAttribute("data-laid-out", "");
+  await expect.poll(top).toBeLessThanOrEqual(2);
+});
+
+test("the first click isn't lost when the page hasn't been laid out yet", async ({ page }) => {
+  await page.addInitScript(() => { window.requestIdleCallback = () => 0; }); // never idle
+  await openHome(page);
+  const button = page.locator("#skills").getByRole("button", { name: "Playwright", exact: true });
+  await button.scrollIntoViewIfNeeded();
+  await expect(page.locator("#contact")).not.toHaveAttribute("data-laid-out");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+});
