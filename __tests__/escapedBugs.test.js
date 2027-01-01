@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { ESCAPED, PLACES, escapeReducer, inHunt, initialEscape, isLoose, readCaught } from "../lib/escapedBugs.js";
+import { ESCAPED, PLACES, allCaught, escapeReducer, inHunt, initialEscape, isLoose, readCaught } from "../lib/escapedBugs.js";
 
 const all = PLACES.reduce((s, place) => escapeReducer(s, { type: "place", place, here: true }), initialEscape());
 const run = (state, ...events) => events.reduce(escapeReducer, state);
@@ -61,4 +61,10 @@ it.each([
   ['["limit","nonsense","limit",3]', ["limit"]],
 ])("reads %s from storage", (text, ids) => {
   expect(readCaught(text)).toEqual(ids);
+});
+
+// The server's HTML is written before any place has reported itself.
+it("counts all five until the page has said which places it has", () => {
+  expect(inHunt(initialEscape())).toHaveLength(5);
+  expect(allCaught(initialEscape())).toBe(false);
 });

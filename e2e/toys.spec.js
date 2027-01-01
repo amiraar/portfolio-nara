@@ -111,7 +111,7 @@ test.describe("bug hunt", () => {
   });
 
   test("a repeated message is announced again", async ({ page }) => {
-    const say = page.locator("#bugs [aria-live]");
+    const say = page.locator("#bugs [aria-live]").first();
     await page.getByRole("button", { name: "Notebook, Rp 25,000", exact: true }).click();
     await expect(say).toHaveText("That part is fine.");
     // Screen readers speak when the content changes, so the second message must be a new node.

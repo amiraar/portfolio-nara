@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { PEOPLE, SKILLS, peopleWith } from "@/lib/demos/staff";
 import { Note, Outcome, PushButton, RoleDemo } from "@/components/portfolio/demos/kit";
+import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
+import { isLoose } from "@/lib/escapedBugs";
 
 const toggled = (list, item) => (list.includes(item) ? list.filter((other) => other !== item) : [...list, item]);
 
@@ -14,7 +16,9 @@ export default function StaffDemo() {
   const [viewOnly, setViewOnly] = useState(false);
   const [message, setMessage] = useState("");
 
-  const shown = peopleWith(skills, deleted);
+  const [escape] = useEscapedBugs();
+
+  const shown = peopleWith(skills, deleted, isLoose(escape, "filter"));
   // Someone who is filtered out must not be deleted unseen.
   const chosen = shown.filter(({ name }) => ticked.includes(name)).map(({ name }) => name);
   const found = `${shown.length} of ${PEOPLE.length} people ${skills.length ? `know ${skills.join(" and ")}` : "shown"}`;

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { clsx } from "clsx";
+import ReportBug from "@/components/portfolio/ReportBug";
 
 /**
  * The paper box around a project's demo, with its result as the heading.
@@ -23,6 +24,7 @@ export function DemoBox({ id, title, onUse, children }) {
         {title}
       </h4>
       {children}
+      <ReportBug place={id} />
     </div>
   );
 }
@@ -33,6 +35,7 @@ export function RoleDemo({ id, title, children }) {
     <div data-testid={`demo-${id}`} data-needs-js className="role-demo">
       <h4 className="role-demo-title">{title}</h4>
       {children}
+      <ReportBug place={id} />
     </div>
   );
 }

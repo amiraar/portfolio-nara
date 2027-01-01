@@ -20,6 +20,30 @@ export async function calmHome(page, options) {
   await openHome(page, options);
 }
 
+/** Loads the home page again, and waits until it can be used. Needs `openHome` before it. */
+export async function reloadHome(page) {
+  const live = page.waitForResponse("**/api/portfolio");
+  await page.reload();
+  await live;
+}
+
+/** Starts or continues the hunt for the escaped bugs, and opens every folder. */
+export async function hunt(page) {
+  await page.getByRole("button", { name: /^(Find the other|Keep looking|Release them again)/ }).first().click();
+  await expect(page.getByRole("button", { name: "Stop looking" })).toBeVisible();
+  const folders = page.getByRole("button", { name: "Open all folders" });
+  if (await folders.isVisible()) await folders.click();
+}
+
+/** The button to report a made-up object, and later what came of it. */
+export const report = (page, place) => page.getByTestId(`report-${place}`);
+
+/** Reports the object that has a bug. */
+export async function catchBug(page, place) {
+  await report(page, place).getByRole("button", { name: "Report a bug" }).click();
+  await expect(report(page, place)).toContainText("Caught");
+}
+
 /** Something to try, in a project's panel or a role's folder. */
 export const demo = (page, id) => page.getByTestId(`demo-${id}`);
 
