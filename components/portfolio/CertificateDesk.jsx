@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { CERTIFICATE_GROUPS, CERTIFICATES } from "@/lib/certificates";
 import { answered, fitLens, hit, piles, pointOn, QUESTIONS, scattered, SHEETS } from "@/lib/desk";
@@ -29,6 +29,7 @@ const sheetStyle = ({ x, y, turn, z }) => ({
 export default function CertificateDesk({ onOpen }) {
   const deskRef = useRef(null);
   const lensRef = useRef(null);
+  const wasSlim = useRef(false);
   const [size, setSize] = useState(null); // px, known in the browser only
   const [places, setPlaces] = useState(() => scattered(false));
   const [lens, setLens] = useState(() => startLens(false));
@@ -47,16 +48,22 @@ export default function CertificateDesk({ onOpen }) {
     if (!pile) setLens(startLens(isSlim));
   }
 
+  /** Measures the desk, and lays it out again when it has become slim or wide. Returns what holds from now on. */
+  function fit() {
+    const next = measure(deskRef.current, lensRef.current);
+    setSize(next);
+    if (next.slim === wasSlim.current) return { ...next, places };
+    wasSlim.current = next.slim;
+    setGlide(false);
+    layOut(next.slim);
+    return { ...next, places: scattered(next.slim) };
+  }
+
+  const handleResize = useEffectEvent(() => {
+    fit();
+  });
   useEffect(() => {
-    let wasSlim = false;
-    const observer = new ResizeObserver(() => {
-      const next = measure(deskRef.current, lensRef.current);
-      setSize(next);
-      if (next.slim === wasSlim) return;
-      wasSlim = next.slim;
-      setGlide(false);
-      layOut(next.slim);
-    });
+    const observer = new ResizeObserver(() => handleResize());
     observer.observe(deskRef.current);
     return () => observer.disconnect();
   }, []);
@@ -80,13 +87,14 @@ export default function CertificateDesk({ onOpen }) {
 
   /** Puts the magnifier on a spot of a sheet. Near the desk's edge the sheet gives way, so that all of the glass is on the desk. */
   function look(index, u = 0.5, v = 0.5) {
-    const { desk, cards, radius } = measure(deskRef.current, lensRef.current);
-    const place = places[index];
+    // Measured here too: a click can come before the observer's first call.
+    const { desk, cards, radius, places: now } = fit();
+    const place = now[index];
     const spot = pointOn(place, u, v, desk, cards[index]);
     const centre = fitLens(spot, radius, desk);
     setNote(null);
     setGlide(true);
-    setPlaces(onTop(places, index, { x: place.x + centre.x - spot.x, y: place.y + centre.y - spot.y }));
+    setPlaces(onTop(now, index, { x: place.x + centre.x - spot.x, y: place.y + centre.y - spot.y }));
     setLens(centre);
     return centre;
   }
@@ -102,7 +110,7 @@ export default function CertificateDesk({ onOpen }) {
 
   return (
     <>
-      <div className="site-wide">
+      <div data-needs-js className="site-wide">
         <ul data-testid="questions" className="questions">
           {QUESTIONS.map(({ question, answer: text, sheet, areas: [[left, top, right, bottom]] }, i) => {
             const done = found.includes(i);
@@ -131,7 +139,7 @@ export default function CertificateDesk({ onOpen }) {
         </ul>
       </div>
 
-      <div ref={deskRef} data-testid="desk" role="group" aria-label="Certificates on a desk" className={clsx("desk ground-violet", glide && "desk-glide")}>
+      <div ref={deskRef} data-testid="desk" data-needs-js role="group" aria-label="Certificates on a desk" className={clsx("desk ground-violet", glide && "desk-glide")}>
         {SHEETS.map((sheet, i) => (
           <Movable
             key={sheet.page.src}
@@ -171,7 +179,7 @@ export default function CertificateDesk({ onOpen }) {
         </Movable>
       </div>
 
-      <div className="site-wide">
+      <div data-needs-js className="site-wide">
         <div className="desk-tools">
           <p data-testid="desk-status" aria-live="polite" className="subhead text-2xl">
             {status}
@@ -280,7 +288,7 @@ function CertificateEntry({ cert, onOpen, onMagnify }) {
       <h3 className="subhead mt-1 text-[27px]">{cert.title}</h3>
       <p className="mt-1">{cert.issuer}</p>
       {cert.summary ? <p className="mt-2">{cert.summary}</p> : null}
-      <div className="mt-1 flex flex-wrap gap-x-5">
+      <div data-needs-js className="mt-1 flex flex-wrap gap-x-5">
         <button
           type="button"
           aria-haspopup="dialog"

@@ -30,6 +30,30 @@ test("Show me finds every answer, with the whole glass on the desk", async ({ pa
   }
 });
 
+test("an answer asked for before the desk is measured isn't undone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A busy phone: the first measurement arrives late
+  await page.addInitScript(() => {
+    const Real = window.ResizeObserver;
+    window.ResizeObserver = class extends Real {
+      constructor(callback) {
+        super((...args) =>
+          setTimeout(() => {
+            callback(...args);
+            if (args[0].some(({ target }) => target.dataset.testid === "desk")) window.deskMeasured = true;
+          }, 3000)
+        );
+      }
+    };
+  });
+  await calmHome(page);
+  await question(page, /bootcamp end/).getByRole("button", { name: "Show me" }).click();
+  await expect(status(page)).toHaveText("Found it: 18 August 2025");
+  await page.waitForFunction(() => window.deskMeasured);
+  await expect(status(page)).toHaveText("Found it: 18 August 2025");
+  await expect(deskOf(page).getByRole("button", { name: /^Delegate, AIESEC/ })).toHaveAttribute("style", /left: 74%/);
+});
+
 test("the glass shows what lies under its middle, larger", async ({ page }) => {
   await calmHome(page);
   await question(page, /bootcamp end/).getByRole("button", { name: "Show me" }).click();
