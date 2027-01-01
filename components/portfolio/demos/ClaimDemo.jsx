@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LAST_DAY, claimView, decide, newClaim, setDay } from "@/lib/demos/claim";
 import { Choice, DemoBox, HowTo, Note, PushButton, Slider } from "@/components/portfolio/demos/kit";
 import { useAutoplay } from "@/components/portfolio/demos/useAutoplay";
-import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
-import { isLoose } from "@/lib/escapedBugs";
+import { useLoose } from "@/components/portfolio/useEscapedBugs";
 
 const PATHS = [
   { value: "ask", label: "Ask first" },
@@ -24,8 +23,8 @@ const STAMP_COLOUR = {
 export default function ClaimDemo() {
   const [claim, setClaim] = useState(() => newClaim("ask"));
   const logRef = useRef(null);
-  const [escape] = useEscapedBugs();
-  const { status, log, can } = claimView(claim, isLoose(escape, "reminder"));
+  const loose = useLoose("reminder");
+  const { status, log, can } = claimView(claim, loose);
   const title = `Day ${claim.day}: ${status.toLowerCase()}`;
 
   const stop = useAutoplay(logRef, () => {

@@ -3,8 +3,7 @@
 import { useRef, useState } from "react";
 import { clsx } from "clsx";
 import ReportBug from "@/components/portfolio/ReportBug";
-import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
-import { isLoose } from "@/lib/escapedBugs";
+import { useLoose } from "@/components/portfolio/useEscapedBugs";
 import { LIMIT, SLIPS, decide, rupiah, slipMessage } from "@/lib/slips";
 
 const TURNS = ["-2.5deg", "1.5deg", "-0.8deg"];
@@ -19,8 +18,7 @@ export default function SlipLane() {
   const [stamped, setStamped] = useState({});
   const [last, setLast] = useState(null); // the last slip that was clicked
   const [paused, setPaused] = useState(false);
-  const [escape] = useEscapedBugs();
-  const loose = isLoose(escape, "limit");
+  const loose = useLoose("limit");
   const message = last
     ? slipMessage(last, Boolean(stamped[last.id]), loose)
     : `Click a made-up request to stamp it. The limit is ${rupiah(LIMIT)}.`;

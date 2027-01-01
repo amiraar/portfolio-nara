@@ -1,18 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
+import { dispatch, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { allCaught, caughtIn, inHunt } from "@/lib/escapedBugs";
 import { countWord } from "@/lib/sectionTitles";
 
 /** How many of the escaped bugs are caught, in the corner across from Kaia. Only during a hunt. */
 export default function BugCounter() {
-  const [{ hunting }] = useEscapedBugs();
+  const hunting = useEscapedBugs((now) => now.hunting);
   return hunting ? <Counter /> : null;
 }
 
 function Counter() {
-  const [escape, dispatch] = useEscapedBugs();
+  const escape = useEscapedBugs();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
   const bugs = inHunt(escape);

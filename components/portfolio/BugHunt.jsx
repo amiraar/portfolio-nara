@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef } from "react";
 import Section from "@/components/shared/Section";
 import BugTest from "@/components/portfolio/BugTest";
 import SampleShop from "@/components/portfolio/SampleShop";
-import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
+import { dispatch as dispatchEscape, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { BUGS, huntReducer, initialHunt, knownBugs } from "@/lib/bugHunt";
 import { allCaught, caughtIn, inHunt } from "@/lib/escapedBugs";
 import { resultDelay } from "@/lib/resultDelay";
@@ -93,7 +93,7 @@ export default function BugHunt() {
 
 /** Starts and stops the hunt for the bugs outside this shop (lib/escapedBugs.js). */
 function GotOut() {
-  const [escape, dispatch] = useEscapedBugs();
+  const escape = useEscapedBugs();
   const total = inHunt(escape).length;
   const caught = caughtIn(escape).length;
   const number = countWord(total);
@@ -113,7 +113,7 @@ function GotOut() {
       </p>
       <button
         type="button"
-        onClick={() => dispatch({ type: running ? "stop" : "start" })}
+        onClick={() => dispatchEscape({ type: running ? "stop" : "start" })}
         className="btn mt-6 bg-[#0B0907] text-[#F4ECDD]"
       >
         {button}

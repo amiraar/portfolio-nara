@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { clsx } from "clsx";
 import BugTest from "@/components/portfolio/BugTest";
-import { useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
+import { dispatch, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { ESCAPED, PLACES } from "@/lib/escapedBugs";
 import { ESCAPED_TESTS } from "@/lib/escapedTests";
 
@@ -14,19 +14,20 @@ import { ESCAPED_TESTS } from "@/lib/escapedTests";
  * @param {{ place: string, className?: string }} props
  */
 export default function ReportBug({ place, className }) {
-  const [{ hunting, caught, fine }, dispatch] = useEscapedBugs();
   const titleRef = useRef(null);
   const reported = useRef(false);
   const bug = ESCAPED.find((escaped) => escaped.place === place);
-  const isCaught = Boolean(bug && caught.includes(bug.id));
   const takesPart = PLACES.includes(place);
+  const hunting = useEscapedBugs((now) => now.hunting);
+  const isCaught = useEscapedBugs((now) => Boolean(bug && now.caught.includes(bug.id)));
+  const isFine = useEscapedBugs((now) => now.fine.includes(place));
 
   // The hunt only counts bugs that are on the page.
   useEffect(() => {
     if (!takesPart) return undefined;
     dispatch({ type: "place", place, here: true });
     return () => dispatch({ type: "place", place, here: false });
-  }, [dispatch, place, takesPart]);
+  }, [place, takesPart]);
 
   // The button that had the focus is gone; its result takes over.
   useEffect(() => {
@@ -52,7 +53,6 @@ export default function ReportBug({ place, className }) {
     );
   }
 
-  const isFine = fine.includes(place);
   return (
     <div data-testid={`report-${place}`} className={clsx("mt-6 flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
       <button
