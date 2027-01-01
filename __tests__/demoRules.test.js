@@ -164,3 +164,26 @@ it("uses the ease of this answer for the next gap, like the app does", () => {
   expect(rate(known, 5).gap).toBe(16); // 6 × 2.6
   expect(rate(known, 3).gap).toBe(14); // 6 × 2.36
 });
+
+// ─── The wrong variants, for the hunt of the escaped bugs ────────────────────
+
+it("the loose bug reminds an approver who has already decided", () => {
+  const ok = setDay(decide(newClaim("ask"), "approve"), 7);
+  const reminders = (view) => view.log.filter(([, text]) => text === "Reminder to the approver").map(([day]) => day);
+  expect(reminders(claimView(ok))).toEqual([]);
+  expect(reminders(claimView(ok, true))).toEqual([3, 6]);
+  expect(claimView(ok, true).status).toBe("Approved");
+});
+
+it("the loose bug leaves one wrong person in the search", () => {
+  const names = (...args) => peopleWith(...args).map((p) => p.name);
+  expect(names(["Laravel"], [], true)).toEqual(["Ayu", "Bagas", "Citra", "Eka", "Hadi"]);
+  expect(names(["Figma"], [], true)).toEqual(names(["Figma"], []));
+  expect(names(["Laravel"], ["Citra"], true)).not.toContain("Citra");
+});
+
+it("the loose bug puts the mean above 100 for every score, and leaves the median", () => {
+  for (let own = 0; own <= 100; own += 1) expect(summary(own, true).mean, `${own}`).toBeGreaterThan(100);
+  expect(summary(74, true).mean.toFixed(1)).toBe("113.5");
+  expect(summary(74, true).median).toBe(summary(74).median);
+});
