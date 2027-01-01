@@ -2,14 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import { HUES, SATURATION, checkSamples } from "@/lib/demos/colour";
+import { BROKEN, FIXED, HUES, SATURATION, checkSamples } from "@/lib/demos/colour";
 import { DemoBox, HowTo, Note, PushButton, Slider } from "@/components/portfolio/demos/kit";
 import { prefersCalm, useAutoplay } from "@/components/portfolio/demos/useAutoplay";
 
 /** Lightness of the shared colour, in percent */
 const START = 20;
-const FIXED = 18;
-const BROKEN = 56;
 
 const css = (hue, lightness) => `hsl(${hue} ${SATURATION * 100}% ${lightness}%)`;
 

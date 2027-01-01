@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { PORTFOLIO_DEFAULTS } from "../lib/portfolioDefaults.js";
-import { checkSamples } from "../lib/demos/colour.js";
+import { BROKEN, FIXED, HUES, checkSamples } from "../lib/demos/colour.js";
 import { newClaim, setDay, decide, claimView } from "../lib/demos/claim.js";
 import { newRun, mark, save } from "../lib/demos/testRun.js";
 import { newCard, rate } from "../lib/demos/recall.js";
@@ -12,6 +12,14 @@ import { summary } from "../lib/demos/scores.js";
 // ─── One shared colour ───────────────────────────────────────────────────────
 
 const ratios = (hue, l) => checkSamples(hue, l).map((s) => s.ratio).join(" ");
+
+it("breaks and repairs all eight sections in every hue", () => {
+  expect(HUES).toHaveLength(4);
+  for (const { name, hue } of HUES) {
+    expect(checkSamples(hue, BROKEN / 100).filter((s) => s.passes).map((s) => s.name), `${name}, broken`).toEqual([]);
+    expect(checkSamples(hue, FIXED / 100).filter((s) => !s.passes).map((s) => s.name), `${name}, repaired`).toEqual([]);
+  }
+});
 
 it("calculates the contrast of each sample", () => {
   expect(ratios(155, 0.56)).toBe("1.6 1.2 1.4 1.2 1.2 1.6 1.2 1.4");
@@ -60,6 +68,22 @@ it("pays back a request made after the event", () => {
   expect(at(newClaim("pay"), 14).status).toBe("Overdue");
 });
 
+it("keeps a reminder in the log when someone acts on the same day", () => {
+  for (const day of [3, 6]) {
+    for (const action of ["approve", "reject"]) {
+      const { log } = claimView(decide(setDay(newClaim("ask"), day), action));
+      expect(log.filter(([d]) => d === day)[0], `${action} on day ${day}`).toEqual([day, "Reminder to the approver"]);
+      expect(log.filter(([d]) => d === day)).toHaveLength(2);
+    }
+  }
+  const approved = decide(setDay(newClaim("ask"), 2), "approve");
+  for (const [day, text] of [[11, "Reminder: the receipt is missing"], [14, "Reminder: the receipt is missing"], [16, "Still no receipt: marked overdue"]]) {
+    const view = claimView(decide(setDay(approved, day), "receipt"));
+    expect(view.log.slice(-2)).toEqual([[day, text], [day, "Receipt added"]]);
+    expect(view.status).toBe("Completed");
+  }
+});
+
 it("going back in time undoes later decisions", () => {
   const rejected = decide(setDay(newClaim("ask"), 5), "reject");
   expect(at(rejected, 20).log.at(-1)).toEqual([5, "Rejected"]);
@@ -93,8 +117,8 @@ const gaps = (...answers) => answers.reduce(rate, newCard()).past.map((p) => p.g
 
 it("schedules words with SM-2", () => {
   expect(gaps(4, 4, 4, 4)).toEqual([1, 6, 15, 38]);
-  expect(gaps(3, 3, 3, 3)).toEqual([1, 6, 13, 27]);
-  expect(gaps(5, 5, 5, 5)).toEqual([1, 6, 16, 45]);
+  expect(gaps(3, 3, 3, 3)).toEqual([1, 6, 12, 23]);
+  expect(gaps(5, 5, 5, 5)).toEqual([1, 6, 17, 49]);
   expect(gaps(4, 4, 4, 1, 4, 4, 4)).toEqual([1, 6, 15, 1, 1, 6, 12]);
 });
 
@@ -131,4 +155,12 @@ it("one score moves the mean more than the median", () => {
   expect(shown(0)).toEqual(["69.4", "72.0"]);
   expect(shown(74)).toEqual(["71.9", "72.5"]);
   expect(shown(100)).toEqual(["72.7", "72.5"]);
+});
+
+// The app works out the new ease first and uses it for the gap (deutsch-lernen, src/lib/srs.ts).
+it("uses the ease of this answer for the next gap, like the app does", () => {
+  const known = rate(rate(newCard(), 4), 4);
+  expect(known.gap).toBe(6);
+  expect(rate(known, 5).gap).toBe(16); // 6 × 2.6
+  expect(rate(known, 3).gap).toBe(14); // 6 × 2.36
 });
