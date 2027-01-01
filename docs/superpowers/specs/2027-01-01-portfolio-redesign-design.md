@@ -241,7 +241,7 @@ const day = await parcel.getByTestId("delivery-day").innerText();
 expect(new Date(`${day} 12:00 UTC`).getUTCDate()).toBe(parseInt(day));
 ```
 
-Checked on 1 January 2027 with Playwright 1.66 at 1440 and 390 pixels. The first four ran on the real page with each fault put in by hand, and without it; the date ran on a small page, because the label doesn't exist yet. All five fail with their bug and pass without it. With the four faults in, axe-core finds no WCAG 2.1 A or AA problem on the page.
+Checked on 1 January 2027 with Playwright 1.66 at 1440 and 390 pixels. The first four ran on the real page with each fault put in by hand, and without it; the date ran on a small page, because the label didn't exist yet. The e2e spec now runs all five on the page itself. All five fail with their bug and pass without it. With the four faults in, axe-core finds no WCAG 2.1 A or AA problem on the page.
 
 As with the shop, an e2e spec runs the same five tests in both directions, and a unit test fails if the text shown differs from the code that runs.
 
