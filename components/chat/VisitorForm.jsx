@@ -27,7 +27,7 @@ export default function VisitorForm({ onSubmit }) {
 
   function validateName(val) {
     if (!val.trim()) return "Please enter your name.";
-    if (val.trim().length < 2) return "Nama terlalu pendek.";
+    if (val.trim().length < 2) return "Please enter at least 2 characters.";
     return "";
   }
 

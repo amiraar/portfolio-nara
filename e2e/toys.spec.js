@@ -203,12 +203,12 @@ test.describe("starting from the hero", () => {
   test("shows the dated test results with their source", async ({ page }) => {
     await openHome(page);
     const hero = page.locator("#hero");
-    for (const text of ["193 passed, 1 skipped", "60 passed", "0 vulnerabilities", "No leaks found", "23 Dec 2026"]) {
+    for (const text of ["234 passed, 1 skipped", "227 passed, 1 skipped", "0 vulnerabilities", "No leaks found", "1 Jan 2027"]) {
       await expect(hero).toContainText(text);
     }
     await expect(hero.getByRole("link", { name: "See the run on GitHub" })).toHaveAttribute(
       "href",
-      "https://github.com/amiraar/portfolio-nara/actions/runs/51315928760"
+      "https://github.com/amiraar/portfolio-nara/actions/runs/53079863849"
     );
   });
 });
