@@ -545,3 +545,20 @@ test("a tile's picture never pushes its text out of sight", async ({ page }) => 
   await tile.locator("img").scrollIntoViewIfNeeded();
   expect(await tile.evaluate((el) => ((el.scrollLeft = 50), el.scrollLeft))).toBe(0);
 });
+
+for (const theme of ["dark", "light"]) {
+  test(`each navigation link carries its section's colour (${theme})`, async ({ page, isMobile }) => {
+    await openHome(page, { theme });
+    if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const [label, id] of [["Play", "approve"], ["Experience", "experience"], ["About", "about"], ["Skills", "skills"], ["Education", "education"], ["Certificates", "certificates"]]) {
+      const link = nav.getByRole("button", { name: label, exact: true }).filter({ visible: true });
+      const ground = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(link.locator("[data-swatch]"), label).toHaveCSS("background-color", ground);
+    }
+    await expect(nav.getByRole("button", { name: "Projects", exact: true }).filter({ visible: true }).locator("[data-swatch]")).toHaveCSS(
+      "background-image",
+      /linear-gradient/
+    );
+  });
+}
