@@ -68,3 +68,15 @@ test("with reduced motion nothing moves and the row can be scrolled", async ({ p
   await expect(lane(page)).toHaveCSS("overflow-x", "auto");
   await expect(page.getByRole("button", { name: "Pause the slips" })).toBeHidden();
 });
+
+test("a focused slip is not under the portrait", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the portrait stands below the text there");
+  await openHome(page);
+  const portrait = page.locator("#hero").getByRole("img", { name: /at graduation/ });
+  await page.keyboard.press("Tab"); // the page now counts focus as keyboard focus
+  for (const button of await lane(page).getByRole("button").all()) {
+    await button.focus();
+    const box = await button.boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual((await portrait.boundingBox()).x);
+  }
+});

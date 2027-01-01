@@ -75,20 +75,25 @@ test("no horizontal scroll from 320px to 1440px", async ({ page }) => {
   }
 });
 
-test("the portrait in About stands on the edge of the section", async ({ page }) => {
+test("the portrait stands on the lower edge of the hero", async ({ page }) => {
   await page.goto("/");
-  const portrait = page
-    .locator("#about")
-    .getByRole("img", { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true });
-  await portrait.scrollIntoViewIfNeeded();
-  await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
-  await expect
-    .poll(() =>
-      portrait.evaluate((el) =>
-        Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom)
+  const name = { name: "Mohammad Amirul Kurniawan Putranto at graduation", exact: true };
+  const portrait = page.locator("#hero").getByRole("img", name);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() =>
+        portrait.evaluate((el) =>
+          Math.abs(
+            el.getBoundingClientRect().bottom - el.closest("[data-testid=hero-stage]").getBoundingClientRect().bottom
+          )
+        )
       )
-    )
-    .toBeLessThan(2);
+      .toBeLessThan(2);
+  }
+  await expect(page.locator("#about").getByRole("img", name)).toHaveCount(0);
 });
 
 test("a very long name does not cause horizontal scroll at 320px", async ({ page }) => {
@@ -307,7 +312,7 @@ test("the current link follows when scrolling back up", async ({ page, isMobile 
   await expect(current).toHaveText("Projects");
 });
 
-test("the portrait stays on the edge without facts, and long words are not cut off", async ({ page }) => {
+test("long words are not cut off", async ({ page }) => {
   const long = "Internationalizationspecialist";
   await page.route("**/api/portfolio", (route) =>
     route.fulfill({
@@ -323,13 +328,6 @@ test("the portrait stays on the edge without facts, and long words are not cut o
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("#contact h2")).toContainText("wanted");
-  await page.locator("#about").scrollIntoViewIfNeeded(); // the entrance shifts it by 20px until it has played
-  const gap = () =>
-    page
-      .locator('#about img[alt$="at graduation"]')
-      .evaluate((el) => Math.abs(el.getBoundingClientRect().bottom - el.closest("section").getBoundingClientRect().bottom));
-  await expect.poll(gap).toBeLessThan(2);
-
   await page.setViewportSize({ width: 320, height: 700 });
   const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
     els
