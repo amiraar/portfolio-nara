@@ -24,10 +24,15 @@ test("home renders every section in order, without errors", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+// Pale grounds with a heading from the same family. Only the hero and Contact are strong.
 const GROUNDS = {
-  hero: "rgb(255, 82, 51)", approve: "rgb(0, 184, 113)", bugs: "rgb(255, 184, 0)", projects: "rgb(244, 236, 221)",
-  experience: "rgb(91, 46, 255)", about: "rgb(0, 184, 113)", skills: "rgb(11, 9, 7)", education: "rgb(244, 236, 221)",
-  certificates: "rgb(255, 138, 196)", contact: "rgb(255, 82, 51)",
+  hero: "rgb(255, 122, 82)", approve: "rgb(205, 239, 221)", bugs: "rgb(255, 235, 176)", projects: "rgb(244, 236, 221)",
+  experience: "rgb(221, 211, 255)", about: "rgb(244, 236, 221)", skills: "rgb(11, 9, 7)", education: "rgb(244, 236, 221)",
+  certificates: "rgb(255, 217, 236)", contact: "rgb(255, 122, 82)",
+};
+const TITLES = {
+  approve: "rgb(11, 92, 61)", bugs: "rgb(122, 75, 0)", projects: "rgb(163, 46, 22)", experience: "rgb(74, 34, 217)",
+  about: "rgb(163, 46, 22)", education: "rgb(163, 46, 22)", certificates: "rgb(156, 31, 99)", contact: "rgb(11, 9, 7)",
 };
 for (const theme of ["dark", "light"]) {
   test(`every section stands on its colour (${theme})`, async ({ page }) => {
@@ -37,7 +42,10 @@ for (const theme of ["dark", "light"]) {
     for (const [id, colour] of Object.entries(expected)) {
       await expect(page.locator(`#${id}`), id).toHaveCSS("background-color", colour);
     }
-    await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(255, 82, 51)");
+    for (const [id, colour] of Object.entries(TITLES)) {
+      await expect(page.locator(`#${id} h2`).first(), `${id} heading`).toHaveCSS("color", colour);
+    }
+    await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(255, 122, 82)");
   });
 }
 
@@ -547,14 +555,17 @@ test("a tile's picture never pushes its text out of sight", async ({ page }) => 
 });
 
 for (const theme of ["dark", "light"]) {
-  test(`each navigation link carries its section's colour (${theme})`, async ({ page, isMobile }) => {
+  test(`each navigation link carries the full colour of its section (${theme})`, async ({ page, isMobile }) => {
     await openHome(page, { theme });
     if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
     const nav = page.getByRole("navigation", { name: "Main" });
-    for (const [label, id] of [["Play", "approve"], ["Experience", "experience"], ["About", "about"], ["Skills", "skills"], ["Education", "education"], ["Certificates", "certificates"]]) {
+    const colours = {
+      Play: "rgb(0, 184, 113)", Experience: "rgb(91, 46, 255)", About: GROUNDS.about, Education: GROUNDS.education,
+      Certificates: "rgb(255, 138, 196)", Skills: theme === "light" ? "rgb(255, 253, 248)" : GROUNDS.skills,
+    };
+    for (const [label, colour] of Object.entries(colours)) {
       const link = nav.getByRole("button", { name: label, exact: true }).filter({ visible: true });
-      const ground = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
-      await expect(link.locator("[data-swatch]"), label).toHaveCSS("background-color", ground);
+      await expect(link.locator("[data-swatch]"), label).toHaveCSS("background-color", colour);
     }
     await expect(nav.getByRole("button", { name: "Projects", exact: true }).filter({ visible: true }).locator("[data-swatch]")).toHaveCSS(
       "background-image",
@@ -608,4 +619,36 @@ test("the page stays where someone has scrolled to before it was laid out", asyn
     await page.waitForTimeout(500);
     expect(await section.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60)), id).toBeLessThanOrEqual(2);
   }
+});
+
+test("corners are soft: sections, cards, and buttons", async ({ page }) => {
+  await openHome(page);
+  const radius = (selector) =>
+    page.locator(selector).first().evaluate((el) => {
+      const { borderTopLeftRadius } = getComputedStyle(el);
+      return Math.min(parseFloat(borderTopLeftRadius), el.getBoundingClientRect().height / 2);
+    });
+  for (const id of ["approve", "bugs", "projects", "skills", "education", "certificates", "contact"]) {
+    expect(await radius(`#${id}`), id).toBeGreaterThanOrEqual(48);
+    expect(await radius(`#${id}`), id).toBeLessThanOrEqual(80);
+  }
+  for (const card of [".demo-box", ".tile", ".question", ".demo-tiles li", ".folder-sheet"]) {
+    expect(await radius(card), card).toBeGreaterThanOrEqual(16);
+    expect(await radius(card), card).toBeLessThanOrEqual(20);
+  }
+  for (const button of [".push", "#hero .btn"]) {
+    const { height } = await page.locator(button).first().boundingBox();
+    expect(await radius(button), button).toBeCloseTo(height / 2, 0);
+  }
+});
+
+test("only the slips and stamps keep hard shadows", async ({ page }) => {
+  await openHome(page);
+  const hard = await page.locator("#main *").evaluateAll((els) =>
+    els
+      .filter((el) => /\b[1-9]\d*px [1-9]\d*px 0px 0px/.test(getComputedStyle(el).boxShadow))
+      .filter((el) => !el.closest("[data-slip], .desk-sheet, [data-testid=demo-claim] .ground-cream"))
+      .map((el) => el.className)
+  );
+  expect(hard).toEqual([]);
 });

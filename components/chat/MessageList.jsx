@@ -94,7 +94,7 @@ export default function MessageList({ messages, isTyping }) {
                   const ev = new CustomEvent("kaia_suggested_message", { detail: q });
                   window.dispatchEvent(ev);
                 }}
-                className="min-h-[44px] border border-text-primary px-4 text-base hover:bg-text-primary hover:text-background"
+                className="min-h-[44px] rounded-full border border-text-primary px-4 text-base hover:bg-text-primary hover:text-background"
               >
                 {q}
               </button>
@@ -111,7 +111,7 @@ export default function MessageList({ messages, isTyping }) {
       {isTyping && (
         <div className="flex items-end gap-2">
           <Avatar letter="K" />
-          <div className="bg-surface-2 px-4 py-3">
+          <div className="rounded-[18px] bg-surface-2 px-4 py-3">
             <TypingDots />
           </div>
         </div>
@@ -132,7 +132,7 @@ function MessageBubble({ message }) {
   if (isUser) {
     return (
       <div className="flex flex-col items-end gap-1">
-        <div className="max-w-[80%] bg-accent px-4 py-2.5 text-background">
+        <div className="max-w-[80%] rounded-[18px] bg-accent px-4 py-2.5 text-background">
           <p className="text-base leading-normal [overflow-wrap:anywhere]">{message.content}</p>
         </div>
         {message._failed ? (
@@ -152,7 +152,7 @@ function MessageBubble({ message }) {
           {isOwner && (
             <span className="text-sm font-bold">Amirul</span>
           )}
-          <div className="bg-surface-2 px-4 py-2.5">
+          <div className="rounded-[18px] bg-surface-2 px-4 py-2.5">
             <p className="whitespace-pre-wrap text-base leading-normal [overflow-wrap:anywhere]">
               {message.content}
             </p>
@@ -165,7 +165,7 @@ function MessageBubble({ message }) {
 
 function Avatar({ letter }) {
   return (
-    <span aria-hidden="true" className="flex h-7 w-7 flex-shrink-0 items-center justify-center bg-accent text-sm font-bold text-background">
+    <span aria-hidden="true" className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-background">
       {letter}
     </span>
   );
@@ -177,7 +177,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-2 w-2 animate-pulse-dot bg-text-muted motion-reduce:animate-none"
+          className="h-2 w-2 rounded-full animate-pulse-dot bg-text-muted motion-reduce:animate-none"
           style={{ animationDelay: `${i * 0.16}s` }}
         />
       ))}

@@ -48,14 +48,14 @@ export default function ClaimDemo() {
       <Choice label="Approval path" options={PATHS} value={claim.path} onChange={(path) => setClaim(newClaim(path))} />
 
       <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="ground-cream relative min-h-[252px] border-[3px] border-[#0b0907] p-4 leading-tight [rotate:-1.5deg]">
+        <div className="ground-cream relative min-h-[252px] p-4 shadow-[5px_6px_0_rgb(11_9_7/0.22)] leading-tight [rotate:-1.5deg]">
           <p className="font-mono text-sm">Request 2051</p>
           <p className="subhead mt-2 text-[28px]">Team dinner</p>
           <p className="mt-2 whitespace-nowrap text-[clamp(28px,6.4cqi,40px)] font-extrabold leading-none [font-stretch:66%]">Rp 1,800,000</p>
           <p className="mt-2 text-base font-semibold">{claim.path === "ask" ? "Event on day 8" : "Paid out of pocket"}</p>
           <p
             key={status}
-            className="slip-stamp absolute bottom-4 right-3 border-[5px] border-current bg-[#f4ecdd] px-3 text-[34px] font-extrabold leading-tight [font-stretch:66%]"
+            className="slip-stamp absolute bottom-4 right-3 border-4 border-current bg-[#f4ecdd] px-3 text-[34px] font-extrabold leading-tight [font-stretch:66%]"
             style={{ color: STAMP_COLOUR[status] }}
           >
             {status}

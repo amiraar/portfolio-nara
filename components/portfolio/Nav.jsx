@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { useTheme } from "@/components/ThemeProvider";
 
-/** `ground` is the colour of the section; Projects has the colours of its panels instead. */
+/** `ground` names the section's colour, shown in full strength; Projects has the colours of its panels instead. */
 const LINKS = [
   { id: "approve", label: "Play", ground: "green" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience", ground: "violet" },
-  { id: "about", label: "About", ground: "green" },
+  { id: "about", label: "About", ground: "cream" },
   { id: "skills", label: "Skills", ground: "night" },
   { id: "education", label: "Education", ground: "cream" },
   { id: "certificates", label: "Certificates", ground: "pink" },
@@ -69,14 +69,14 @@ export default function Nav() {
       <span
         aria-hidden="true"
         className={clsx(
-          "h-5 w-5 flex-none border border-text-primary lg:w-auto",
+          "h-5 w-5 flex-none overflow-hidden rounded-full border border-text-primary lg:w-auto",
           current === id ? "lg:h-2.5" : "lg:mt-1 lg:h-1.5"
         )}
       >
         <span
           data-swatch
           className={clsx("block h-full", ground && `ground-${ground}`)}
-          style={ground ? undefined : { backgroundImage: PANEL_COLOURS }}
+          style={ground ? { background: "var(--bright, rgb(var(--color-bg)))" } : { backgroundImage: PANEL_COLOURS }}
         />
       </span>
       {label}

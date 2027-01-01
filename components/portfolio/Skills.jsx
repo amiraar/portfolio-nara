@@ -44,7 +44,7 @@ export default function Skills() {
               key={`${project.name}-${i}`}
               data-used={used.includes(project) || undefined}
               className={clsx(
-                "border border-text-primary px-4 py-3 leading-tight transition-transform duration-200 motion-reduce:transition-none",
+                "rounded-[16px] border border-text-primary px-4 py-3 leading-tight transition-transform duration-200 motion-reduce:transition-none",
                 used.includes(project) && "-translate-y-1.5 bg-text-primary text-background"
               )}
             >
@@ -107,7 +107,7 @@ function SkillGroup({ category, skills, projects, chosen, used, onChoose }) {
                   aria-pressed={skill === chosen}
                   onClick={() => onChoose(skill)}
                   className={clsx(
-                    "min-h-[44px] border border-text-primary px-3 text-base font-medium",
+                    "min-h-[44px] rounded-full border border-text-primary px-4 text-base font-medium",
                     skill === chosen ? "bg-accent text-background" : "hover:underline hover:underline-offset-4"
                   )}
                 >

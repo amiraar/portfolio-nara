@@ -80,7 +80,7 @@ function OpenDialog({ project, opener, onClose }) {
       />
 
       <motion.div
-        className="relative flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden border border-border bg-surface"
+        className="relative flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[20px] border border-border bg-surface"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -96,7 +96,7 @@ function OpenDialog({ project, opener, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center border border-current"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-current"
           >
             <svg width="16" height="16" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" strokeWidth="1.5" />

@@ -11,7 +11,7 @@ export default function About() {
   const info = data.info ?? [];
 
   return (
-    <Section id="about" ground="green" title="Who checks the slips">
+    <Section id="about" ground="cream" title="Who checks the slips">
       <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
           <h3 className="subhead text-[clamp(30px,3.6vw,48px)]">
@@ -42,7 +42,7 @@ export default function About() {
             alt="Mohammad Amirul outdoors in a hiking jacket"
             placeholder="blur"
             sizes="240px"
-            className="mt-10 h-auto w-[240px]"
+            className="mt-10 h-auto w-[240px] rounded-[18px]"
           />
         </div>
       </div>

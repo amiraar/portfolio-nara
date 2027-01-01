@@ -93,7 +93,7 @@ function panelSide(project, entry) {
             src={src}
             alt={`${project.name} screenshot ${i + 1}`}
             loading="lazy"
-            className="aspect-[4/3] w-full border-4 border-border object-cover object-top"
+            className="aspect-[4/3] w-full rounded-[18px] object-cover object-top"
           />
         ))}
       </div>

@@ -90,7 +90,7 @@ export default function ApprovalRace() {
         <p>Or use Tab and Enter.</p>
       </div>
 
-      <div className="ground-ink mt-6 p-[clamp(16px,2.6vw,36px)]">
+      <div className="ground-ink mt-6 rounded-[20px] p-[clamp(16px,2.6vw,36px)]">
         {/* The word keeps its space while empty, so nothing jumps when it appears */}
         <div
           ref={resultRef}
@@ -136,8 +136,8 @@ function CheckSwitch({ on, onToggle }) {
       onClick={onToggle}
       className="flex min-h-[48px] items-center gap-3 text-lg font-bold"
     >
-      <span aria-hidden="true" className={clsx("relative h-8 w-[60px] flex-none", on ? "bg-[#FFD98A]" : "bg-[#0B0907]")}>
-        <span className={clsx("absolute top-1 h-6 w-[26px]", on ? "left-[30px] bg-[#0B0907]" : "left-1 bg-[#F4ECDD]")} />
+      <span aria-hidden="true" className={clsx("relative h-8 w-[60px] flex-none rounded-full", on ? "bg-[#FFD98A]" : "bg-[#0B0907]")}>
+        <span className={clsx("absolute top-1 h-6 w-6 rounded-full", on ? "left-8 bg-[#0B0907]" : "left-1 bg-[#F4ECDD]")} />
       </span>
       {on ? "Stage check is on" : "Stage check is off"}
     </button>
@@ -161,14 +161,14 @@ function ApproverScreen({ id, race, dispatch }) {
         {phase === "sent" ? (
           <span
             key={race.round}
-            className="race-slip absolute left-1/2 top-2.5 -ml-14 w-28 bg-[#FFD98A] py-2 text-center font-bold capitalize text-[#0B0907]"
+            className="race-slip absolute left-1/2 top-2.5 -ml-14 w-28 rounded-[10px] bg-[#FFD98A] py-2 text-center font-bold capitalize text-[#0B0907]"
             style={{ animationDuration: `${ARRIVAL_MS[id]}ms` }}
           >
             {action}
           </span>
         ) : null}
       </div>
-      <div className="ground-cream px-6 pb-6 pt-5">
+      <div className="ground-cream rounded-[16px] px-6 pb-6 pt-5">
         <h3 className="font-mono text-sm text-text-muted">Approver {id}’s screen</h3>
         <p className="mt-3 text-xl font-semibold">Team lunch, Rp 750,000</p>
         <p className="subhead text-[32px]">{title}</p>
