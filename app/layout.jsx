@@ -3,7 +3,7 @@
  */
 
 import "./globals.css";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -22,13 +22,8 @@ if (process.env.NODE_ENV !== "test") {
 // Self-hosted by next/font: the files are downloaded at build time and served
 // from this site, so visitors' browsers never contact Google. tailwind.config.js
 // maps font-display / font-sans / font-mono to these CSS variables.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-fraunces",
-});
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// The width axis gives the headings their narrow cut (.headline in globals.css).
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 /** @type {import('next').Metadata} */
@@ -51,7 +46,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`scroll-smooth dark ${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${archivo.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         {/* Anti-flash: apply saved theme before first paint */}
@@ -63,9 +58,11 @@ export default async function RootLayout({ children }) {
         />
         <meta name="theme-color" content="#0B0907" />
         {/* Motion renders entrance/reveal start states (opacity 0) into the HTML;
-            without JavaScript nothing animates them in, so show them as-is. */}
+            without JavaScript nothing animates them in, so show them as-is.
+            The slips in the hero are then only a picture, and whatever can only be
+            used with JavaScript (data-needs-js) is left out. */}
         <noscript>
-          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}.slip-track,.tape-track{animation:none!important}[data-slip-controls],[data-needs-js]{display:none!important}#main>section{content-visibility:visible!important}"}</style>
         </noscript>
       </head>
       <body className="bg-background text-text-primary font-sans antialiased">

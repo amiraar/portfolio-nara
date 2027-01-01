@@ -1,140 +1,137 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
-import Reveal from "@/components/shared/Reveal";
-
-const CIRCUMFERENCE = 157;
+import { projectsFor } from "@/lib/skillProjects";
+import Section from "@/components/shared/Section";
 
 export default function Skills() {
   const { data } = usePortfolioContent("skills", PORTFOLIO_DEFAULTS.skills);
+  const { data: projects } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
+  const [chosen, setChosen] = useState(null);
 
+  const groups = Object.entries(data.skills ?? {});
+  const languages = data.languages ?? [];
   const stats = data.stats ?? [];
+  const used = chosen ? projectsFor(chosen, projects) : [];
 
   return (
-    <section id="skills" className="py-28" style={{ background: "rgb(var(--color-surface)/0.35)" }}>
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal amount={0.1}>
-          {/* Section header */}
-          <div className="flex items-center gap-4 mb-12">
-            <span className="font-mono text-[10px] text-accent/70 tracking-widest">04</span>
-            <span className="h-px w-8 bg-accent/40" />
-            <h2 className="font-display text-4xl text-text-primary">Skills</h2>
-            <div className="flex-1 h-px bg-gradient-to-r from-border/60 to-transparent" />
-          </div>
+    <Section id="skills" ground="night" title="Pick a tool. See where I used it.">
+      <p className="max-w-[38em] text-xl leading-snug">
+        Choose a skill to see the projects that used it. The ones in plain text are not listed on a project here.
+      </p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
-            {/* Skills list */}
-            <div className="lg:col-span-3 space-y-7">
-              {Object.entries(data.skills ?? {}).map(([category, items], index, arr) => (
-                <div key={category}>
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="font-mono text-[9px] text-accent/60 uppercase tracking-widest">{category}</span>
-                    <span className="flex-1 h-px bg-border/40" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {items.map((skill) => (
-                      <span key={skill} className="skill-tag">{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+      <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <dl>
+          {groups.map(([category, items]) => (
+            <SkillGroup
+              key={category}
+              category={category}
+              skills={items ?? []}
+              projects={projects}
+              chosen={chosen}
+              used={used}
+              onChoose={(skill) => setChosen(skill === chosen ? null : skill)}
+            />
+          ))}
+        </dl>
 
-            {/* Right column */}
-            <div className="lg:col-span-2 space-y-9">
-              {/* Languages */}
-              <div>
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="font-mono text-[9px] text-accent/60 uppercase tracking-widest">Languages</span>
-                  <span className="flex-1 h-px bg-border/40" />
-                </div>
-                <div className="flex gap-8">
-                  {(data.languages ?? []).map((lang) => (
-                    <LanguageCircle key={lang.name} {...lang} />
-                  ))}
-                </div>
-              </div>
-
-              {/* Stats */}
-              <div>
-                <div className="flex items-center gap-3 mb-5">
-                  <span className="font-mono text-[9px] text-accent/60 uppercase tracking-widest">Quick Stats</span>
-                  <span className="flex-1 h-px bg-border/40" />
-                </div>
-                <div className={stats.length === 4 ? "grid grid-cols-2 gap-3" : "flex flex-wrap gap-3"}>
-                  {stats.map((stat) => (
-                    <div key={stat.label} className="warm-card rounded-xl p-4 text-center">
-                      <div className="font-display text-2xl font-medium gradient-text">
-                        {stat.value}
-                      </div>
-                      <div className="font-mono text-[9px] text-text-muted uppercase tracking-wide mt-1.5">
-                        {stat.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
+        <ul data-testid="project-slips" className="grid content-start gap-3 sm:grid-cols-2">
+          {(projects ?? []).map((project, i) => (
+            <li
+              key={`${project.name}-${i}`}
+              data-used={used.includes(project) || undefined}
+              className={clsx(
+                "border border-text-primary px-4 py-3 leading-tight transition-transform duration-200 motion-reduce:transition-none",
+                used.includes(project) && "-translate-y-1.5 bg-text-primary text-background"
+              )}
+            >
+              <p className="font-bold [overflow-wrap:anywhere]">{project.name}</p>
+              {project.type ? <p className="mt-1 font-mono text-sm">{project.type}</p> : null}
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+
+      <div className="mt-14 grid gap-x-16 gap-y-12 sm:grid-cols-2">
+        {languages.length > 0 ? (
+          <div>
+            <h3 className="subhead text-3xl">Languages</h3>
+            <dl className="mt-4">
+              {languages.map(({ name, level }) => (
+                <Row key={name} label={name} value={level} />
+              ))}
+            </dl>
+          </div>
+        ) : null}
+
+        {stats.length > 0 ? (
+          <div>
+            <h3 className="subhead text-3xl">In numbers</h3>
+            <dl className="mt-4">
+              {stats.map(({ label, value }) => (
+                <Row key={label} label={label} value={value} />
+              ))}
+            </dl>
+          </div>
+        ) : null}
+      </div>
+    </Section>
   );
 }
 
-function LanguageCircle({ name, level, pct }) {
+/**
+ * The answer stands right under the group, because on a phone the project slips are far below.
+ * If it's still below the screen's edge, it's scrolled into view.
+ */
+function SkillGroup({ category, skills, projects, chosen, used, onChoose }) {
+  const answer = skills.includes(chosen) && used.length ? `${chosen}: ${used.map((p) => p.name).join(", ")}` : "";
+  const answerRef = useRef(null);
+
+  useEffect(() => {
+    if (answer) answerRef.current.scrollIntoView({ block: "nearest" });
+  }, [answer]);
+
   return (
-    <div className="flex flex-col items-center gap-2.5">
-      <div className="relative w-[64px] h-[64px]">
-        {/* key: a new pct remounts the ring, so it fills again from empty. */}
-        <ProgressRing key={pct} pct={pct} />
-        <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-text-primary">
-          {pct}%
-        </span>
-      </div>
-      <div className="text-[13px] text-text-primary text-center font-medium">{name}</div>
-      <div className="font-mono text-[9px] text-text-muted text-center">{level}</div>
+    <div className="grid gap-x-6 gap-y-2 border-t border-border py-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dt className="font-bold sm:pt-2">{category}</dt>
+      <dd>
+        <ul className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          {skills.map((skill) => (
+            <li key={skill}>
+              {projectsFor(skill, projects).length ? (
+                <button
+                  type="button"
+                  aria-pressed={skill === chosen}
+                  onClick={() => onChoose(skill)}
+                  className={clsx(
+                    "min-h-[44px] border border-text-primary px-3 text-base font-medium",
+                    skill === chosen ? "bg-accent text-background" : "hover:underline hover:underline-offset-4"
+                  )}
+                >
+                  {skill}
+                </button>
+              ) : (
+                <span className="px-1 text-base">{skill}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p ref={answerRef} aria-live="polite" className={clsx("scroll-mb-6", answer && "mt-3 font-medium leading-snug")}>
+          {answer}
+        </p>
+      </dd>
     </div>
   );
 }
 
-function ProgressRing({ pct }) {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setProgress(pct));
-    return () => cancelAnimationFrame(frame);
-  }, [pct]);
-
-  const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
-
+function Row({ label, value }) {
   return (
-    <svg width="64" height="64" viewBox="0 0 64 64" className="rotate-[-90deg]">
-      <circle
-        cx="32" cy="32" r="25"
-        stroke="rgb(var(--color-border))"
-        strokeWidth="3"
-        fill="none"
-      />
-      <circle
-        cx="32" cy="32" r="25"
-        stroke="url(#lang-gradient)"
-        strokeWidth="3"
-        fill="none"
-        strokeDasharray={CIRCUMFERENCE}
-        strokeDashoffset={offset}
-        strokeLinecap="round"
-        style={{ transition: "stroke-dashoffset 1.2s ease-out" }}
-      />
-      <defs>
-        <linearGradient id="lang-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="rgb(var(--color-accent))" />
-          <stop offset="100%" stopColor="rgb(var(--color-accent-2))" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <div className="flex items-baseline justify-between gap-6 border-t border-border py-3">
+      <dt>{label}</dt>
+      <dd className="text-right font-bold">{value}</dd>
+    </div>
   );
 }

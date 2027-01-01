@@ -81,21 +81,20 @@ export default function MessageList({ messages, isTyping }) {
       {messages.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-6 flex-1 py-8 text-center">
           <div>
-            <p className="text-sm text-text-primary font-medium">Hi! I&apos;m Kaia 👋</p>
-            <p className="text-xs text-text-muted mt-1 leading-relaxed max-w-[220px]">
+            <p className="text-xl font-bold">Hi! I&apos;m Kaia 👋</p>
+            <p className="mt-1 max-w-[260px] text-base leading-snug">
               What would you like to know about Amirul?
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            {["Ask about Amirul →", "Is he available? →"].map((q, index) => (
+            {["Ask about Amirul →", "Is he available? →"].map((q) => (
               <button
                 key={q}
                 onClick={() => {
                   const ev = new CustomEvent("kaia_suggested_message", { detail: q });
                   window.dispatchEvent(ev);
                 }}
-                className="text-xs text-text-muted border border-border hover:border-accent/40 hover:text-text-primary rounded-full px-4 py-2 transition-all bg-background/50 hover:bg-accent/5 animate-pulse"
-                style={{ animationDelay: `${index * 0.2}s` }}
+                className="min-h-[44px] border border-text-primary px-4 text-base hover:bg-text-primary hover:text-background"
               >
                 {q}
               </button>
@@ -111,10 +110,8 @@ export default function MessageList({ messages, isTyping }) {
       {/* Typing indicator */}
       {isTyping && (
         <div className="flex items-end gap-2">
-          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center flex-shrink-0">
-            <span className="text-white text-[10px] font-mono">K</span>
-          </div>
-          <div className="glass-card bg-surface/80 rounded-2xl rounded-bl-sm px-4 py-3">
+          <Avatar letter="K" />
+          <div className="bg-surface-2 px-4 py-3">
             <TypingDots />
           </div>
         </div>
@@ -135,13 +132,13 @@ function MessageBubble({ message }) {
   if (isUser) {
     return (
       <div className="flex flex-col items-end gap-1">
-        <div className="bg-accent text-white rounded-2xl rounded-br-sm px-4 py-2.5 max-w-[80%]">
-          <p className="text-sm text-white leading-relaxed">{message.content}</p>
+        <div className="max-w-[80%] bg-accent px-4 py-2.5 text-background">
+          <p className="text-base leading-normal [overflow-wrap:anywhere]">{message.content}</p>
         </div>
         {message._failed ? (
-          <span className="text-[11px] text-danger pr-1">Not sent</span>
+          <span className="text-sm font-bold text-danger">Not sent</span>
         ) : (
-          <span className="text-[11px] text-text-muted pr-1">{time}</span>
+          <span className="text-sm text-text-muted">{time}</span>
         )}
       </div>
     );
@@ -150,23 +147,27 @@ function MessageBubble({ message }) {
   return (
       <div className="flex items-end gap-2">
         {/* Avatar */}
-        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-accent to-accent-2 flex items-center justify-center flex-shrink-0">
-          <span className="text-white text-[10px] font-mono">
-            {isOwner ? "A" : "K"}
-          </span>
-        </div>
+        <Avatar letter={isOwner ? "A" : "K"} />
         <div className="flex flex-col gap-1 max-w-[80%]">
           {isOwner && (
-            <span className="text-[10px] text-accent font-mono pl-1">Amirul</span>
+            <span className="text-sm font-bold">Amirul</span>
           )}
-          <div className="glass-card bg-surface/80 rounded-2xl rounded-bl-sm px-4 py-2.5">
-            <p className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
+          <div className="bg-surface-2 px-4 py-2.5">
+            <p className="whitespace-pre-wrap text-base leading-normal [overflow-wrap:anywhere]">
               {message.content}
             </p>
           </div>
-          <span className="text-[11px] text-text-muted pl-1">{time}</span>
+          <span className="text-sm text-text-muted">{time}</span>
         </div>
       </div>
+  );
+}
+
+function Avatar({ letter }) {
+  return (
+    <span aria-hidden="true" className="flex h-7 w-7 flex-shrink-0 items-center justify-center bg-accent text-sm font-bold text-background">
+      {letter}
+    </span>
   );
 }
 
@@ -176,7 +177,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-text-muted animate-pulse-dot"
+          className="h-2 w-2 animate-pulse-dot bg-text-muted motion-reduce:animate-none"
           style={{ animationDelay: `${i * 0.16}s` }}
         />
       ))}
