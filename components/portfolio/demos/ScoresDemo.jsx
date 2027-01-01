@@ -31,7 +31,7 @@ export default function ScoresDemo() {
         viewBox={`0 0 ${WIDTH} 210`}
         role="img"
         aria-label="Scores of 30 made-up students, from 0 to 100, with the mean and the median"
-        className="mt-4 block h-auto w-full border-[3px] border-[#0b0907] bg-[#f4ecdd]"
+        className="mt-4 block h-auto w-full rounded-[10px] bg-[#f4ecdd]"
       >
         {dots.map(({ mine, cx, cy }, i) => (
           <circle key={i} cx={cx} cy={cy} r="10.5" fill={mine ? "#5B2EFF" : "#0B0907"} />

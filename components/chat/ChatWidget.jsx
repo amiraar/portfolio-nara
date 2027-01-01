@@ -493,7 +493,7 @@ export default function ChatWidget() {
           data-testid="chat-window"
           className="fixed z-50 bg-surface border-2 border-text-primary flex flex-col overflow-hidden animate-slide-up motion-reduce:animate-none
             inset-0
-            sm:inset-auto sm:bottom-24 sm:right-5 sm:w-[400px] sm:max-w-[calc(100vw-20px)] sm:h-[600px] sm:max-h-[calc(100vh-120px)]"
+            sm:rounded-[20px] sm:inset-auto sm:bottom-24 sm:right-5 sm:w-[400px] sm:max-w-[calc(100vw-20px)] sm:h-[600px] sm:max-h-[calc(100vh-120px)]"
         >
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-2.5 border-b border-border flex-shrink-0">
@@ -613,7 +613,7 @@ export default function ChatWidget() {
           onClick={widgetState === "open" ? closeWidget : openWidget}
           className={clsx(
             // The border keeps it visible on every section colour.
-            "flex h-[52px] items-center justify-center gap-3 border-2 border-background bg-accent text-background animate-fade-in motion-reduce:animate-none",
+            "flex h-[52px] items-center justify-center gap-3 rounded-full border-2 border-background bg-accent text-background animate-fade-in motion-reduce:animate-none",
             "min-w-[52px] hover:bg-accent-hover sm:px-5"
           )}
           aria-label={widgetState === "open" ? "Close chat with Kaia" : "Open chat with Kaia"}

@@ -53,7 +53,7 @@ export default function BugHunt() {
               Run the scanner
             </button>
             {hunt.scan && !hunt.shown && known.length < BUGS.length ? (
-              <button type="button" onClick={() => dispatch({ type: "reveal" })} className="btn bg-[#F4ECDD]">
+              <button type="button" onClick={() => dispatch({ type: "reveal" })} className="btn bg-[#FFFDF8]">
                 Show what’s left
               </button>
             ) : null}
@@ -79,7 +79,7 @@ export default function BugHunt() {
                       The Playwright test that catches it
                     </summary>
                     {/* tabIndex: long lines scroll sideways, so the block must be reachable by keyboard */}
-                    <pre tabIndex={0} className="ground-ink mt-2 overflow-x-auto p-4 font-mono text-sm">
+                    <pre tabIndex={0} className="ground-ink mt-2 overflow-x-auto rounded-[10px] p-4 font-mono text-sm">
                       <code>{SHOP_TESTS[bug.id]}</code>
                     </pre>
                   </details>

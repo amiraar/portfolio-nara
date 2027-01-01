@@ -51,7 +51,7 @@ export default function RecallDemo() {
   return (
     <DemoBox id="recall" title={past.length ? `Back in ${days(gap)}` : "What does it mean?"}>
       <HowTo>The better you know a word, the longer it stays away. Rate yourself and watch the gaps.</HowTo>
-      <div className="ground-pink mt-5 grid min-h-[200px] place-content-center gap-2 border-4 border-[#0b0907] p-4 text-center">
+      <div className="ground-pink mt-5 grid min-h-[200px] place-content-center gap-2 rounded-[16px] p-4 text-center">
         <p lang="de" className="text-[clamp(40px,12cqi,104px)] font-extrabold leading-[0.95] [font-stretch:64%]">
           {german}
         </p>

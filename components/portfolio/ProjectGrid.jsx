@@ -23,7 +23,7 @@ export default function ProjectGrid({ projects, onOpen }) {
   const spans = tileSpans(shown.map(({ project }) => project));
 
   return (
-    <div className="ground-ink site-wide border-t-[5px] border-[#0b0907] py-[clamp(64px,8vw,120px)]">
+    <div className="ground-ink site-wide py-[clamp(64px,8vw,120px)]">
       <h3 className="headline text-[clamp(52px,9vw,168px)] leading-[0.88]">{restTitle(projects.length)}</h3>
 
       {kinds.length > 1 ? (
@@ -35,8 +35,8 @@ export default function ProjectGrid({ projects, onOpen }) {
               aria-pressed={name === kind}
               onClick={() => setChosen(name)}
               className={clsx(
-                "min-h-[44px] border-[3px] px-4 py-1.5 font-bold",
-                name === kind ? "ground-yellow border-[#ffb800]" : "border-text-primary"
+                "min-h-[44px] rounded-full border-2 px-4 py-1.5 font-bold",
+                name === kind ? "border-[#ffb800] bg-[#ffb800] text-[#0b0907]" : "border-text-primary"
               )}
             >
               {name}
@@ -85,7 +85,7 @@ function ProjectTile({ project, ground, wide, onOpen }) {
       ) : null}
       <div className="tile-foot">
         {project.metric ? (
-          <p className="mb-2 inline-block bg-text-primary px-2.5 py-0.5 text-[15px] font-bold text-background">{project.metric}</p>
+          <p className="mb-2 inline-block rounded-full bg-text-primary px-2.5 py-0.5 text-[15px] font-bold text-background">{project.metric}</p>
         ) : null}
         {project.type ? <p className="font-mono text-sm">{project.type}</p> : null}
       </div>

@@ -66,7 +66,7 @@ Existing `id`s stay, so old links keep working.
 
 Two moving tapes with facts stand between sections 4 and 5, and 5 and 6.
 
-**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About. Each link carries a small bar in the colour of its section, and Projects one in the four colours of its panels, so a visitor learns which colour is where. The bar has an outline, because cream and night would vanish on the navigation's own ground. It is decoration: the label and the underline say which link is current.
+**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About. Each link carries a small bar in the full colour of its section's family, and Projects one in the four colours of its panels, so a visitor learns which colour is where. The bar has an outline, because cream and night would vanish on the navigation's own ground. It is decoration: the label and the underline say which link is current.
 
 **Hero.** The name fills the width, all in black: cream on tomato is only 2.75:1. The tagline is the dashboard's text. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The graduation portrait stands on the hero's lower edge, at the right. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
 
@@ -213,22 +213,32 @@ Known limit: the linked run shows signed-out visitors that each job passed, but 
 |---|---|---|
 | night | `#0B0907` | dark ground, text on light grounds |
 | paper | `#FFFDF8` | light ground, demos, folder contents |
-| cream | `#F4ECDD` | Projects, Education, one folder, text on night, violet, and rust |
-| tomato | `#FF5233` | Hero, Contact, footer |
-| green | `#00B871` | toy 1, About |
-| yellow | `#FFB800` | toy 2, project status, highlights on night |
-| violet | `#5B2EFF` | Experience |
-| pink | `#FF8AC4` | Certificates |
+| cream | `#F4ECDD` | Projects, About, Education, one folder, text on night, violet, and rust |
+| tomato | `#FF7A52` | Hero, Contact, footer, one panel; the only strong ground |
+| pale green | `#CDEFDD` | toy 1, one panel |
+| pale yellow | `#FFEBB0` | toy 2, one panel |
+| pale violet | `#DDD3FF` | Experience, the certificate desk |
+| pale pink | `#FFD9EC` | Certificates, one panel |
+| full colours | `#FF5233` `#00B871` `#FFB800` `#5B2EFF` `#FF8AC4` | small things only: the navigation's bars, tapes, marks in the demos |
 | rust | `#A32E16` | lost decisions, rejected stamp, highlight on paper and cream |
 | stamp green | `#006B42` | approved stamp |
 | pale amber | `#FFD98A` | highlights on rust and on toy 1's black panel |
 | muted | `#A8957F` on night, `#6B5842` on paper and cream | secondary text |
 
-Text is night on tomato, green, yellow, pink, and cream, and cream on night, violet, and rust. Highlights and secondary text on tomato, green, yellow, and pink are night; on violet they are cream.
+Changed on 1 January 2027, after stage 2: with seven sections in full colour there was nowhere to rest the eye. The grounds became pale, and headings got a colour of their own family instead of black.
 
-Measured contrast: night on tomato 6.16, on green 7.66, on yellow 11.46, on pink 9.17; cream on violet 5.45, on night 16.93, on rust 6.04; yellow on night 11.46; pale amber on rust 5.25; muted on night 6.88; brown on paper 6.66, on cream 5.77; rust on paper 6.98; stamp green on paper 6.49.
+| Ground | Heading | Contrast | Night text on it |
+|---|---|---|---|
+| tomato | night | 7.72 | 7.72 |
+| pale green | `#0B5C3D` | 6.50 | 16.08 |
+| pale yellow | `#7A4B00` | 6.27 | 16.81 |
+| pale violet | `#4A22D9` | 5.88 | 14.04 |
+| pale pink | `#9C1F63` | 5.87 | 15.51 |
+| cream | rust | 6.04 | 16.93 |
 
-These pairs fail and must not be used for text: cream on tomato (2.75), cream on green (2.21), yellow on violet (3.69), yellow on cream (1.48), rust on tomato (2.20), rust on pink (3.27).
+Text, highlights, and secondary text are night on every pale ground; text is cream on night and rust.
+
+Measured contrast: cream on night 16.93, on rust 6.04; yellow on night 11.46; pale amber on rust 5.25; muted on night 6.88; brown on paper 6.66, on cream 5.77; rust on paper 6.98; stamp green on paper 6.49.
 
 A lost decision turns toy 1 rust, not tomato. The hero above it is tomato, so the change would be hard to see.
 
@@ -236,7 +246,7 @@ The theme switch now changes only the navigation, Skills, the chat, and the othe
 
 **Type.** Archivo replaces Fraunces and Inter. Headings use its narrow width at weight 800, and those of Projects, Experience, and Certificates are the largest, up to 264px; everything else uses normal width. JetBrains Mono stays for labels, dates, and code. Both are self-hosted through `next/font`; the installed Next.js 16.5.3 lists Archivo with a width axis of 62–125.
 
-**Shape.** Square corners and solid colours. No glass, glow, gradient text, grain, or decorative numbers.
+**Shape.** Soft corners and solid colours: sections start as sheets with corners of 48 to 80px over the one before, cards have 16 to 20px, buttons are pills. Few lines, and hard shadows only under paper: slips and certificates. No glass, glow, gradient text, grain, or decorative numbers.
 
 **Motion.** Motion keeps the section reveals and the dialog. Anime.js keeps the letter-by-letter name. The slips in the hero and the tapes move with CSS; each has its own pause button. With reduced motion, the name isn't split, the slips, tapes, and scan line don't move, demos don't play by themselves, and results arrive after 0.12 s.
 

@@ -112,7 +112,7 @@ function Folder({ exp, index, demo, open, onToggle, onOpenCertificate }) {
             {exp.tags?.length ? (
               <ul aria-label="Used or practised" className="mt-5 flex flex-wrap gap-1.5">
                 {exp.tags.map((tag) => (
-                  <li key={tag} className={`${ground} border-2 border-[#0b0907] px-2.5 py-0.5 text-base font-semibold`}>
+                  <li key={tag} className={`${ground} rounded-full px-3 py-0.5 text-base font-semibold`}>
                     {tag}
                   </li>
                 ))}

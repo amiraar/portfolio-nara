@@ -24,7 +24,7 @@ export default function SampleShop({ ref, hunt, onPick }) {
     <div
       ref={ref}
       data-testid="sample-shop"
-      className="relative flex flex-col gap-4 bg-[#FFFDF8] p-[clamp(16px,2.4vw,32px)] text-[#0B0907]"
+      className="relative flex flex-col gap-4 overflow-clip rounded-[18px] bg-[#FFFDF8] p-[clamp(16px,2.4vw,32px)] text-[#0B0907]"
     >
       <div className="flex gap-3">
         <Part {...part("name", "Shop name: Sample Stationery")} className="flex-1">

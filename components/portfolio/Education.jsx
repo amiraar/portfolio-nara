@@ -76,7 +76,7 @@ export default function Education() {
                 type="button"
                 onClick={() => setOpenPhoto(i)}
                 aria-label={`View photo: ${photo.alt}`}
-                className="relative block aspect-[4/5] h-full w-full cursor-zoom-in overflow-hidden bg-surface-2 md:aspect-auto"
+                className="relative block aspect-[4/5] h-full w-full cursor-zoom-in overflow-hidden rounded-[18px] bg-surface-2 md:aspect-auto"
               >
                 <Image
                   src={photo.src}
