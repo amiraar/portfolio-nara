@@ -211,6 +211,35 @@
   margin-block: -0.15em;
 }
 
+/* The requests in the hero: two equal copies side by side, moved by one copy, endlessly */
+@keyframes slip-track {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.slip-lane {
+  overflow-x: hidden;
+}
+.slip-track {
+  animation: slip-track 75s linear infinite;
+}
+.slip-lane:hover .slip-track,
+.slip-lane.is-paused .slip-track {
+  animation-play-state: paused;
+}
+.slip-lane[data-held] .slip-track {
+  animation: none;
+}
+.slip-stamp {
+  rotate: -9deg;
+  animation: slip-stamp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes slip-stamp {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
 /* A decision on its way to the server */
 @keyframes race-slip {
   from {
@@ -237,8 +266,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .race-slip,
-  .scan-line {
+  .scan-line,
+  .slip-track,
+  .slip-stamp {
     animation: none;
+  }
+  .slip-lane {
+    overflow-x: auto;
   }
 }
 

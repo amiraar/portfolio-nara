@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, stagger } from "motion/react";
+import SlipLane from "@/components/portfolio/SlipLane";
 import { useSplitTextIntro } from "@/components/portfolio/useSplitTextIntro";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
@@ -42,29 +43,36 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="ground-tomato overflow-x-clip pb-[clamp(56px,7vw,96px)] pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]"
+      className="ground-tomato isolate overflow-x-clip pb-[clamp(56px,7vw,96px)] pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]"
     >
-      <motion.div className="site-width" variants={HERO_CONTAINER} initial="hidden" animate="visible">
-        {/* key: a new name remounts the heading, so React never patches
-            text nodes that splitText has replaced */}
-        <motion.h1
-          key={nameKey}
-          ref={nameRef}
-          data-hero-item
-          variants={HERO_ITEM}
-          className="headline !text-[clamp(36px,13.2vw,188px)] !leading-[0.9] [overflow-wrap:anywhere] [text-wrap:wrap]"
-        >
-          {firstName}
-          {secondName ? (
-            <>
-              {" "}
-              <em className="not-italic text-accent">{secondName}</em>
-            </>
-          ) : null}
-          {remainingName ? ` ${remainingName}` : null}
-        </motion.h1>
+      <motion.div variants={HERO_CONTAINER} initial="hidden" animate="visible">
+        {/* In front of the slips, but clicks go through to them. */}
+        <div className="site-width pointer-events-none relative z-10">
+          {/* key: a new name remounts the heading, so React never patches
+              text nodes that splitText has replaced */}
+          <motion.h1
+            key={nameKey}
+            ref={nameRef}
+            data-hero-item
+            variants={HERO_ITEM}
+            className="headline !text-[clamp(36px,13.2vw,188px)] !leading-[0.9] [overflow-wrap:anywhere] [text-wrap:wrap]"
+          >
+            {firstName}
+            {secondName ? (
+              <>
+                {" "}
+                <em className="not-italic text-accent">{secondName}</em>
+              </>
+            ) : null}
+            {remainingName ? ` ${remainingName}` : null}
+          </motion.h1>
+        </div>
 
-        <div className="mt-[clamp(32px,5vw,64px)] grid gap-x-[clamp(32px,6vw,88px)] gap-y-10 lg:grid-cols-2">
+        <div className="-mt-[clamp(12px,4.2vw,60px)]">
+          <SlipLane />
+        </div>
+
+        <div className="site-width mt-6 grid gap-x-[clamp(32px,6vw,88px)] gap-y-10 lg:grid-cols-2">
           <div>
             <motion.p
               data-hero-item
