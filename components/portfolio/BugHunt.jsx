@@ -26,7 +26,7 @@ export default function BugHunt() {
   }, [run, scanning]);
 
   return (
-    <Section id="bugs" ground="amber" title="Find the bugs before my scanner does">
+    <Section id="bugs" ground="yellow" title="Find the bugs before my scanner does">
       <p className="max-w-[38em] text-xl leading-snug">
         This made-up shop page has seven bugs. Click what looks wrong, then run the scanner. It is a small one
         written for this page, and it really reads the page in your browser.

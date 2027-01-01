@@ -131,7 +131,7 @@ test.describe("bug hunt", () => {
 
   test("Start over during a scan drops its result", async ({ page }) => {
     await page.getByRole("button", { name: "Run the scanner" }).click();
-    await page.getByRole("button", { name: "Start over" }).click();
+    await page.locator("#bugs").getByRole("button", { name: "Start over" }).click();
     await page.waitForTimeout(2000); // the scan takes 1.5 s
     await expect(count(page, "scanner")).toHaveText("?");
     await expect(page.locator("#bugs li")).toHaveCount(0);

@@ -13,7 +13,7 @@ export default function Footer() {
   ].filter((link) => link.href);
 
   return (
-    <footer className="ground-green">
+    <footer className="ground-tomato">
       {/* The space below keeps the last line clear of the floating chat button. */}
       <div className="site-width pb-24">
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-2 border-t border-border pt-5 text-base">

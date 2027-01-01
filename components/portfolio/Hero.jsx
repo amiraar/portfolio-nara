@@ -1,11 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, stagger } from "motion/react";
+import SlipLane from "@/components/portfolio/SlipLane";
 import { useSplitTextIntro } from "@/components/portfolio/useSplitTextIntro";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import { TEST_RESULTS } from "@/lib/testResults";
+import portrait from "@/public/profile/portrait.webp";
 
 // Entrance: items rise in one after another, 100ms apart, starting after 150ms.
 const HERO_CONTAINER = {
@@ -30,74 +33,77 @@ function startRace(e) {
 export default function Hero() {
   const { data } = usePortfolioContent("hero", PORTFOLIO_DEFAULTS.hero);
 
-  const nameParts = (data.name ?? "").trim().split(/\s+/).filter(Boolean);
-  const [firstName = "", secondName = ""] = nameParts;
-  const remainingName = nameParts.slice(2).join(" ");
-
   const nameRef = useRef(null);
-  // Trimmed so stray whitespace from the CMS does not remount or re-split the name.
-  const nameKey = nameParts.join(" ");
-  useSplitTextIntro(nameRef, [nameKey]);
+  // Normalised so stray whitespace from the CMS does not remount or re-split the name.
+  const name = (data.name ?? "").trim().split(/\s+/).join(" ");
+  useSplitTextIntro(nameRef, [name]);
 
   return (
-    <section
-      id="hero"
-      className="ground-night overflow-x-clip pb-[clamp(56px,7vw,96px)] pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]"
-    >
-      <motion.div className="site-width" variants={HERO_CONTAINER} initial="hidden" animate="visible">
-        {/* key: a new name remounts the heading, so React never patches
-            text nodes that splitText has replaced */}
-        <motion.h1
-          key={nameKey}
-          ref={nameRef}
-          data-hero-item
-          variants={HERO_ITEM}
-          className="headline !text-[clamp(36px,13.2vw,188px)] !leading-[0.9] [overflow-wrap:anywhere] [text-wrap:wrap]"
-        >
-          {firstName}
-          {secondName ? (
-            <>
-              {" "}
-              <em className="not-italic text-accent">{secondName}</em>
-            </>
-          ) : null}
-          {remainingName ? ` ${remainingName}` : null}
-        </motion.h1>
-
-        <div className="mt-[clamp(32px,5vw,64px)] grid gap-x-[clamp(32px,6vw,88px)] gap-y-10 lg:grid-cols-2">
-          <div>
-            <motion.p
+    <section id="hero" className="ground-tomato isolate overflow-x-clip">
+      <motion.div variants={HERO_CONTAINER} initial="hidden" animate="visible">
+        <div data-testid="hero-stage" className="relative pt-[calc(var(--nav-height)+clamp(28px,4vw,56px))]">
+          {/* In front of the slips, but clicks go through to them. */}
+          <div className="site-width pointer-events-none relative z-10">
+            {/* key: a new name remounts the heading, so React never patches
+                text nodes that splitText has replaced */}
+            <motion.h1
+              key={name}
+              ref={nameRef}
               data-hero-item
               variants={HERO_ITEM}
-              className="text-[clamp(21px,2vw,27px)] font-medium leading-snug [text-wrap:pretty]"
+              className="headline !text-[clamp(36px,13.2vw,188px)] !leading-[0.9] [overflow-wrap:anywhere] [text-wrap:wrap]"
             >
-              {data.tagline}
-            </motion.p>
-            <motion.div data-hero-item variants={HERO_ITEM} className="mt-7 flex flex-wrap gap-3">
-              <a href="#approve" onClick={startRace} className="btn bg-accent text-background hover:bg-accent-hover">
-                Break something
-              </a>
-              <a href="#projects" className="btn border border-current hover:text-accent">
-                See projects
-              </a>
-            </motion.div>
+              {name}
+            </motion.h1>
           </div>
 
-          <motion.div data-hero-item variants={HERO_ITEM}>
+          <div className="-mt-[clamp(12px,4.2vw,60px)]">
+            <SlipLane />
+          </div>
+
+          <div className="site-width mt-5 lg:pb-[clamp(48px,6vw,88px)]">
+            <div className="max-w-[600px] lg:max-w-[min(600px,46vw)]">
+              <motion.p
+                data-hero-item
+                variants={HERO_ITEM}
+                className="text-[clamp(20px,1.9vw,26px)] font-medium leading-snug [text-wrap:pretty]"
+              >
+                {data.tagline}
+              </motion.p>
+              <motion.div data-hero-item variants={HERO_ITEM} className="mt-7 flex flex-wrap gap-3">
+                <a href="#approve" onClick={startRace} className="btn bg-[#0B0907] text-[#F4ECDD]">
+                  Break something
+                </a>
+                <a href="#projects" className="btn border border-current">
+                  See projects
+                </a>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Cut off on its right side, so it touches the screen edge. Not a hero item:
+              fading in the largest image would delay the page's largest paint. */}
+          <Image
+            src={portrait}
+            alt="Mohammad Amirul Kurniawan Putranto at graduation"
+            loading="eager"
+            sizes="(min-width: 1024px) 40vw, 84vw"
+            className="pointer-events-none relative z-10 ml-auto h-auto w-[84%] max-w-[420px] lg:absolute lg:bottom-0 lg:right-0 lg:w-[clamp(380px,40vw,640px)] lg:max-w-none"
+          />
+        </div>
+
+        <motion.div data-hero-item variants={HERO_ITEM} className="ground-ink">
+          <div className="site-width py-7 font-mono text-sm">
             <h2 className="font-bold">The tests behind this website</h2>
-            <table className="mt-3 w-full border-collapse font-mono text-sm">
-              <tbody>
-                {TEST_RESULTS.rows.map(({ label, value }) => (
-                  <tr key={label} className="border-t border-border">
-                    <th scope="row" className="w-1/2 py-3 pr-4 text-left font-normal text-text-muted">
-                      {label}
-                    </th>
-                    <td className="py-3">{value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-3 font-mono text-sm text-text-muted">
+            <dl className="mt-3 grid gap-x-7 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+              {TEST_RESULTS.rows.map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="text-text-muted">{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-text-muted">
               Run on {TEST_RESULTS.date}.{" "}
               <a
                 href={TEST_RESULTS.url}
@@ -108,8 +114,8 @@ export default function Hero() {
                 See the run on GitHub
               </a>
             </p>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
       </motion.div>
     </section>
   );

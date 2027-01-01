@@ -58,9 +58,11 @@ export default async function RootLayout({ children }) {
         />
         <meta name="theme-color" content="#0B0907" />
         {/* Motion renders entrance/reveal start states (opacity 0) into the HTML;
-            without JavaScript nothing animates them in, so show them as-is. */}
+            without JavaScript nothing animates them in, so show them as-is.
+            The slips in the hero are then only a picture, and whatever can only be
+            used with JavaScript (data-needs-js) is left out. */}
         <noscript>
-          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-hero-item],[data-reveal-section]{opacity:1!important;transform:none!important}.slip-track,.tape-track{animation:none!important}[data-slip-controls],[data-needs-js]{display:none!important}#main>section{content-visibility:visible!important}"}</style>
         </noscript>
       </head>
       <body className="bg-background text-text-primary font-sans antialiased">
