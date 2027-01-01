@@ -312,6 +312,32 @@ test("the current link follows when scrolling back up", async ({ page, isMobile 
   await expect(current).toHaveText("Projects");
 });
 
+test("a skill shows the projects that used it", async ({ page }) => {
+  await page.goto("/");
+  const skills = page.locator("#skills");
+  const used = skills.locator("[data-testid=project-slips] [data-used]");
+  const playwright = skills.getByRole("button", { name: "Playwright", exact: true });
+  await expect(used).toHaveCount(0);
+  await playwright.click();
+  await expect(playwright).toHaveAttribute("aria-pressed", "true");
+  await expect(used).toHaveCount(3);
+  await expect(skills.getByText(/^Playwright: .*QA Automation Suite/)).toBeInViewport();
+
+  await skills.getByRole("button", { name: "Figma", exact: true }).click();
+  await expect(playwright).toHaveAttribute("aria-pressed", "false");
+  await expect(used).toHaveCount(4);
+  await skills.getByRole("button", { name: "Figma", exact: true }).click();
+  await expect(used).toHaveCount(0);
+});
+
+test("a skill without a project is plain text", async ({ page }) => {
+  await page.goto("/");
+  const skills = page.locator("#skills");
+  await expect(skills).toContainText("Leadership");
+  await expect(skills.getByRole("button", { name: "Leadership" })).toHaveCount(0);
+  await expect(skills).toContainText("The ones in plain text are not listed on a project here.");
+});
+
 test("long words are not cut off", async ({ page }) => {
   const long = "Internationalizationspecialist";
   await page.route("**/api/portfolio", (route) =>

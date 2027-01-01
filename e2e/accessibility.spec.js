@@ -34,6 +34,15 @@ for (const theme of ["dark", "light"]) {
     expect(await axeViolations(page, "#approve")).toEqual([]);
   });
 
+  test(`Skills stays readable with a skill chosen (${theme})`, async ({ page }) => {
+    await openHome(page, { theme });
+    await showSection(page, "skills");
+    await page.locator("#skills").getByRole("button", { name: "Playwright", exact: true }).click();
+    await page.waitForTimeout(300); // the slips rise over 0.2 s
+    expect(await smallText(page, "#skills")).toEqual([]);
+    expect(await axeViolations(page, "#skills")).toEqual([]);
+  });
+
   test(`the footer is readable and accessible (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
     await page.locator("footer").scrollIntoViewIfNeeded();
