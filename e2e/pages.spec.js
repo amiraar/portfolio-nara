@@ -12,6 +12,15 @@ test("privacy policy switches between English and Indonesian", async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 });
 
+test("the privacy policy names everything the site keeps in the browser", async ({ page }) => {
+  for (const url of ["/privacy", "/privacy?lang=id"]) {
+    await page.goto(url);
+    for (const key of ["visitor-token", "nara_visitor", "nara-theme", "nara-escaped-bugs"]) {
+      await expect(page.locator("article"), url).toContainText(key);
+    }
+  }
+});
+
 test("dashboard sends signed-out visitors to the login page", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);

@@ -6,6 +6,7 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
+import BugCounter from "@/components/portfolio/BugCounter";
 import Nav from "@/components/portfolio/Nav";
 import Hero from "@/components/portfolio/Hero";
 import ApprovalRace from "@/components/portfolio/ApprovalRace";
@@ -45,6 +46,7 @@ export default function HomePage() {
           <Contact />
         </main>
         <Footer />
+        <BugCounter />
         <ChatWidget />
       </div>
     </MotionConfig>
