@@ -97,7 +97,7 @@ export default function VisitorForm({ onSubmit }) {
               value={name}
               onChange={(e) => { setName(e.target.value); if (nameError) setNameError(validateName(e.target.value)); }}
               onBlur={(e) => setNameError(validateName(e.target.value))}
-              className={`min-h-[48px] w-full border bg-background px-3 text-base text-text-primary placeholder-text-muted ${
+              className={`min-h-[48px] w-full rounded-[10px] border bg-background px-3 text-base text-text-primary placeholder-text-muted ${
                 nameError ? "border-danger" : "border-text-primary"
               }`}
               disabled={loading}
@@ -123,7 +123,7 @@ export default function VisitorForm({ onSubmit }) {
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(validateEmail(e.target.value)); }}
             onBlur={(e) => setEmailError(validateEmail(e.target.value))}
-            className={`min-h-[48px] w-full border bg-background px-3 text-base text-text-primary placeholder-text-muted ${
+            className={`min-h-[48px] w-full rounded-[10px] border bg-background px-3 text-base text-text-primary placeholder-text-muted ${
               emailError ? "border-danger" : "border-text-primary"
             }`}
             disabled={loading}
@@ -157,7 +157,7 @@ export default function VisitorForm({ onSubmit }) {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 border border-danger px-3 py-2">
+          <div className="flex items-center gap-2 rounded-[10px] border border-danger px-3 py-2">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="flex-shrink-0 text-danger">
               <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.4"/>
               <path d="M6 4v3M6 8.5v.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>

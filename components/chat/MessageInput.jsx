@@ -53,7 +53,7 @@ export default function MessageInput({ onSend, disabled = false }) {
 
   return (
     <div className="p-3 border-t border-border bg-surface">
-      <div className="flex items-end gap-2 border border-text-primary bg-background py-1 pl-3 pr-1">
+      <div className="flex items-end gap-2 rounded-[18px] border border-text-primary bg-background py-1 pl-3 pr-1">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -69,7 +69,7 @@ export default function MessageInput({ onSend, disabled = false }) {
         <button
           onClick={handleSend}
           disabled={disabled || !value.trim()}
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center bg-accent text-background hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-accent text-background hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
           aria-label="Send message"
         >
           <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
