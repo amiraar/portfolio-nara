@@ -5,26 +5,43 @@ import { clsx } from "clsx";
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
 import { certificatesForExperience } from "@/lib/certificates";
+import { workedOn } from "@/lib/demos/systems";
 import { roleDemoFor } from "@/lib/roleDemos";
 import { rolesTitle } from "@/lib/sectionTitles";
 import Section from "@/components/shared/Section";
 import CertificateViewer from "@/components/portfolio/CertificateViewer";
+import ProjectDialog from "@/components/portfolio/ProjectDialog";
+import CompareDemo from "@/components/portfolio/demos/CompareDemo";
+import ScheduleDemo from "@/components/portfolio/demos/ScheduleDemo";
+import ScoresDemo from "@/components/portfolio/demos/ScoresDemo";
+import StaffDemo from "@/components/portfolio/demos/StaffDemo";
+import SystemsDemo from "@/components/portfolio/demos/SystemsDemo";
 
 const GROUNDS = ["yellow", "pink", "green", "tomato", "cream"];
 
-/** The component behind each demo id in lib/roleDemos.js. */
-const ROLE_DEMOS = {};
+/** The component behind each demo id in lib/roleDemos.js, except "systems", which needs the projects. */
+const ROLE_DEMOS = { staff: StaffDemo, compare: CompareDemo, schedule: ScheduleDemo, scores: ScoresDemo };
 
 export default function Experience() {
   const { data } = usePortfolioContent("experience", PORTFOLIO_DEFAULTS.experience);
+  const { data: projects } = usePortfolioContent("projects", PORTFOLIO_DEFAULTS.projects);
   const items = data ?? [];
   // By position, so that content arriving late doesn't close the first folder.
   const [open, setOpen] = useState([0]);
   const [openCertificate, setOpenCertificate] = useState(null);
+  const [activeProject, setActiveProject] = useState(null);
   const allOpen = items.every((_, i) => open.includes(i));
 
   const setFolder = (index, isOpen) =>
     setOpen((now) => (isOpen ? [...new Set([...now, index])] : now.filter((i) => i !== index)));
+
+  const systems = workedOn(projects);
+  const demos = items.map((exp) => {
+    const id = roleDemoFor(exp);
+    if (id === "systems") return systems.length ? <SystemsDemo projects={systems} onOpen={setActiveProject} /> : null;
+    const Demo = ROLE_DEMOS[id];
+    return Demo ? <Demo /> : null;
+  });
 
   return (
     <>
@@ -32,7 +49,7 @@ export default function Experience() {
         {items.length > 0 ? (
           <div className="site-wide flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <p className="max-w-[34em] text-xl font-semibold leading-snug">
-              {items.every((exp) => ROLE_DEMOS[roleDemoFor(exp)])
+              {demos.every(Boolean)
                 ? "Every folder holds the story, and one thing from that job to try."
                 : "Open a folder for the story behind the role."}
             </p>
@@ -47,6 +64,7 @@ export default function Experience() {
               key={i}
               exp={exp}
               index={i}
+              demo={demos[i]}
               open={open.includes(i)}
               onToggle={(isOpen) => setFolder(i, isOpen)}
               onOpenCertificate={setOpenCertificate}
@@ -55,6 +73,7 @@ export default function Experience() {
         </div>
       </Section>
 
+      <ProjectDialog active={activeProject} onClose={() => setActiveProject(null)} />
       {openCertificate ? (
         <CertificateViewer
           key={openCertificate.id}
@@ -67,9 +86,8 @@ export default function Experience() {
 }
 
 /** One role. A native <details>: it opens without JavaScript, and find-in-page can look inside. */
-function Folder({ exp, index, open, onToggle, onOpenCertificate }) {
+function Folder({ exp, index, demo, open, onToggle, onOpenCertificate }) {
   const ground = `ground-${GROUNDS[index % GROUNDS.length]}`;
-  const Demo = ROLE_DEMOS[roleDemoFor(exp)];
 
   return (
     <details
@@ -88,7 +106,7 @@ function Folder({ exp, index, open, onToggle, onOpenCertificate }) {
       </summary>
 
       <div className="folder-inside">
-        <div className={clsx("folder-sheet ground-paper", Demo && "folder-sheet-split")}>
+        <div className={clsx("folder-sheet ground-paper", demo && "folder-sheet-split")}>
           <div className="max-w-[42em]">
             {exp.description ? <p>{exp.description}</p> : null}
             {exp.tags?.length ? (
@@ -106,7 +124,7 @@ function Folder({ exp, index, open, onToggle, onOpenCertificate }) {
               </button>
             ))}
           </div>
-          {Demo ? <Demo /> : null}
+          {demo}
         </div>
       </div>
     </details>

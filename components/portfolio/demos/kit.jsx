@@ -27,6 +27,23 @@ export function DemoBox({ id, title, onUse, children }) {
   );
 }
 
+/** Something to try inside a role's folder, which is the paper box already. */
+export function RoleDemo({ id, title, children }) {
+  return (
+    <div data-testid={`demo-${id}`} className="role-demo">
+      <h4 className="role-demo-title">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
+/** What the visitor's last change led to. */
+export const Outcome = ({ colour, children }) => (
+  <p aria-live="polite" className="subhead mt-3 text-2xl" style={colour ? { color: colour } : undefined}>
+    {children}
+  </p>
+);
+
 /** What to do, under the title. */
 export const HowTo = ({ children }) => <p className="mt-3 max-w-[42em] text-base leading-snug">{children}</p>;
 

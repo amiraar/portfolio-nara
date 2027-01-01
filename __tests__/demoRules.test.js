@@ -1,8 +1,13 @@
 import { it, expect } from "vitest";
+import { PORTFOLIO_DEFAULTS } from "../lib/portfolioDefaults.js";
 import { checkSamples } from "../lib/demos/colour.js";
 import { newClaim, setDay, decide, claimView } from "../lib/demos/claim.js";
 import { newRun, mark, save } from "../lib/demos/testRun.js";
 import { newCard, rate } from "../lib/demos/recall.js";
+import { systemsTitle, workedOn } from "../lib/demos/systems.js";
+import { peopleWith } from "../lib/demos/staff.js";
+import { planFor, planMessage } from "../lib/demos/schedule.js";
+import { summary } from "../lib/demos/scores.js";
 
 // ─── One shared colour ───────────────────────────────────────────────────────
 
@@ -91,4 +96,39 @@ it("schedules words with SM-2", () => {
   expect(gaps(3, 3, 3, 3)).toEqual([1, 6, 13, 27]);
   expect(gaps(5, 5, 5, 5)).toEqual([1, 6, 16, 45]);
   expect(gaps(4, 4, 4, 1, 4, 4, 4)).toEqual([1, 6, 15, 1, 1, 6, 12]);
+});
+
+// ─── The demos in the folders ────────────────────────────────────────────────
+
+it("lists the systems that are in the content", () => {
+  expect(workedOn(PORTFOLIO_DEFAULTS.projects)).toHaveLength(7);
+  expect(workedOn([{ name: "Company Website" }, { name: "x" }]).map((p) => p.name)).toEqual(["Company Website"]);
+  expect(workedOn(undefined)).toEqual([]);
+  expect(systemsTitle(7)).toBe("Seven things I worked on. Pick one.");
+  expect(systemsTitle(1)).toBe("One thing I worked on.");
+});
+
+it("finds people with every chosen skill", () => {
+  const names = (...args) => peopleWith(...args).map((p) => p.name);
+  expect(names(["Laravel"], [])).toEqual(["Ayu", "Bagas", "Eka", "Hadi"]);
+  expect(names(["Laravel", "Vue"], ["Ayu"])).toEqual(["Hadi"]);
+  expect(names([], [])).toHaveLength(8);
+});
+
+it("says when late funding must be raised", () => {
+  expect([0, 1, 2, 3, 4, 5].map((w) => planMessage(planFor(w).spare))).toEqual([
+    "On track, with 2 weeks to spare",
+    "On track, with 2 weeks to spare",
+    "Flag it now: only 1 week to spare",
+    "Flag it now: no room left",
+    "Too late by 1 week. This needed a flag earlier.",
+    "Too late by 2 weeks. This needed a flag earlier.",
+  ]);
+});
+
+it("one score moves the mean more than the median", () => {
+  const shown = (own) => Object.values(summary(own)).map((n) => n.toFixed(1));
+  expect(shown(0)).toEqual(["69.4", "72.0"]);
+  expect(shown(74)).toEqual(["71.9", "72.5"]);
+  expect(shown(100)).toEqual(["72.7", "72.5"]);
 });

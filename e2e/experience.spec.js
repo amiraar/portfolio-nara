@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { PORTFOLIO_DEFAULTS } from "../lib/portfolioDefaults";
-import { calmHome, openHome } from "./helpers";
+import { calmHome, demo, openHome } from "./helpers";
 
 const folders = (page) => page.locator("#experience details");
 
@@ -50,5 +50,45 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await folders(page).nth(3).locator("summary").click();
     await expect(page.getByText("Coordinated programmes for a non-profit")).toBeVisible();
+  });
+});
+
+test.describe("the demos in the folders", () => {
+  test.beforeEach(async ({ page }) => {
+    await calmHome(page);
+    await page.getByRole("button", { name: "Open all folders" }).click();
+  });
+
+  test("a system opens its project and gives the focus back", async ({ page }) => {
+    const button = demo(page, "systems").getByRole("button", { name: "Company Website" });
+    await button.click();
+    await expect(page.getByRole("dialog", { name: /^Company Website/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  });
+
+  test("people can be deleted together and restored, but not in view only", async ({ page }) => {
+    const staff = demo(page, "staff");
+    await expect(staff).toContainText("4 of 8 people know Laravel");
+    await staff.getByRole("checkbox", { name: /Ayu/ }).check();
+    await staff.getByRole("checkbox", { name: /Eka/ }).check();
+    await staff.getByRole("button", { name: "Delete 2" }).click();
+    await expect(staff).toContainText("2 deleted. Nothing is lost: restore brings them back.");
+    await staff.getByRole("button", { name: "View only" }).click();
+    await expect(staff.getByRole("button", { name: "Restore 2" })).toBeDisabled();
+    await expect(staff.getByRole("checkbox").first()).toBeDisabled();
+    await staff.getByRole("button", { name: "View only" }).click();
+    await staff.getByRole("button", { name: "Restore 2" }).click();
+    await expect(staff.getByRole("checkbox")).toHaveCount(4);
+    await expect(staff.getByRole("button", { name: "Restore" })).toBeFocused();
+  });
+
+  test("the sliders change what they stand beside", async ({ page }) => {
+    await demo(page, "schedule").getByRole("slider").fill("4");
+    await expect(demo(page, "schedule")).toContainText("Too late by 1 week.");
+    await demo(page, "scores").getByRole("slider").fill("0");
+    await expect(demo(page, "scores")).toContainText("Mean 69.4, median 72.0");
+    await demo(page, "compare").getByRole("slider").fill("80");
+    await expect(demo(page, "compare").getByTestId("compare-line")).toHaveAttribute("style", /80%/);
   });
 });
