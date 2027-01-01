@@ -2,9 +2,14 @@
 
 import { useEffect, useReducer, useRef } from "react";
 import Section from "@/components/shared/Section";
+import BugTest from "@/components/portfolio/BugTest";
 import SampleShop from "@/components/portfolio/SampleShop";
+import { holdPlace } from "@/components/portfolio/holdPlace";
+import { dispatch as dispatchEscape, useEscapedBugs } from "@/components/portfolio/useEscapedBugs";
 import { BUGS, huntReducer, initialHunt, knownBugs } from "@/lib/bugHunt";
+import { allCaught, caughtIn, inHunt } from "@/lib/escapedBugs";
 import { resultDelay } from "@/lib/resultDelay";
+import { countWord } from "@/lib/sectionTitles";
 import { scanShop } from "@/lib/shopScanner";
 import { SHOP_TESTS } from "@/lib/shopTests";
 
@@ -74,22 +79,50 @@ export default function BugHunt() {
                     </p>
                     <p className="font-bold">{bug.who}</p>
                   </div>
-                  <details open={bug.id === hunt.openId} className="mt-2">
-                    <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">
-                      The Playwright test that catches it
-                    </summary>
-                    {/* tabIndex: long lines scroll sideways, so the block must be reachable by keyboard */}
-                    <pre tabIndex={0} className="ground-ink mt-2 overflow-x-auto rounded-[10px] p-4 font-mono text-sm">
-                      <code>{SHOP_TESTS[bug.id]}</code>
-                    </pre>
-                  </details>
+                  <BugTest code={SHOP_TESTS[bug.id]} open={bug.id === hunt.openId} />
                 </li>
               ))}
             </ul>
           ) : null}
         </div>
       </div>
+
+      <GotOut />
     </Section>
+  );
+}
+
+/** Starts and stops the hunt for the bugs outside this shop (lib/escapedBugs.js). */
+function GotOut() {
+  const escape = useEscapedBugs();
+  const total = inHunt(escape).length;
+  const caught = caughtIn(escape).length;
+  const number = countWord(total);
+
+  let button = `Find the other ${number.toLowerCase()}`;
+  if (caught) button = `Keep looking: ${caught} of ${total} caught`;
+  if (allCaught(escape)) button = "Release them again";
+  else if (escape.hunting) button = "Stop looking";
+  const running = escape.hunting && !allCaught(escape);
+
+  return (
+    <div data-needs-js className="mt-[clamp(48px,6vw,88px)] max-w-[46em]">
+      <h3 className="headline !text-[clamp(34px,4.2vw,60px)]">{number} more got out.</h3>
+      <p className="mt-4 text-xl leading-snug">
+        They are not on this shop page. Each one is a rule that went wrong in something made-up on this site, above or
+        below.
+      </p>
+      <button
+        type="button"
+        onClick={() => holdPlace(() => dispatchEscape({ type: running ? "stop" : "start" }))}
+        className="btn mt-6 bg-[#0B0907] text-[#F4ECDD]"
+      >
+        {button}
+      </button>
+      <p aria-live="polite" className="mt-3 min-h-[28px] text-lg font-bold">
+        {running ? "They are loose. Press “Report a bug” beside anything that behaves wrongly." : null}
+      </p>
+    </div>
   );
 }
 

@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { clsx } from "clsx";
+import ReportBug from "@/components/portfolio/ReportBug";
+import { useLoose } from "@/components/portfolio/useEscapedBugs";
 import { LIMIT, SLIPS, decide, rupiah, slipMessage } from "@/lib/slips";
 
 const TURNS = ["-2.5deg", "1.5deg", "-0.8deg"];
@@ -14,13 +16,16 @@ const TURNS = ["-2.5deg", "1.5deg", "-0.8deg"];
 export default function SlipLane() {
   const laneRef = useRef(null);
   const [stamped, setStamped] = useState({});
-  const [message, setMessage] = useState(`Click a made-up request to stamp it. The limit is ${rupiah(LIMIT)}.`);
+  const [last, setLast] = useState(null); // the last slip that was clicked
   const [paused, setPaused] = useState(false);
+  const loose = useLoose("limit");
+  const message = last
+    ? slipMessage(last, Boolean(stamped[last.id]), loose)
+    : `Click a made-up request to stamp it. The limit is ${rupiah(LIMIT)}.`;
 
   function toggleStamp(slip) {
-    const next = !stamped[slip.id];
-    setStamped({ ...stamped, [slip.id]: next });
-    setMessage(slipMessage(slip, next));
+    setStamped({ ...stamped, [slip.id]: !stamped[slip.id] });
+    setLast(slip);
   }
 
   // A slip that has moved off to the left can't be scrolled back to, because the row
@@ -60,7 +65,7 @@ export default function SlipLane() {
               className={SLIP_CLASS}
               style={{ rotate: TURNS[i % 3] }}
             >
-              <SlipContent slip={slip} stamped={stamped[slip.id]} />
+              <SlipContent slip={slip} stamped={stamped[slip.id]} loose={loose} />
             </button>
           ))}
           {[...SLIPS, ...SLIPS].map((slip, i) => (
@@ -72,7 +77,7 @@ export default function SlipLane() {
               className={SLIP_CLASS}
               style={{ rotate: TURNS[(i % SLIPS.length) % 3] }}
             >
-              <SlipContent slip={slip} stamped={stamped[slip.id]} />
+              <SlipContent slip={slip} stamped={stamped[slip.id]} loose={loose} />
             </div>
           ))}
         </div>
@@ -88,6 +93,10 @@ export default function SlipLane() {
           {paused ? "Move the slips" : "Pause the slips"}
         </button>
       </div>
+      {/* As wide as the tagline, so that it never lies under the portrait */}
+      <div className="site-width">
+        <ReportBug place="slips" className="max-w-[600px] lg:max-w-[min(600px,46vw)]" />
+      </div>
     </div>
   );
 }
@@ -95,8 +104,8 @@ export default function SlipLane() {
 const SLIP_CLASS =
   "relative ml-[22px] flex h-[196px] w-[256px] flex-none scroll-ml-6 scroll-mt-[calc(var(--nav-height)+16px)] cursor-pointer flex-col bg-[#FFFDF8] px-[18px] py-3.5 text-left text-[#0B0907] shadow-[5px_6px_0_rgb(11_9_7/0.22)] hover:bg-white";
 
-function SlipContent({ slip, stamped }) {
-  const approved = decide(slip.amount) === "approved";
+function SlipContent({ slip, stamped, loose }) {
+  const approved = decide(slip.amount, loose) === "approved";
   return (
     <>
       <span className="border-b border-dashed border-current pb-2 font-mono text-sm leading-tight">Request {slip.id}</span>

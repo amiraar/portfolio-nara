@@ -138,6 +138,7 @@ function PolicyEn() {
           </li>
           <li><Code>nara_visitor</Code> (localStorage) — only the conversation ID, no name or email.</li>
           <li><Code>nara-theme</Code> (localStorage) — your light/dark theme choice.</li>
+          <li><Code>nara-escaped-bugs</Code> (localStorage) — which bugs you caught in the game on the home page.</li>
         </ul>
         <p>There are no analytics or advertising cookies.</p>
       </Section>
@@ -229,6 +230,7 @@ function PolicyId() {
           </li>
           <li><Code>nara_visitor</Code> (localStorage) — hanya ID percakapan, tanpa nama atau email.</li>
           <li><Code>nara-theme</Code> (localStorage) — pilihan tema terang/gelap.</li>
+          <li><Code>nara-escaped-bugs</Code> (localStorage) — bug yang sudah kamu temukan di permainan halaman utama.</li>
         </ul>
         <p>Tidak ada cookie analitik atau iklan.</p>
       </Section>

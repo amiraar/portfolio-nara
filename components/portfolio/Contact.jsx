@@ -2,6 +2,7 @@
 
 import { usePortfolioContent } from "@/lib/usePortfolioContent";
 import { PORTFOLIO_DEFAULTS } from "@/lib/portfolioDefaults";
+import ParcelLabel from "@/components/portfolio/ParcelLabel";
 import Section from "@/components/shared/Section";
 
 export default function Contact() {
@@ -36,6 +37,7 @@ export default function Contact() {
           ) : null}
         </dl>
       </div>
+      <ParcelLabel />
     </Section>
   );
 }

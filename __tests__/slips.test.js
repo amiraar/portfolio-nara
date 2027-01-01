@@ -18,3 +18,8 @@ it("has both outcomes and unique ids", () => {
   expect(new Set(SLIPS.map((s) => decide(s.amount)))).toEqual(new Set(["approved", "rejected"]));
   expect(new Set(SLIPS.map((s) => s.id)).size).toBe(SLIPS.length);
 });
+
+it("the loose bug rejects exactly the limit, and nothing else changes", () => {
+  expect(SLIPS.filter((s) => decide(s.amount) !== decide(s.amount, true)).map((s) => s.title)).toEqual(["Projector rental"]);
+  expect(slipMessage(SLIPS[4], true, true)).toBe("Projector rental: rejected, Rp 0 over the limit.");
+});

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SCORES, summary } from "@/lib/demos/scores";
 import { Note, Outcome, RoleDemo, Slider } from "@/components/portfolio/demos/kit";
+import { useLoose } from "@/components/portfolio/useEscapedBugs";
 
 const MEAN = "#A32E16";
 const MEDIAN = "#006B42";
@@ -14,7 +15,8 @@ const x = (score) => 20 + score * 6;
 /** One outlier pulls the mean; the median hardly moves. */
 export default function ScoresDemo() {
   const [own, setOwn] = useState(74);
-  const { mean, median } = summary(own);
+  const loose = useLoose("mean");
+  const { mean, median } = summary(own, loose);
 
   const heights = {};
   const dots = [...SCORES.map((score) => ({ score })), { score: own, own: true }]

@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { calmHome, openHome, showSection, smallText, axeViolations } from "./helpers";
+import { axeViolations, calmHome, catchBug, hunt, openHome, showSection, smallText } from "./helpers";
 
 const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
+/** Where the hunt for the escaped bugs adds something */
+const HUNTED = ["hero", "bugs", "projects", "experience", "contact"];
 
 for (const theme of ["dark", "light"]) {
   for (const id of SECTIONS) {
@@ -42,6 +44,32 @@ for (const theme of ["dark", "light"]) {
     expect(await smallText(page, "#experience")).toEqual([]);
     expect(await axeViolations(page, "#experience")).toEqual([]);
   });
+
+  // This also proves what the counter says: an accessibility scan finds none of the five.
+  for (const state of ["loose", "caught"]) {
+    test(`a hunt with all five ${state} is readable and accessible (${theme})`, async ({ page }) => {
+      test.slow(); // scans the whole page
+      await calmHome(page, { theme });
+      await hunt(page);
+      if (state === "caught") {
+        for (const place of ["slips", "claim", "staff", "scores", "parcel"]) await catchBug(page, place);
+      } else {
+        // The other three show their fault at once; these two need a visitor.
+        await page.getByRole("button", { name: /Projector rental/ }).click();
+        await expect(page.getByTestId("slip-lane-area")).toContainText("rejected, Rp 0 over the limit");
+        const claim = page.getByTestId("demo-claim");
+        await claim.getByRole("button", { name: "Approve" }).click();
+        await claim.getByRole("slider", { name: "Day" }).fill("7");
+        await expect(claim.getByRole("list")).toContainText("Day 6 Reminder to the approver");
+      }
+      for (const id of HUNTED) await showSection(page, id); // the reveals have to be over
+      const counter = page.getByTestId("bug-counter");
+      await counter.getByRole("button", { name: state === "caught" ? "Bugs: 5 of 5" : "Bugs: 0 of 5" }).click();
+      expect(await smallText(page, "#main")).toEqual([]);
+      expect(await smallText(page, '[data-testid="bug-counter"]')).toEqual([]);
+      expect(await axeViolations(page, "body")).toEqual([]);
+    });
+  }
 
   test(`Skills stays readable with a skill chosen (${theme})`, async ({ page }) => {
     await openHome(page, { theme });
