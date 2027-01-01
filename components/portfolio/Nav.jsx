@@ -4,15 +4,17 @@ import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { useTheme } from "@/components/ThemeProvider";
 
+/** `ground` is the colour of the section; Projects has the colours of its panels instead. */
 const LINKS = [
-  { id: "approve", label: "Play" },
+  { id: "approve", label: "Play", ground: "green" },
   { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-  { id: "certificates", label: "Certificates" },
+  { id: "experience", label: "Experience", ground: "violet" },
+  { id: "about", label: "About", ground: "green" },
+  { id: "skills", label: "Skills", ground: "night" },
+  { id: "education", label: "Education", ground: "cream" },
+  { id: "certificates", label: "Certificates", ground: "pink" },
 ];
+const PANEL_COLOURS = "linear-gradient(90deg, #ff5233 25%, #00b871 0 50%, #ffb800 0 75%, #ff8ac4 0)";
 
 /** The link that stands for a section. Both toys belong to "Play"; the hero and Contact have no link. */
 const linkFor = (sectionId) => (sectionId === "bugs" ? "approve" : sectionId);
@@ -51,17 +53,32 @@ export default function Nav() {
     setMenuOpen(false);
   }
 
-  const links = LINKS.map(({ id, label }) => (
+  const links = LINKS.map(({ id, label, ground }) => (
     <button
       key={id}
       type="button"
       onClick={() => goTo(id)}
       aria-current={current === id ? "true" : undefined}
       className={clsx(
-        "min-h-[44px] text-left text-lg font-medium underline-offset-[6px] hover:underline lg:px-2.5 lg:text-[15px]",
+        "flex min-h-[44px] items-center gap-3 text-left text-lg font-medium underline-offset-[5px] hover:underline",
+        "lg:flex-col lg:items-stretch lg:justify-center lg:gap-0.5 lg:px-2.5 lg:text-[15px] lg:leading-snug",
         current === id ? "text-accent underline decoration-2" : "text-text-primary"
       )}
     >
+      {/* The border is on its own element: a ground class changes the text colour too. */}
+      <span
+        aria-hidden="true"
+        className={clsx(
+          "h-5 w-5 flex-none border border-text-primary lg:w-auto",
+          current === id ? "lg:h-2.5" : "lg:mt-1 lg:h-1.5"
+        )}
+      >
+        <span
+          data-swatch
+          className={clsx("block h-full", ground && `ground-${ground}`)}
+          style={ground ? undefined : { backgroundImage: PANEL_COLOURS }}
+        />
+      </span>
       {label}
     </button>
   ));

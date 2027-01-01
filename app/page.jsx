@@ -17,10 +17,14 @@ import Skills from "@/components/portfolio/Skills";
 import Education from "@/components/portfolio/Education";
 import Certificates from "@/components/portfolio/Certificates";
 import Contact from "@/components/portfolio/Contact";
+import Tape from "@/components/portfolio/Tape";
 import Footer from "@/components/portfolio/Footer";
 import ChatWidget from "@/components/chat/ChatWidget";
+import { useIdleLayout } from "@/components/portfolio/useIdleLayout";
 
 export default function HomePage() {
+  useIdleLayout();
+
   return (
     // reducedMotion="user": Motion skips transform animations when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
@@ -31,7 +35,9 @@ export default function HomePage() {
           <ApprovalRace />
           <BugHunt />
           <Projects />
+          <Tape section="projects" />
           <Experience />
+          <Tape section="experience" />
           <About />
           <Skills />
           <Education />

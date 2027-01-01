@@ -1,10 +1,16 @@
 import { it, expect } from "vitest";
-import { rolesTitle, educationTitle } from "../lib/sectionTitles.js";
+import { rolesTitle, restTitle, educationTitle } from "../lib/sectionTitles.js";
 
 it("counts the roles", () => {
   expect(rolesTitle([1, 2, 3, 4, 5])).toBe("Five roles so far");
   expect(rolesTitle([1, 2, 3, 4, 5, 6])).toBe("Six roles so far");
-  expect(rolesTitle(Array(12).fill(1))).toBe("12 roles so far");
+  expect(rolesTitle(Array(13).fill(1))).toBe("13 roles so far");
+});
+
+it("counts the other projects", () => {
+  expect(restTitle(12)).toBe("Twelve more, in plain sight");
+  expect(restTitle(1)).toBe("One more, in plain sight");
+  expect(restTitle(13)).toBe("13 more, in plain sight");
 });
 
 it("falls back to the plain label", () => {

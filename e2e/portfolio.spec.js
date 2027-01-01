@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { PORTFOLIO_DEFAULTS } from "../lib/portfolioDefaults";
+import { PROJECT_DEMOS } from "../lib/projectDemos";
+import { openHome, projectOpener } from "./helpers";
 
 const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
 const NAV_LABELS = ["Play", "Projects", "Experience", "About", "Skills", "Education", "Certificates"];
@@ -41,14 +44,31 @@ for (const theme of ["dark", "light"]) {
 test("the headings say what each section shows", async ({ page }) => {
   await page.goto("/");
   for (const [id, title] of [
+    ["projects", "The real work. Go on, touch it."],
     ["experience", "Five roles so far"],
     ["about", "Who checks the slips"],
     ["skills", "Pick a tool. See where I used it."],
     ["education", "Informatics, GPA 3.82"],
-    ["certificates", "Every certificate, open to read"],
+    ["certificates", "Every certificate. Read the small print."],
   ]) {
     await expect(page.locator(`#${id} h2`)).toHaveText(title);
   }
+});
+
+test("the three loud headings fit the screen", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ["projects", "experience", "certificates"]) {
+      const right = await page.locator(`#${id} h2`).evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().right;
+      });
+      expect(right, `${id} at ${width}px`).toBeLessThanOrEqual(width);
+    }
+  }
+  await expect(page.locator("#projects h2")).toHaveCSS("font-size", "264px");
 });
 
 test("the graduation cutout does not cover the Education heading", async ({ page }) => {
@@ -188,9 +208,11 @@ test("every project card opens its details, and every screenshot loads", async (
 
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
-    const name = (await card.locator("h3").textContent()).trim();
+    const name = (await card.locator("h3, h4").first().textContent()).trim();
     await card.scrollIntoViewIfNeeded();
-    await card.click({ position: { x: 24, y: 24 } });
+    // A whole tile opens its project; a panel, which holds a demo, has a button for it.
+    if (await card.getAttribute("id")) await projectOpener(card).click();
+    else await card.click({ position: { x: 24, y: 24 } });
 
     const dialog = page.getByRole("dialog");
     await expect(dialog, name).toBeVisible();
@@ -210,7 +232,7 @@ test("every project card opens its details, and every screenshot loads", async (
 
 test("a project card opens with the keyboard", async ({ page }) => {
   await page.goto("/");
-  const opener = page.locator("#projects article").first().getByRole("button");
+  const opener = projectOpener(page.locator("#projects article").first());
   await opener.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -226,15 +248,50 @@ test("a project card opens with the keyboard", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
-test("four projects are featured with what they are, the rest are listed", async ({ page }) => {
-  await page.goto("/");
-  const cards = page.locator("#projects article");
-  await expect(cards).toHaveCount(16);
-  await expect(cards.filter({ hasText: "What it is" })).toHaveCount(4);
-  await expect(cards.first()).toContainText("About 160 tests across 13 files");
+test("four projects get a panel, the rest a tile, also when none is featured", async ({ page }) => {
+  const projects = PORTFOLIO_DEFAULTS.projects.map((p) => ({ ...p, highlight: false }));
+  for (const content of [{}, { projects }]) {
+    await openHome(page, { content });
+    const panels = page.locator("#projects article[id^=panel-]");
+    await expect(panels).toHaveCount(4);
+    await expect(page.locator("#projects article")).toHaveCount(16);
+    for (const name of Object.keys(PROJECT_DEMOS)) await expect(panels.filter({ hasText: name })).toHaveCount(1);
+    await expect(page.locator("#projects")).toContainText("Twelve more, in plain sight");
+    await expect(panels.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+  }
   // Buttons reset font-stretch, so the narrow heading face has to be inherited on purpose.
-  await expect(cards.first().getByRole("button")).toHaveCSS("font-stretch", "75%");
-  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+  await expect(page.getByTestId("project-grid").locator("h4 button").first()).toHaveCSS("font-stretch", "64%");
+});
+
+test("the filters show matching projects and say how many", async ({ page }) => {
+  await openHome(page);
+  const grid = page.getByTestId("project-grid");
+  await page.getByRole("button", { name: "At work", exact: true }).click();
+  await expect(grid.getByRole("article")).toHaveCount(7);
+  await expect(page.locator("#projects")).toContainText("Showing 7 of 12. Open one for the whole story.");
+});
+
+test("a fact that the dashboard text no longer backs is not shown", async ({ page }) => {
+  await openHome(page, { content: { projects: [{ name: "QA Automation Suite", description: "Has found 9 confirmed bugs, each re-checked by hand." }] } });
+  const panel = page.locator("#panel-0");
+  await expect(panel).toContainText("each re-checked by hand");
+  await expect(panel).not.toContainText("13 files");
+});
+
+test("a panel's heading never runs under its demo", async ({ page }) => {
+  await openHome(page);
+  await expect(page.locator("#projects [data-panel-side]")).toHaveCount(4);
+  for (const width of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const clash = await page.locator("#projects article[id^=panel-]").evaluateAll((els) => els.filter((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector("h3"));
+      const text = range.getBoundingClientRect();
+      const side = el.querySelector("[data-panel-side]").getBoundingClientRect();
+      return text.right > side.left && text.bottom > side.top;
+    }).length);
+    expect(clash, `${width}px`).toBe(0);
+  }
 });
 
 test("a case study without text counts as none", async ({ page }) => {
@@ -250,16 +307,15 @@ test("a case study without text counts as none", async ({ page }) => {
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("See the details");
   await expect(cards.nth(1)).toContainText("Read the case study");
-  await expect(cards.nth(1)).not.toContainText("What it is");
 
   const dialog = page.getByRole("dialog");
-  await cards.nth(0).getByRole("button").click();
+  await projectOpener(cards.nth(0)).click();
   await expect(dialog).toContainText("The description.");
   await expect(dialog).not.toContainText("Approach");
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 
-  await cards.nth(1).getByRole("button").click();
+  await projectOpener(cards.nth(1)).click();
   await expect(dialog).toContainText("It works.");
   await expect(dialog).not.toContainText("Approach");
 });
@@ -270,13 +326,13 @@ test("company work without a link says it is proprietary", async ({ page }) => {
   await expect(cards.filter({ hasText: "QA Automation Suite" })).toContainText("Proprietary");
   await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Proprietary");
   // Projects further down say it in their details.
-  await cards.filter({ hasText: "QA Automation Suite" }).getByRole("button").click();
+  await projectOpener(cards.filter({ hasText: "QA Automation Suite" })).click();
   await expect(page.getByRole("dialog", { name: /QA Automation Suite/ })).toContainText("Proprietary");
 });
 
 test("a close request without a key, such as Android Back, closes the case study", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#projects article").first().getByRole("button").click();
+  await projectOpener(page.locator("#projects article").first()).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.evaluate((el) => el.requestClose());
@@ -287,7 +343,7 @@ test("closing a viewer with × returns the focus to what opened it", async ({ pa
   await page.goto("/");
   for (const [opener, close] of [
     [page.locator("#education").getByRole("button", { name: /^View photo:/ }).first(), "Close photo"],
-    [page.locator("#certificates").getByRole("button", { name: /^View certificate:/ }).first(), "Close certificate"],
+    [page.locator("#certificates").getByRole("button", { name: /^Open full size:/ }).first(), "Close certificate"],
   ]) {
     await opener.focus();
     await page.keyboard.press("Enter");
@@ -355,7 +411,7 @@ test("long words are not cut off", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#contact h2")).toContainText("wanted");
   await page.setViewportSize({ width: 320, height: 700 });
-  const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
+  const cut = await page.locator("main h2, main h3, main h4").evaluateAll((els) =>
     els
       .map((el) => {
         const range = document.createRange();
@@ -384,7 +440,7 @@ test("a project with only a name and a description still works", async ({ page }
 });
 
 test("graduation photo viewer steps through photos", async ({ page }) => {
-  await page.goto("/");
+  await openHome(page);
   await page.locator("#education").getByRole("button", { name: /^View photo:/ }).first().click();
   const viewer = page.locator("dialog[open]");
   await expect(viewer).toContainText("1 / 3");
@@ -395,8 +451,8 @@ test("graduation photo viewer steps through photos", async ({ page }) => {
 });
 
 test("certificate viewer opens and closes", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /^View certificate:/ }).first().click();
+  await openHome(page);
+  await page.getByRole("button", { name: /^Open full size:/ }).first().click();
   await expect(page.locator("dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -481,4 +537,75 @@ test("the projects for a skill are on screen after choosing it at the bottom of 
   await skill.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 10, behavior: "instant" }));
   await skill.dispatchEvent("click");
   await expect(page.locator("#skills dd p").first()).toBeInViewport({ ratio: 1 });
+});
+
+test("a tile's picture never pushes its text out of sight", async ({ page }) => {
+  await openHome(page);
+  const tile = page.getByTestId("project-grid").getByRole("article").filter({ has: page.locator("img") }).first();
+  await tile.locator("img").scrollIntoViewIfNeeded();
+  expect(await tile.evaluate((el) => ((el.scrollLeft = 50), el.scrollLeft))).toBe(0);
+});
+
+for (const theme of ["dark", "light"]) {
+  test(`each navigation link carries its section's colour (${theme})`, async ({ page, isMobile }) => {
+    await openHome(page, { theme });
+    if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const [label, id] of [["Play", "approve"], ["Experience", "experience"], ["About", "about"], ["Skills", "skills"], ["Education", "education"], ["Certificates", "certificates"]]) {
+      const link = nav.getByRole("button", { name: label, exact: true }).filter({ visible: true });
+      const ground = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(link.locator("[data-swatch]"), label).toHaveCSS("background-color", ground);
+    }
+    await expect(nav.getByRole("button", { name: "Projects", exact: true }).filter({ visible: true }).locator("[data-swatch]")).toHaveCSS(
+      "background-image",
+      /linear-gradient/
+    );
+  });
+}
+
+for (const reducedMotion of ["reduce", "no-preference"]) {
+  test(`a navigation link lands on its section's top (motion: ${reducedMotion})`, async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => { window.requestIdleCallback = () => 0; }); // never idle: the click has to lay out the page
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const [label, id] of [["Experience", "experience"], ["Certificates", "certificates"], ["Projects", "projects"]]) {
+      await openHome(page);
+      if (isMobile) await page.getByRole("button", { name: "Toggle menu" }).click();
+      await nav.getByRole("button", { name: label, exact: true }).filter({ visible: true }).click();
+      const offset = () => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60));
+      await expect.poll(offset, { message: label, timeout: 15_000 }).toBeLessThanOrEqual(2);
+      await page.waitForTimeout(500);
+      expect(await offset(), `${label}, at rest`).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test("a link with a section's name lands on it", async ({ page }) => {
+  await page.route("**/api/portfolio", (route) => route.fulfill({ json: { content: {} } }));
+  // A font that arrives during the browser's jump changes every height; that is not tested here.
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto("/#certificates");
+  const top = () => page.locator("#certificates").evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60));
+  await expect(page.locator("#contact")).toHaveAttribute("data-laid-out", "");
+  await expect.poll(top).toBeLessThanOrEqual(2);
+});
+
+test("the first click after scrolling down isn't lost", async ({ page }) => {
+  await page.addInitScript(() => { window.requestIdleCallback = () => 0; }); // never idle
+  await openHome(page);
+  const button = page.locator("#skills").getByRole("button", { name: "Playwright", exact: true });
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the page stays where someone has scrolled to before it was laid out", async ({ page }) => {
+  for (const id of ["experience", "skills", "certificates"]) {
+    await openHome(page);
+    const section = page.locator(`#${id}`);
+    await section.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await expect(page.locator("#contact")).toHaveAttribute("data-laid-out", "");
+    await page.waitForTimeout(500);
+    expect(await section.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60)), id).toBeLessThanOrEqual(2);
+  }
 });

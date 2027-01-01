@@ -1,8 +1,8 @@
 # Portfolio redesign: two things to break
 
 Status: approved by the owner on 1 January 2027, and released the same day.
-Amended on 1 January 2027: brighter colours, and one motif, the slip and the stamp. This text is the current design; the first version is in git history.
-Reference mockups (private to the owner): first version https://claude.ai/artifact/58rfLQq6hzZ1bLswmd3JdS, slip and stamp https://claude.ai/artifact/2yMJxejkj4DVT97YBPHMNq
+Amended twice on 1 January 2027: first brighter colours and one motif, the slip and the stamp (stage 1); then demos, folders, and a certificate desk (stage 2). This text is the current design; earlier versions are in git history.
+Reference mockups (private to the owner): first version https://claude.ai/artifact/58rfLQq6hzZ1bLswmd3JdS, slip and stamp https://claude.ai/artifact/2yMJxejkj4DVT97YBPHMNq, stage 2 https://claude.ai/artifact/R9uwTP66rLF7ajgd1hjihd
 
 ## Intent
 
@@ -14,11 +14,14 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 
 **Why it was amended.** After release, the page still looked dark and plain beside the reference site. Measured in the dark theme at 1920×911, bright colour filled 9% of the page height, against about 50% there; near-black filled 42% against 35%. The page also had no picture of its own. The amendment gives it one: a request slip that gets stamped, which fits both the approval system and the testing work. It doesn't copy the reference's spreadsheet.
 
-**Two stages.** Stage 1: colours, headings, hero, Skills. Stage 2, after the owner has seen stage 1: Experience, Certificates, and Projects (see "Stage 2").
+**Two stages.** Stage 1: colours, headings, hero, Skills. Stage 2: Projects, Experience, and Certificates.
+
+**Why stage 2 is louder.** The owner wants these sections as busy, interactive, and informative as the reference site, and still easy to understand. Measured there on 1 January 2027: 313 buttons and 48 inputs on the page, and projects as full-width panels with a working demo beside three facts. The owner approved the stage 2 mockup, which has 107 buttons and 14 inputs in these three sections. It borrows that structure, not its spreadsheet look: ours is paper, folders, and stamps.
 
 ## Goals
 
 - A visitor can break something within one click of the hero.
+- Each of the four main projects and each role has one thing to try, and it shows something true about that work.
 - Full-colour sections and very large condensed headings, as in the mockup.
 - All existing content stays: About, Experience, 16 projects, Skills, Education, certificates, contact, Kaia, light and dark mode.
 - Content still comes from the dashboard. No database schema change.
@@ -28,15 +31,16 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 ## Non-goals
 
 - No redesign of the dashboard, login, or privacy pages. They only pick up the new font and the more readable muted colour, because they share the tokens.
-- No third full toy. Small interactions built on the slip are welcome where they show something true about the work, such as the slips in the hero and the project slips in Skills. No scores, no countdown, no sound, no WebGL.
-- No new dashboard fields, no Tailwind v4, no new UI library.
+- No points, ranking, countdown, sound, or WebGL. A "Found" stamp on a question is fine: it marks an answer, not a score.
+- No demo without a true point about the work it stands beside.
+- No new dashboard fields, no Tailwind v4, no new UI or physics library.
 - No live CI numbers (see "Test results in the hero").
 
 ## Anti-goals
 
-- Passing a simulation off as a real system. Both toys and the hero's slips say what is made up.
+- Passing a simulation off as a real system. The toys, the hero's slips, and every demo say what is made up or simplified.
 - An animation that claims to verify something. A scan that checks nothing must not say "scan them" or "verified".
-- Hiding content behind an interaction. Every role, skill, project, and certificate can be read without dragging or clicking.
+- Hiding content behind dragging or playing. The name, period, and company of every role, and every skill, project, and certificate, can be read without an interaction. A role's story is in a folder: one click opens it, "Open all folders" opens all five, and the folders also open without JavaScript.
 - Numbers or claims the content doesn't support.
 - Naming confidential products or clients. `__tests__/portfolioDefaults.test.js` keeps guarding this.
 - The toys hiding the work. "See projects" sits next to "Break something" in the hero.
@@ -48,19 +52,21 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 | 1 | Hero (`hero`) | tomato | same | Name, slips, portrait, tagline, two buttons; test results on a black band |
 | 2 | Try to approve this twice (`approve`) | green, rust when a decision is lost | same | Toy 1 |
 | 3 | Find the bugs before my scanner does (`bugs`) | yellow | same | Toy 2 |
-| 4 | The real work, with evidence (`projects`) | cream | same | 4 featured projects, then the other 12 |
-| 5 | Five roles so far (`experience`) | violet | same | 5 roles |
+| 4 | The real work. Go on, touch it. (`projects`) | cream; panels tomato, green, yellow, pink; the rest black | same | 4 featured projects with demos, then the other 12 |
+| 5 | Five roles so far (`experience`) | violet; folders yellow, pink, green, tomato, cream | same | 5 folders, one per role |
 | 6 | Who checks the slips (`about`) | green | same | Text, facts, outdoor photo |
 | 7 | Pick a tool. See where I used it. (`skills`) | night | paper | Skills linked to projects, languages, stats |
 | 8 | Informatics, GPA 3.82 (`education`) | cream | same | Degree and graduation photos |
-| 9 | Every certificate, open to read (`certificates`) | pink | same | 6 certificates in 2 groups |
+| 9 | Every certificate. Read the small print. (`certificates`) | pink; desk violet | same | 3 questions, a desk with 8 pages, a list of 6 certificates |
 | 10 | Contact (`contact`) and footer | tomato | same | Email, LinkedIn, GitHub, Kaia |
 
 Headings that state a fact take it from the content: the number of roles in Experience, and the degree and GPA in Education. If a value is missing, the heading falls back to "Experience" or "Education". The navigation keeps its short labels.
 
 Existing `id`s stay, so old links keep working.
 
-**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About.
+Two moving tapes with facts stand between sections 4 and 5, and 5 and 6.
+
+**Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About. Each link carries a small bar in the colour of its section, and Projects one in the four colours of its panels, so a visitor learns which colour is where. The bar has an outline, because cream and night would vanish on the navigation's own ground. It is decoration: the label and the underline say which link is current.
 
 **Hero.** The name fills the width, all in black: cream on tomato is only 2.75:1. The tagline is the dashboard's text. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The graduation portrait stands on the hero's lower edge, at the right. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
 
@@ -72,11 +78,35 @@ Existing `id`s stay, so old links keep working.
 - By keyboard, each request is reached once. When one gets focus, the row stops and that slip is brought fully into view.
 - With reduced motion the row doesn't move and can be scrolled sideways. Without JavaScript the slips are only a picture.
 
-**Projects.** A featured project shows its name, status (`metric`), "What it is" (`description`), and "Result" (`caseStudy.result`). The mockup had separate "Evidence" and "Limits" columns, but the existing results already contain both ("No usage numbers are shared here"), so one column avoids new dashboard fields and duplicate text. The other projects are a compact list: name, type, status. Every project opens the existing case-study dialog.
+**Projects.** At the top, one tile per demo jumps to its panel. Each featured project is a full-width panel: name, status (`metric`), type and company, description, three facts, a button for the existing case-study dialog, the public link if there is one, and a demo beside it. Work without a public link keeps the line "Proprietary, no public link".
 
-Featured means `highlight: true`, a switch the dashboard already has. All 16 are off today, in code and in the live content. If none is on, the first four in the list are featured. The code defaults will turn it on for QA Automation Suite (moved to first place), Reimbursement & Budget System, Test Management Platform, and Deutsch Lernen.
+| Project | Demo | What it shows |
+|---|---|---|
+| QA Automation Suite | Eight made-up sections share one text colour. Change it, and each is checked for contrast. | One shared styling issue affected 8 sections |
+| Reimbursement & Budget System | Move a request through 20 days: approve, reject, add a receipt, or do nothing | Two approval paths, reminders, overdue handling, and a log |
+| Test Management Platform | Save a test run again, before and after the fix | Saving again used to erase results |
+| Deutsch Lernen | Rate German words and watch the gap until the next review | The SM-2 schedule the app uses |
 
-**Experience.** Period, role, company, full description, tags, and the existing links to matching certificates.
+- The contrast and the SM-2 gaps are really calculated. The request, its day counts, and the test steps are made up, and the demo says so.
+- The colour and the request demo play once when first seen, for less than five seconds. Any use by the visitor stops that for good. With reduced motion they don't play by themselves.
+- The facts are in the code, beside the demos, because the dashboard has no field for them. Each names the phrase in the project's own text that backs it, and is shown only while that phrase is there. So an edit in the dashboard can remove a fact but never contradict it.
+- A demo belongs to a project by name. A featured project without one shows its screenshots, or else its result.
+
+The other projects are a grid of coloured tiles under "Twelve more, in plain sight" (the number follows the content): name, status, type, and a screenshot where there is one. Filters: All, At work, On my own, Live to try, Designed in Figma. Each tile opens the dialog.
+
+Featured means `highlight: true`, a switch the dashboard already has. All 16 are off in the live content (checked on 1 January 2027), while the code defaults have four on. If none is on, the projects with a demo are featured, filled up to four from the top of the list. So the live page shows four demos before the owner changes anything.
+
+**Experience.** Each role is a full-width folder. Its front shows period, role, and company. Inside are the full description, tags, a button for a matching certificate, and one thing to try. The first folder is open.
+
+| Role | To try |
+|---|---|
+| Software Developer | Seven systems, each opens its project |
+| Bootcamp | A made-up staff table: filter by skill, delete several, restore them, or switch to view only |
+| UI/UX Designer | Slide from wireframe to screen, an illustration |
+| Project Manager | Let the funding come late, and see when to raise it |
+| Lab Assistant | Move one of 30 made-up scores, and compare mean and median |
+
+A role from the dashboard without one of these shows only its text, at full width.
 
 **About.** The heading and facts stand beside the text. The outdoor photo stays. The graduation portrait is in the hero.
 
@@ -89,7 +119,17 @@ Featured means `highlight: true`, a switch the dashboard already has. All 16 are
 
  Languages show their level in words ("Native", "Intermediate") instead of rings with percentages, because the percentages have no source.
 
-**Education and Certificates.** Same content, photo viewer, and certificate viewer, restyled.
+**Education.** Same content and photo viewer, restyled.
+
+**Certificates.** All eight pages lie on a desk with a magnifier of 2× to 5×.
+
+- With a mouse, the certificates and the magnifier can be dragged. With a finger, only the magnifier drags, so that the page still scrolls; tapping a certificate puts the magnifier on it. By keyboard, each certificate and the magnifier is a button that the arrow keys move.
+- A line under the desk names what is under the magnifier.
+- Three questions have their answer in the small print: the day the bootcamp ended, who signed as AIESEC in UGM's president, and when the last lab certificate was signed. "Show me" moves the magnifier there, so nobody has to drag.
+- "Sort into two piles" splits work and teaching from organisations. "Put it all back" restores the desk.
+- Below, a list has every certificate's date, title, issuer, and summary, with "Open full size" (the existing viewer) and "Magnify" for each page.
+
+**Without JavaScript.** Demos, filters, the questions, and the desk are not shown, because they would do nothing. All text stays, and the folders open.
 
 **Contact.** The dashboard's heading and subtext, email, LinkedIn, and "Chat with Kaia", which opens the existing widget. "Open to opportunities" moves here from the hero. "Response time < 24h" goes. The footer keeps the copyright, privacy link, and social links.
 
@@ -172,8 +212,8 @@ Known limit: the linked run shows signed-out visitors that each job passed, but 
 | Name | Value | Used for |
 |---|---|---|
 | night | `#0B0907` | dark ground, text on light grounds |
-| paper | `#FFFDF8` | light ground |
-| cream | `#F4ECDD` | Projects, Education, text on night, violet, and rust |
+| paper | `#FFFDF8` | light ground, demos, folder contents |
+| cream | `#F4ECDD` | Projects, Education, one folder, text on night, violet, and rust |
 | tomato | `#FF5233` | Hero, Contact, footer |
 | green | `#00B871` | toy 1, About |
 | yellow | `#FFB800` | toy 2, project status, highlights on night |
@@ -194,11 +234,11 @@ A lost decision turns toy 1 rust, not tomato. The hero above it is tomato, so th
 
 The theme switch now changes only the navigation, Skills, the chat, and the other night parts, to paper. Toy 1's black panel and the test results stay black.
 
-**Type.** Archivo replaces Fraunces and Inter. Headings use its narrow width at weight 800; everything else uses normal width. JetBrains Mono stays for labels, dates, and code. Both are self-hosted through `next/font`; the installed Next.js 16.5.3 lists Archivo with a width axis of 62–125.
+**Type.** Archivo replaces Fraunces and Inter. Headings use its narrow width at weight 800, and those of Projects, Experience, and Certificates are the largest, up to 264px; everything else uses normal width. JetBrains Mono stays for labels, dates, and code. Both are self-hosted through `next/font`; the installed Next.js 16.5.3 lists Archivo with a width axis of 62–125.
 
 **Shape.** Square corners and solid colours. No glass, glow, gradient text, grain, or decorative numbers.
 
-**Motion.** Motion keeps the section reveals and the dialog. Anime.js keeps the letter-by-letter name. The slips in the hero move with CSS. With reduced motion, the name isn't split, the slips and the scan line don't move, and results arrive after 0.12 s.
+**Motion.** Motion keeps the section reveals and the dialog. Anime.js keeps the letter-by-letter name. The slips in the hero and the tapes move with CSS; each has its own pause button. With reduced motion, the name isn't split, the slips, tapes, and scan line don't move, demos don't play by themselves, and results arrive after 0.12 s.
 
 ## Constraints
 
@@ -214,28 +254,23 @@ The theme switch now changes only the navigation, Skills, the chat, and the othe
 
 The owner chose the direction. The build approach was the author's call, and the owner confirmed it with this document.
 
+Stage 2 follows the first approach too: the rules behind each demo are plain functions, and the display is React and CSS. Canvas with a physics library was suggested for the certificates and folders. It isn't needed: nothing there falls or collides, and text on a canvas can't be read by a screen reader or selected.
+
 ## How it's checked
 
-- **Unit:** the approval rule and the scanner are plain functions with their own tests, separate from the display.
+- **Unit:** the approval rule, the scanner, and the rule behind each demo and the desk are plain functions with their own tests, separate from the display.
+- **Facts:** a unit test fails if a fact in a panel or on a tape isn't backed by the default content.
 - **Browser, desktop and phone:** both toys, including the start from the hero, the result word, the switch, dropped decisions, keyboard use, and the scanner finding exactly its five; the seven shop tests in both directions; no sideways scroll from 320px to 1440px; every project, photo, and certificate still opens.
-- **Accessibility:** an axe-core scan of the whole page in both themes, excluding the sample shop, whose faults are deliberate. `axe-core` becomes a direct development dependency; today it's only there through ESLint.
+- **Accessibility:** an axe-core scan of the whole page in both themes, also with every folder open. It leaves out the sample shop and the eight colour samples, whose faults are deliberate. `axe-core` becomes a direct development dependency; today it's only there through ESLint.
 - **Speed:** Lighthouse on mobile before and after, same machine and settings. The new page must not score lower.
 
 Existing tests that change on purpose: the two about the gradient name, the hero item count, the font names, the navigation labels, and the language rings. The others should pass, with at most selector updates.
 
-## Stage 2
-
-Not planned in detail yet. The owner decides after seeing stage 1.
-
-- **Experience:** the roles as a stack of slips. All five stay readable without moving anything.
-- **Certificates:** put one on a scanner to open it, by dragging or with a button.
-- **Projects:** a "Save it again" simulation was suggested outside this repository. It needs its own description first.
-
 ## Release
 
-Stage 1 is one branch, `feat/slip-and-stamp`, merged once, after the owner has seen it on a preview. There is no database change, so undoing it means reverting the merge.
+Stage 1 is one branch, `feat/slip-and-stamp` (pull request #71). Stage 2 is a second branch on top of it, `feat/portfolio-demos`, merged after it. Each is merged once, after the owner has seen it on a preview. There is no database change, so undoing one means reverting its merge.
 
-The owner's steps in the dashboard are in pull request #69. They don't depend on this amendment.
+The owner's steps in the dashboard are in pull request #69. They don't depend on these amendments.
 
 ## Left to the builder
 
