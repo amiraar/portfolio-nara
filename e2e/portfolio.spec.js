@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { PORTFOLIO_DEFAULTS } from "../lib/portfolioDefaults";
+import { PROJECT_DEMOS } from "../lib/projectDemos";
+import { openHome, projectOpener } from "./helpers";
 
 const SECTIONS = ["hero", "approve", "bugs", "projects", "experience", "about", "skills", "education", "certificates", "contact"];
 const NAV_LABELS = ["Play", "Projects", "Experience", "About", "Skills", "Education", "Certificates"];
@@ -205,9 +208,11 @@ test("every project card opens its details, and every screenshot loads", async (
 
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
-    const name = (await card.locator("h3").textContent()).trim();
+    const name = (await card.locator("h3, h4").first().textContent()).trim();
     await card.scrollIntoViewIfNeeded();
-    await card.click({ position: { x: 24, y: 24 } });
+    // A whole tile opens its project; a panel, which holds a demo, has a button for it.
+    if (await card.getAttribute("id")) await projectOpener(card).click();
+    else await card.click({ position: { x: 24, y: 24 } });
 
     const dialog = page.getByRole("dialog");
     await expect(dialog, name).toBeVisible();
@@ -227,7 +232,7 @@ test("every project card opens its details, and every screenshot loads", async (
 
 test("a project card opens with the keyboard", async ({ page }) => {
   await page.goto("/");
-  const opener = page.locator("#projects article").first().getByRole("button");
+  const opener = projectOpener(page.locator("#projects article").first());
   await opener.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -243,15 +248,50 @@ test("a project card opens with the keyboard", async ({ page }) => {
   await expect(opener).toBeFocused();
 });
 
-test("four projects are featured with what they are, the rest are listed", async ({ page }) => {
-  await page.goto("/");
-  const cards = page.locator("#projects article");
-  await expect(cards).toHaveCount(16);
-  await expect(cards.filter({ hasText: "What it is" })).toHaveCount(4);
-  await expect(cards.first()).toContainText("About 160 tests across 13 files");
+test("four projects get a panel, the rest a tile, also when none is featured", async ({ page }) => {
+  const projects = PORTFOLIO_DEFAULTS.projects.map((p) => ({ ...p, highlight: false }));
+  for (const content of [{}, { projects }]) {
+    await openHome(page, { content });
+    const panels = page.locator("#projects article[id^=panel-]");
+    await expect(panels).toHaveCount(4);
+    await expect(page.locator("#projects article")).toHaveCount(16);
+    for (const name of Object.keys(PROJECT_DEMOS)) await expect(panels.filter({ hasText: name })).toHaveCount(1);
+    await expect(page.locator("#projects")).toContainText("Twelve more, in plain sight");
+    await expect(panels.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+  }
   // Buttons reset font-stretch, so the narrow heading face has to be inherited on purpose.
-  await expect(cards.first().getByRole("button")).toHaveCSS("font-stretch", "75%");
-  await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Personal Project · Personal project");
+  await expect(page.getByTestId("project-grid").locator("h4 button").first()).toHaveCSS("font-stretch", "64%");
+});
+
+test("the filters show matching projects and say how many", async ({ page }) => {
+  await openHome(page);
+  const grid = page.getByTestId("project-grid");
+  await page.getByRole("button", { name: "At work", exact: true }).click();
+  await expect(grid.getByRole("article")).toHaveCount(7);
+  await expect(page.locator("#projects")).toContainText("Showing 7 of 12. Open one for the whole story.");
+});
+
+test("a fact that the dashboard text no longer backs is not shown", async ({ page }) => {
+  await openHome(page, { content: { projects: [{ name: "QA Automation Suite", description: "Has found 9 confirmed bugs." }] } });
+  const panel = page.locator("#panel-0");
+  await expect(panel).toContainText("each re-checked by hand");
+  await expect(panel).not.toContainText("13 files");
+});
+
+test("a panel's heading never runs under its demo", async ({ page }) => {
+  await openHome(page);
+  await expect(page.locator("#projects [data-panel-side]")).toHaveCount(4);
+  for (const width of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const clash = await page.locator("#projects article[id^=panel-]").evaluateAll((els) => els.filter((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector("h3"));
+      const text = range.getBoundingClientRect();
+      const side = el.querySelector("[data-panel-side]").getBoundingClientRect();
+      return text.right > side.left && text.bottom > side.top;
+    }).length);
+    expect(clash, `${width}px`).toBe(0);
+  }
 });
 
 test("a case study without text counts as none", async ({ page }) => {
@@ -267,16 +307,15 @@ test("a case study without text counts as none", async ({ page }) => {
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("See the details");
   await expect(cards.nth(1)).toContainText("Read the case study");
-  await expect(cards.nth(1)).not.toContainText("What it is");
 
   const dialog = page.getByRole("dialog");
-  await cards.nth(0).getByRole("button").click();
+  await projectOpener(cards.nth(0)).click();
   await expect(dialog).toContainText("The description.");
   await expect(dialog).not.toContainText("Approach");
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 
-  await cards.nth(1).getByRole("button").click();
+  await projectOpener(cards.nth(1)).click();
   await expect(dialog).toContainText("It works.");
   await expect(dialog).not.toContainText("Approach");
 });
@@ -287,13 +326,13 @@ test("company work without a link says it is proprietary", async ({ page }) => {
   await expect(cards.filter({ hasText: "QA Automation Suite" })).toContainText("Proprietary");
   await expect(cards.filter({ hasText: "Deutsch Lernen" })).not.toContainText("Proprietary");
   // Projects further down say it in their details.
-  await cards.filter({ hasText: "QA Automation Suite" }).getByRole("button").click();
+  await projectOpener(cards.filter({ hasText: "QA Automation Suite" })).click();
   await expect(page.getByRole("dialog", { name: /QA Automation Suite/ })).toContainText("Proprietary");
 });
 
 test("a close request without a key, such as Android Back, closes the case study", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#projects article").first().getByRole("button").click();
+  await projectOpener(page.locator("#projects article").first()).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.evaluate((el) => el.requestClose());
@@ -372,7 +411,7 @@ test("long words are not cut off", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#contact h2")).toContainText("wanted");
   await page.setViewportSize({ width: 320, height: 700 });
-  const cut = await page.locator("main h2, main h3").evaluateAll((els) =>
+  const cut = await page.locator("main h2, main h3, main h4").evaluateAll((els) =>
     els
       .map((el) => {
         const range = document.createRange();
@@ -498,4 +537,11 @@ test("the projects for a skill are on screen after choosing it at the bottom of 
   await skill.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 10, behavior: "instant" }));
   await skill.dispatchEvent("click");
   await expect(page.locator("#skills dd p").first()).toBeInViewport({ ratio: 1 });
+});
+
+test("a tile's picture never pushes its text out of sight", async ({ page }) => {
+  await openHome(page);
+  const tile = page.getByTestId("project-grid").getByRole("article").filter({ has: page.locator("img") }).first();
+  await tile.locator("img").scrollIntoViewIfNeeded();
+  expect(await tile.evaluate((el) => ((el.scrollLeft = 50), el.scrollLeft))).toBe(0);
 });

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { projectOpener } from "./helpers";
 
 const REVEAL_SECTIONS = ["approve", "bugs", "about", "experience", "projects", "skills", "education", "certificates", "contact"];
 
@@ -85,9 +86,7 @@ test("reduced motion: hero name is not split", async ({ page }) => {
 
 test("project modal animates out before it is removed", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator("#projects article").first();
-  await card.scrollIntoViewIfNeeded();
-  await card.click({ position: { x: 24, y: 24 } });
+  await projectOpener(page.locator("#projects article").first()).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   // Read the DOM in the same task as the key press, before any exit could finish.
@@ -157,9 +156,7 @@ test("CMS name with stray whitespace does not replay the heading", async ({ page
 
 test("the dialog root stays opaque while the backdrop and panel fade in", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator("#projects article").first();
-  await card.scrollIntoViewIfNeeded();
-  await card.click({ position: { x: 24, y: 24 } });
+  await projectOpener(page.locator("#projects article").first()).click();
   // The fade belongs on the backdrop and the panel, each with its own timing.
   const early = await page.locator('[role="dialog"]').evaluate((el) => getComputedStyle(el).opacity);
   expect(early).toBe("1");

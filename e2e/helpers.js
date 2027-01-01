@@ -11,6 +11,11 @@ export async function openHome(page, { theme = "dark", content = {} } = {}) {
   await page.goto("/");
 }
 
+/** The button that opens a project's dialog, in its panel or its tile. */
+export function projectOpener(card) {
+  return card.getByRole("button", { name: /^(Read the case study|See the details): / }).or(card.locator("h4 button"));
+}
+
 /** Scrolls a section into view and waits until its entrance has finished. */
 export async function showSection(page, id) {
   await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
