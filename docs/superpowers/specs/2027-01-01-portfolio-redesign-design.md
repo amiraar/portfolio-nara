@@ -1,7 +1,8 @@
 # Portfolio redesign: two things to break
 
-Status: approved by the owner on 1 January 2027.
-Reference mockup (private to the owner): https://claude.ai/artifact/58rfLQq6hzZ1bLswmd3JdS
+Status: approved by the owner on 1 January 2027, and released the same day.
+Amended on 1 January 2027: brighter colours, and one motif, the slip and the stamp. This text is the current design; the first version is in git history.
+Reference mockups (private to the owner): first version https://claude.ai/artifact/58rfLQq6hzZ1bLswmd3JdS, slip and stamp https://claude.ai/artifact/2yMJxejkj4DVT97YBPHMNq
 
 ## Intent
 
@@ -10,6 +11,10 @@ The current public page is tidy but static. The owner wants visitors to learn wh
 The page should show two things about him: he builds backend rules that hold up, and he finds what is broken. Each gets one small toy near the top. The real work follows, with evidence.
 
 The owner approved the mockup's direction, plus one addition: a caught bug also shows the Playwright test that catches it.
+
+**Why it was amended.** After release, the page still looked dark and plain beside the reference site. Measured in the dark theme at 1920×911, bright colour filled 9% of the page height, against about 50% there; near-black filled 42% against 35%. The page also had no picture of its own. The amendment gives it one: a request slip that gets stamped, which fits both the approval system and the testing work. It doesn't copy the reference's spreadsheet.
+
+**Two stages.** Stage 1: colours, headings, hero, Skills. Stage 2, after the owner has seen stage 1: Experience, Certificates, and Projects (see "Stage 2").
 
 ## Goals
 
@@ -23,13 +28,15 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 ## Non-goals
 
 - No redesign of the dashboard, login, or privacy pages. They only pick up the new font and the more readable muted colour, because they share the tokens.
-- No third toy, no scores, no countdown, no sound, no WebGL.
+- No third full toy. Small interactions built on the slip are welcome where they show something true about the work, such as the slips in the hero and the project slips in Skills. No scores, no countdown, no sound, no WebGL.
 - No new dashboard fields, no Tailwind v4, no new UI library.
 - No live CI numbers (see "Test results in the hero").
 
 ## Anti-goals
 
-- Passing a simulation off as a real system. Both toys say what is made up.
+- Passing a simulation off as a real system. Both toys and the hero's slips say what is made up.
+- An animation that claims to verify something. A scan that checks nothing must not say "scan them" or "verified".
+- Hiding content behind an interaction. Every role, skill, project, and certificate can be read without dragging or clicking.
 - Numbers or claims the content doesn't support.
 - Naming confidential products or clients. `__tests__/portfolioDefaults.test.js` keeps guarding this.
 - The toys hiding the work. "See projects" sits next to "Break something" in the hero.
@@ -38,22 +45,32 @@ The owner approved the mockup's direction, plus one addition: a caught bug also 
 
 | # | Section (`id`) | Ground, dark | Ground, light | Content |
 |---|---|---|---|---|
-| 1 | Hero (`hero`) | night | paper | Name, tagline, two buttons, test results |
+| 1 | Hero (`hero`) | tomato | same | Name, slips, portrait, tagline, two buttons; test results on a black band |
 | 2 | Try to approve this twice (`approve`) | green, rust when a decision is lost | same | Toy 1 |
-| 3 | Find the bugs before my scanner does (`bugs`) | amber | same | Toy 2 |
-| 4 | The real work, with evidence (`projects`) | cream | cream | 4 featured projects, then the other 12 |
-| 5 | Experience (`experience`) | night | paper | 5 roles |
-| 6 | About (`about`) | green | same | Graduation portrait, text, facts |
-| 7 | Skills (`skills`) | cream | cream | Skill groups, languages, stats |
-| 8 | Education (`education`) | night | paper | Degree and graduation photos |
-| 9 | Certificates (`certificates`) | night | paper | 6 certificates in 2 groups |
-| 10 | Contact (`contact`) and footer | green | same | Email, LinkedIn, GitHub, Kaia |
+| 3 | Find the bugs before my scanner does (`bugs`) | yellow | same | Toy 2 |
+| 4 | The real work, with evidence (`projects`) | cream | same | 4 featured projects, then the other 12 |
+| 5 | Five roles, newest on top (`experience`) | violet | same | 5 roles |
+| 6 | Who checks the slips (`about`) | green | same | Text, facts, outdoor photo |
+| 7 | Pick a tool. See where I used it. (`skills`) | night | paper | Skills linked to projects, languages, stats |
+| 8 | Informatics, GPA 3.82 (`education`) | cream | same | Degree and graduation photos |
+| 9 | Every certificate, open to read (`certificates`) | pink | same | 6 certificates in 2 groups |
+| 10 | Contact (`contact`) and footer | tomato | same | Email, LinkedIn, GitHub, Kaia |
+
+Headings that state a fact take it from the content: the number of roles in Experience, and the degree and GPA in Education. If a value is missing, the heading falls back to "Experience" or "Education". The navigation keeps its short labels.
 
 Existing `id`s stay, so old links keep working.
 
 **Navigation.** Fixed bar on a solid ground: Play, Projects, Experience, About, Skills, Education, Certificates, and the theme switch. "Play" goes to `approve`. Seven links at 14px or more won't fit at 768px, so the menu button is used below 1024px (today: below 768px). "Skip to content" goes to the main content instead of About.
 
-**Hero.** The name fills the width, with the second word highlighted. The tagline is the dashboard's text, which is longer than the mockup's. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The portrait moves to About. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
+**Hero.** The name fills the width, all in black: cream on tomato is only 2.75:1. The tagline is the dashboard's text. "Break something" goes to toy 1 and starts its first round (see Toy 1). "See projects" goes to Projects. The graduation portrait stands on the hero's lower edge, at the right. The "3 MVPs shipped" tag goes, because the stats say "4 products shipped".
+
+**Slips in the hero.** A row of made-up budget requests moves slowly behind the name and the portrait.
+
+- Clicking a slip stamps it. The stamp follows a rule, not chance: up to and including Rp 2,000,000 is approved, more is rejected, and the line below says by how much. Clicking again removes the stamp.
+- The line above the tagline says the requests are made up and names the limit.
+- The row moves for more than five seconds, so "Pause the slips" stops it. It also stops under the pointer.
+- By keyboard, each request is reached once. When one gets focus, the row stops and that slip is brought fully into view.
+- With reduced motion the row doesn't move and can be scrolled sideways. Without JavaScript the slips are only a picture.
 
 **Projects.** A featured project shows its name, status (`metric`), "What it is" (`description`), and "Result" (`caseStudy.result`). The mockup had separate "Evidence" and "Limits" columns, but the existing results already contain both ("No usage numbers are shared here"), so one column avoids new dashboard fields and duplicate text. The other projects are a compact list: name, type, status. Every project opens the existing case-study dialog.
 
@@ -61,9 +78,16 @@ Featured means `highlight: true`, a switch the dashboard already has. All 16 are
 
 **Experience.** Period, role, company, full description, tags, and the existing links to matching certificates.
 
-**About.** The graduation portrait (`public/profile/portrait.webp`, transparent background) stands on the green ground beside the text. The outdoor photo stays, smaller, further down.
+**About.** The heading and facts stand beside the text. The outdoor photo stays. The graduation portrait is in the hero.
 
-**Skills.** Same data. Languages show their level in words ("Native", "Intermediate") instead of rings with percentages, because the percentages have no source.
+**Skills.** Same data, linked to the projects by their tags. On 1 January 2027, 26 of the 42 skills match a project, in the code and in the live content.
+
+- A skill with a project is a button. Pressing it names the projects under that skill's group and fills their slips; the other slips are outlined. Pressing it again clears the choice. One skill at a time.
+- A skill without a project is plain text, and one line says so. Nothing implies proof that isn't there.
+- A match is an exact tag, ignoring case. Two names differ: "Prisma ORM" matches the tag "Prisma", and "Laravel" also matches "Laravel 12".
+- Every project slip stays readable in both states. Unselected slips change shape, not opacity.
+
+ Languages show their level in words ("Native", "Intermediate") instead of rings with percentages, because the percentages have no source.
 
 **Education and Certificates.** Same content, photo viewer, and certificate viewer, restyled.
 
@@ -149,22 +173,32 @@ Known limit: the linked run shows signed-out visitors that each job passed, but 
 |---|---|---|
 | night | `#0B0907` | dark ground, text on light grounds |
 | paper | `#FFFDF8` | light ground |
-| cream | `#F4ECDD` | Projects, Skills, text on dark and coloured grounds |
-| green | `#0E4B3A` | toy 1, About, Contact |
-| amber | `#E0A32E` | toy 2, highlights on night |
-| rust | `#A32E16` | lost decisions, missed bugs, highlight on paper |
-| pale amber | `#FFD98A` | highlights on green and rust |
+| cream | `#F4ECDD` | Projects, Education, text on night, violet, and rust |
+| tomato | `#FF5233` | Hero, Contact, footer |
+| green | `#00B871` | toy 1, About |
+| yellow | `#FFB800` | toy 2, project status, highlights on night |
+| violet | `#5B2EFF` | Experience |
+| pink | `#FF8AC4` | Certificates |
+| rust | `#A32E16` | lost decisions, rejected stamp, highlight on paper and cream |
+| stamp green | `#006B42` | approved stamp |
+| pale amber | `#FFD98A` | highlights on rust and on toy 1's black panel |
 | muted | `#A8957F` on night, `#6B5842` on paper and cream | secondary text |
 
-Measured contrast: cream on night 16.93, muted on night 6.88, brown on cream 5.77, cream on green 8.57, cream on rust 6.04, pale amber on rust 5.25, night on amber 8.94. Brown on paper is 6.66 and rust on paper 6.98. Three pairs fail and must not be used for text: amber on cream (1.89), brown on amber (3.05), and muted on green (3.48).
+Text is night on tomato, green, yellow, pink, and cream, and cream on night, violet, and rust. Highlights and secondary text on tomato, green, yellow, and pink are night; on violet they are cream.
 
-In light mode only the night sections change, to paper. Toy 1's black panel stays black.
+Measured contrast: night on tomato 6.16, on green 7.66, on yellow 11.46, on pink 9.17; cream on violet 5.45, on night 16.93, on rust 6.04; yellow on night 11.46; pale amber on rust 5.25; muted on night 6.88; brown on paper 6.66, on cream 5.77; rust on paper 6.98; stamp green on paper 6.49.
+
+These pairs fail and must not be used for text: cream on tomato (2.75), cream on green (2.21), yellow on violet (3.69), yellow on cream (1.48), rust on tomato (2.20), rust on pink (3.27).
+
+A lost decision turns toy 1 rust, not tomato. The hero above it is tomato, so the change would be hard to see.
+
+The theme switch now changes only the navigation, Skills, the chat, and the other night parts, to paper. Toy 1's black panel and the test results stay black.
 
 **Type.** Archivo replaces Fraunces and Inter. Headings use its narrow width at weight 800; everything else uses normal width. JetBrains Mono stays for labels, dates, and code. Both are self-hosted through `next/font`; the installed Next.js 16.5.3 lists Archivo with a width axis of 62–125.
 
 **Shape.** Square corners and solid colours. No glass, glow, gradient text, grain, or decorative numbers.
 
-**Motion.** Motion keeps the section reveals and the dialog. Anime.js keeps the letter-by-letter name. With reduced motion, the name isn't split, the slips and the scan line don't move, and results arrive after 0.12 s.
+**Motion.** Motion keeps the section reveals and the dialog. Anime.js keeps the letter-by-letter name. The slips in the hero move with CSS. With reduced motion, the name isn't split, the slips and the scan line don't move, and results arrive after 0.12 s.
 
 ## Constraints
 
@@ -189,17 +223,21 @@ The owner chose the direction. The build approach was the author's call, and the
 
 Existing tests that change on purpose: the two about the gradient name, the hero item count, the font names, the navigation labels, and the language rings. The others should pass, with at most selector updates.
 
+## Stage 2
+
+Not planned in detail yet. The owner decides after seeing stage 1.
+
+- **Experience:** the roles as a stack of slips. All five stay readable without moving anything.
+- **Certificates:** put one on a scanner to open it, by dragging or with a button.
+- **Projects:** a "Save it again" simulation was suggested outside this repository. It needs its own description first.
+
 ## Release
 
-One branch, `feat/portfolio-redesign`, merged once, after the owner has seen it running on a preview. There is no database change, so undoing it means reverting the merge.
+Stage 1 is one branch, `feat/slip-and-stamp`, merged once, after the owner has seen it on a preview. There is no database change, so undoing it means reverting the merge.
 
-The owner's steps in the dashboard after release:
-
-1. Projects: turn on "Featured" for the four projects and move QA Automation Suite to the top.
-2. Contact: change the GitHub link to `https://github.com/amiraar`. The current one, `github.com/amrlkurniawan`, returns 404 in code and on the live site. The code default is fixed in this change.
+The owner's steps in the dashboard are in pull request #69. They don't depend on this amendment.
 
 ## Left to the builder
 
 - File layout, component names, and exact spacing.
-- How the letter animation avoids clipping letters such as "p" at the new line height.
-- Whether the outdoor photo needs a new crop.
+- The exact size and position of the portrait, as long as the face is never covered.
