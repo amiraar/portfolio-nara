@@ -590,12 +590,22 @@ test("a link with a section's name lands on it", async ({ page }) => {
   await expect.poll(top).toBeLessThanOrEqual(2);
 });
 
-test("the first click isn't lost when the page hasn't been laid out yet", async ({ page }) => {
+test("the first click after scrolling down isn't lost", async ({ page }) => {
   await page.addInitScript(() => { window.requestIdleCallback = () => 0; }); // never idle
   await openHome(page);
   const button = page.locator("#skills").getByRole("button", { name: "Playwright", exact: true });
   await button.scrollIntoViewIfNeeded();
-  await expect(page.locator("#contact")).not.toHaveAttribute("data-laid-out");
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the page stays where someone has scrolled to before it was laid out", async ({ page }) => {
+  for (const id of ["experience", "skills", "certificates"]) {
+    await openHome(page);
+    const section = page.locator(`#${id}`);
+    await section.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await expect(page.locator("#contact")).toHaveAttribute("data-laid-out", "");
+    await page.waitForTimeout(500);
+    expect(await section.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 60)), id).toBeLessThanOrEqual(2);
+  }
 });
