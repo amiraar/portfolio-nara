@@ -77,3 +77,32 @@ test("the stamp never covers the request's text", async ({ page }) => {
     expect(gap, `${width}px`).toBeGreaterThan(-2);
   }
 });
+
+test("saving again loses results before the fix and keeps them after", async ({ page }) => {
+  await calmHome(page);
+  const run = demo(page, "save");
+  const again = run.getByRole("button", { name: "Save again" });
+  await expect(run.getByRole("heading").first()).toHaveText("3 of 5 results safe");
+  await expect(again).toBeDisabled();
+  await run.getByRole("button", { name: "Pay: pass" }).click();
+  await again.click();
+  await expect(run.getByRole("heading").first()).toHaveText("Saved again. 3 results gone.");
+  await run.getByRole("button", { name: "After the fix" }).click();
+  await run.getByRole("button", { name: "Pay: pass" }).click();
+  await again.click();
+  await expect(run.getByRole("heading").first()).toHaveText("4 of 5 results safe");
+});
+
+test("a German word comes back later each time", async ({ page }) => {
+  await calmHome(page);
+  const word = demo(page, "recall");
+  await expect(word.getByRole("button", { name: "Good" })).toBeDisabled();
+  for (const days of ["1 day", "6 days", "15 days"]) {
+    await word.getByRole("button", { name: "Show the answer" }).click();
+    await expect(word).toContainText("kunci");
+    await expect(word.getByRole("button", { name: "Good" })).toBeFocused();
+    await word.getByRole("button", { name: "Good" }).click();
+    await expect(word.getByRole("heading")).toHaveText(`Back in ${days}`);
+    await expect(word.getByRole("button", { name: "Show the answer" })).toBeFocused();
+  }
+});

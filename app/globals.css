@@ -559,6 +559,95 @@
   outline-color: var(--ink);
 }
 
+/* The steps of a test run, and what was saved of them */
+.run-steps {
+  margin-top: 8px;
+  padding-top: 3px;
+}
+.run-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  margin-top: -3px;
+  padding: 3px 8px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.15;
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.2s;
+}
+.run-steps button {
+  width: 44px;
+  height: 44px;
+  font-weight: 800;
+}
+.run-steps button[aria-pressed="true"] {
+  background: #006b42;
+  color: var(--paper);
+}
+.run-steps button[data-result="fail"][aria-pressed="true"] {
+  background: #a32e16;
+}
+.site .run-steps button:focus-visible {
+  outline-color: var(--ink);
+}
+.run-steps b {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 15px;
+}
+.run-steps [data-state="pass"] {
+  background: #006b42;
+  color: var(--paper);
+}
+.run-steps [data-state="fail"] {
+  background: #a32e16;
+  color: var(--paper);
+}
+.run-steps [data-state="none"] {
+  font-weight: 500;
+}
+.run-steps .is-lost {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-2.5deg) translateX(6px);
+}
+.run-steps [data-state="lost"] {
+  background: #ff5233;
+  color: var(--ink);
+}
+
+/* Days between the reviews of a word, each as wide as it is long */
+.gap-bars {
+  display: flex;
+  gap: 4px;
+  height: 86px;
+  margin-top: 6px;
+}
+.gap-bars span {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 30px;
+  padding: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 14px;
+  font-weight: 700;
+  transition: flex-grow 0.4s;
+}
+.gap-bars .is-forgotten {
+  background: #a32e16;
+}
+.gap-bars .is-next {
+  border: 3px solid var(--ink);
+  background: #ff8ac4;
+  color: var(--ink);
+}
+
 .tile-grid {
   display: grid;
   grid-auto-flow: dense;
@@ -673,7 +762,9 @@
   .demo-tiles li,
   .tile,
   .tile img,
-  .samples li {
+  .samples li,
+  .run-steps li,
+  .gap-bars span {
     transition: none;
   }
   .push:hover,

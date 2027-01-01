@@ -1,6 +1,8 @@
 import { it, expect } from "vitest";
 import { checkSamples } from "../lib/demos/colour.js";
 import { newClaim, setDay, decide, claimView } from "../lib/demos/claim.js";
+import { newRun, mark, save } from "../lib/demos/testRun.js";
+import { newCard, rate } from "../lib/demos/recall.js";
 
 // ─── One shared colour ───────────────────────────────────────────────────────
 
@@ -64,4 +66,29 @@ it("ignores a decision that isn't possible", () => {
   expect(decide(late, "approve")).toBe(late);
   const early = decide(setDay(newClaim("ask"), 2), "approve");
   expect(decide(early, "receipt")).toBe(early);
+});
+
+// ─── Saving a test run twice ─────────────────────────────────────────────────
+
+it("before the fix, saving again erases what wasn't touched", () => {
+  const run = save(mark(newRun(), 3, "pass"), "before");
+  expect(run.saved).toEqual([null, null, null, "pass", null]);
+  expect(run.lost).toEqual([0, 1, 2]);
+});
+
+it("after the fix, saving again keeps everything", () => {
+  const run = save(mark(newRun(), 3, "pass"), "after");
+  expect(run.saved).toEqual(["pass", "pass", "fail", "pass", null]);
+  expect(run).toMatchObject({ lost: [], changed: [] });
+});
+
+// ─── Flashcards ──────────────────────────────────────────────────────────────
+
+const gaps = (...answers) => answers.reduce(rate, newCard()).past.map((p) => p.gap);
+
+it("schedules words with SM-2", () => {
+  expect(gaps(4, 4, 4, 4)).toEqual([1, 6, 15, 38]);
+  expect(gaps(3, 3, 3, 3)).toEqual([1, 6, 13, 27]);
+  expect(gaps(5, 5, 5, 5)).toEqual([1, 6, 16, 45]);
+  expect(gaps(4, 4, 4, 1, 4, 4, 4)).toEqual([1, 6, 15, 1, 1, 6, 12]);
 });

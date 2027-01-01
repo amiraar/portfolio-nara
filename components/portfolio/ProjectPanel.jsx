@@ -6,9 +6,11 @@ import { caseStudyOf, linkLabel, originOf } from "@/lib/projectText";
 import { brightGround } from "@/components/portfolio/brightGrounds";
 import ClaimDemo from "@/components/portfolio/demos/ClaimDemo";
 import ColourDemo from "@/components/portfolio/demos/ColourDemo";
+import RecallDemo from "@/components/portfolio/demos/RecallDemo";
+import SaveDemo from "@/components/portfolio/demos/SaveDemo";
 
 /** The component behind each demo id in lib/projectDemos.js. */
-export const DEMOS = { colour: ColourDemo, claim: ClaimDemo };
+export const DEMOS = { colour: ColourDemo, claim: ClaimDemo, save: SaveDemo, recall: RecallDemo };
 
 /**
  * A main project at the full width of the screen: its text on one side, something to try
